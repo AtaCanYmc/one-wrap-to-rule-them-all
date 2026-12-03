@@ -13,6 +13,7 @@ export const LOCALES: Array<{ id: Locale; label: string }> = [
 ];
 
 export interface Messages {
+  npm: NpmMessages;
   selectSample: string;
   customProject: string;
   selectTheme: string;
@@ -130,4 +131,55 @@ export interface Messages {
   soundtrackLabel: string;
   soundtrackAuto: string;
   soundtrackOff: string;
+}
+
+export interface NpmMessages {
+  title: string;
+  placeholder: string;
+  modeLabel: string;
+  maintainerMode: string;
+  packageMode: string;
+  button: string;
+  loading: string;
+  invalidInput: string;
+  notFound: string;
+  rateLimit: string;
+  emptyResults: string;
+  networkError: string;
+  projectTitle: string;
+  heroKicker: string;
+  maintainerSubtitle: string;
+  packageSubtitle: string;
+  unknownVersion: string;
+  downloadsKicker: string;
+  downloadsUnit: string;
+  downloadsLabel: string;
+  annualComparison: string;
+  momentumKicker: string;
+  monthlyMomentumTitle: string;
+  maintainerMomentumTitle: string;
+  lastMonth: string;
+  monthlyAverage: string;
+  topPackage: string;
+  otherPackages: string;
+  topPackagesKicker: string;
+  topPackagesTitle: string;
+  peakDaysKicker: string;
+  peakDaysTitle: string;
+  dailyDownloads: string;
+  personaKicker: string;
+  openSourceMaintainer: string;
+  cliCrafter: string;
+  sdkArchitect: string;
+  packageBuilder: string;
+  personaDescription: string;
+  maintainerTrait: string;
+  packageTrait: string;
+  summaryKicker: string;
+  summaryTitle: string;
+  packagesLabel: string;
+  annualDownloadsLabel: string;
+  topPackageLabel: string;
+  monthlyAverageLabel: string;
+  footer: string;
 }

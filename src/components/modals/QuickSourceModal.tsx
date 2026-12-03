@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, BookOpen, ExternalLink, Github, Loader2, MessageCircle, Music, Sparkles, Upload, X } from 'lucide-react';
+import {
+  Activity,
+  BookOpen,
+  ExternalLink,
+  Github,
+  Loader2,
+  MessageCircle,
+  Music,
+  Package,
+  Sparkles,
+  Upload,
+  X,
+} from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
+import { fetchNpmWrap } from '../../utils/npmWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { fuseWraps } from '../../utils/fuseWraps';
@@ -11,6 +24,7 @@ import { ImportTargetControl } from './ImportTargetControl';
 
 export type QuickSourceMode =
   | 'github'
+  | 'npm'
   | 'whatsapp'
   | 'prompt'
   | 'import'
@@ -38,6 +52,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [username, setUsername] = useState('');
+  const [npmInput, setNpmInput] = useState('');
+  const [npmMode, setNpmMode] = useState<'maintainer' | 'package'>('maintainer');
   const [githubPat, setGithubPat] = useState('');
   const [promptText, setPromptText] = useState('');
   const [baseUrl, setBaseUrl] = useState(() => {
@@ -66,17 +82,19 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const sourceLabel =
     mode === 'github'
       ? 'GitHub'
-      : mode === 'whatsapp'
-        ? 'WhatsApp'
-        : mode === 'spotify'
-          ? 'Spotify'
-          : mode === 'reading'
-            ? t.sourceReading
-            : mode === 'fitness'
-              ? t.sourceFitness
-              : mode === 'import'
-                ? 'CSV / JSON'
-                : t.aiSection;
+      : mode === 'npm'
+        ? 'npm'
+        : mode === 'whatsapp'
+          ? 'WhatsApp'
+          : mode === 'spotify'
+            ? 'Spotify'
+            : mode === 'reading'
+              ? t.sourceReading
+              : mode === 'fitness'
+                ? t.sourceFitness
+                : mode === 'import'
+                  ? 'CSV / JSON'
+                  : t.aiSection;
   const fusionPreview = useMemo(() => {
     if (!pendingIncoming) return null;
     return fuseWraps({
@@ -97,6 +115,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       setLoading(false);
       setDragging(false);
       setPendingIncoming(null);
+      if (mode === 'npm') setNpmMode('maintainer');
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -135,6 +154,21 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       receiveProject(wrap, sourceLabel);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.aiError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleNpmSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await fetchNpmWrap(npmInput, project.themeId, locale, npmMode);
+      receiveProject(wrap, sourceLabel);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.npm.networkError);
     } finally {
       setLoading(false);
     }
@@ -193,6 +227,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
         <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <div className="flex items-center gap-2">
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
+            {mode === 'npm' && <Package className="h-4 w-4 text-rose-300" />}
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
             {mode === 'spotify' && <Music className="h-4 w-4 text-emerald-400" />}
@@ -202,17 +237,19 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             <h3 id="quick-source-modal-title" className="text-sm font-bold">
               {mode === 'github'
                 ? t.githubLabel
-                : mode === 'whatsapp'
-                  ? t.whatsappModalTitle
-                  : mode === 'spotify'
-                    ? t.sourceSpotify
-                    : mode === 'reading'
-                      ? t.sourceReading
-                      : mode === 'fitness'
-                        ? t.sourceFitness
-                        : mode === 'import'
-                          ? t.importModalTitle
-                          : t.aiSection}
+                : mode === 'npm'
+                  ? t.npm.title
+                  : mode === 'whatsapp'
+                    ? t.whatsappModalTitle
+                    : mode === 'spotify'
+                      ? t.sourceSpotify
+                      : mode === 'reading'
+                        ? t.sourceReading
+                        : mode === 'fitness'
+                          ? t.sourceFitness
+                          : mode === 'import'
+                            ? t.importModalTitle
+                            : t.aiSection}
             </h3>
           </div>
           <button
@@ -298,6 +335,60 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                 <Github className="h-4 w-4" />
               )}
               <span>{loading ? t.githubLoading : t.githubButton}</span>
+            </button>
+          </form>
+        )}
+
+        {mode === 'npm' && (
+          <form onSubmit={handleNpmSubmit} className="mt-4 space-y-3">
+            <fieldset className="space-y-2">
+              <legend className="text-xs font-semibold text-zinc-300">{t.npm.modeLabel}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  ['maintainer', t.npm.maintainerMode],
+                  ['package', t.npm.packageMode],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={npmMode === value}
+                    onClick={() => setNpmMode(value)}
+                    className={`min-h-11 min-w-0 rounded-lg border px-2 text-xs font-semibold transition ${
+                      npmMode === value
+                        ? 'border-rose-300 bg-rose-300/15 text-rose-100'
+                        : 'border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10'
+                    } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-200`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label htmlFor="npm-wrap-input" className="block text-xs font-semibold text-zinc-300">
+              {npmMode === 'maintainer' ? t.npm.maintainerMode : t.npm.packageMode}
+            </label>
+            <input
+              id="npm-wrap-input"
+              type="text"
+              autoFocus
+              autoComplete="off"
+              value={npmInput}
+              onChange={(event) => setNpmInput(event.target.value)}
+              placeholder={t.npm.placeholder}
+              className="min-h-11 w-full min-w-0 rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white outline-none focus:border-rose-300/60"
+            />
+            {error && (
+              <p role="alert" className="break-words text-xs text-red-300">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-rose-300 px-3 text-xs font-bold text-black transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
+              <span>{loading ? t.npm.loading : t.npm.button}</span>
             </button>
           </form>
         )}

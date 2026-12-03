@@ -393,6 +393,14 @@ export function QuickEditorDrawer() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setActiveModal('npm')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-300/40 bg-rose-300/10 px-2.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-300/20 sm:min-h-10"
+                >
+                  <Package className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.npm.title}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setActiveModal('whatsapp')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 sm:min-h-10"
                 >
