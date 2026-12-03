@@ -209,11 +209,24 @@ export async function generateWrapFromPrompt(
     return { project: parsed.data, source: 'remote' };
   }
 
+function parseConfiguredEndpoint(rawUrl?: string): string | null {
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.hostname === 'api.example.com') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
   const apiUrl = import.meta.env.VITE_LLM_API_URL?.trim();
   const model = import.meta.env.VITE_LLM_MODEL?.trim() || 'gemini-2.5-flash';
+  const endpointUrl = parseConfiguredEndpoint(apiUrl);
 
-  if (apiUrl && !apiUrl.includes('api.example.com')) {
-    const res = await fetch(apiUrl, {
+  if (endpointUrl) {
+    const res = await fetch(endpointUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: trimmed, model, themeId: currentThemeId }),
