@@ -12,12 +12,13 @@
 
 **Diller:** [English](../../README.md) | Türkçe
 
-Her Aralık ayında neredeyse hiç açmadığın uygulamalar bile sana 9:16 neon gradyanlar içinde "yılın kişiliğini" ilan ediyor. OneWrap, aynı şeyi git commit'lerine, kahve fişlerine ya da üç yıllık bir grup sohbetine yapıp sunucuya hiç uğramayan bir URL hash'ine sıkıştırman için var. Rastgele JSON verileri için istemci taraflı bir Spotify Wrapped motorunu kimse istememişti; ama PWA service worker'ıyla birlikte artık burada.
+OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket verilerinden 9:16 hikaye özetleri üretir. Projeler Zod ile doğrulanır ve sıkıştırılmış `#wrap=` URL parçasında paylaşılır. Dosyalar tarayıcıda işlenir; herkese açık kaynak bağlantıları sağlayıcılarına doğrudan istek gönderir.
 
 ## İçindekiler
 
 - [Mimari](#mimari)
 - [Hızlı Başlangıç](#hızlı-başlangıç)
+- [Veri Kaynakları](#veri-kaynakları)
 - [Proje Yapısı](#proje-yapısı)
 - [Temalar ve Slayt Türleri](#temalar-ve-slayt-türleri)
 - [Doğrulama](#doğrulama)
@@ -41,6 +42,23 @@ npm run dev
 npm run build
 ```
 
+## Veri Kaynakları
+
+Editörün **Veri** adımından bir kaynak seçin. Kaynak çıktısı etkin projeye eklenmeden önce `WrapProjectSchema` ile doğrulanır.
+
+| Kaynak | Girdi | İşleme |
+| :--- | :--- | :--- |
+| GitHub Wrapped | Herkese açık kullanıcı adı, isteğe bağlı PAT | Profil ve depo verilerini GitHub'dan alır. PAT katkı ve özel depo metriklerini de etkinleştirir. |
+| npm Wrapped | Maintainer kullanıcı adı veya paket | npm kayıt ve indirme istatistiklerini alır. |
+| PyPI Wrapped | En fazla 20 paket adı | PyPI metaverisini alır. İndirme istatistikleri kullanılamazsa sürüm verileriyle devam eder. |
+| Discogs Wrapped | Herkese açık kullanıcı adı veya koleksiyon CSV'si | Herkese açık koleksiyondan en fazla 300 kayıt alır veya CSV'yi tarayıcıda işler. Özel koleksiyonlar için CSV kullanın. |
+| AI Chat Wrapped | ChatGPT, Claude veya Gemini JSON dışa aktarımı ya da yapıştırılmış `WrapProject` JSON'u | Sohbet dışa aktarımlarını tarayıcıda ayrıştırır; oluşturulan slaytlara mesaj alıntısı koymaz. |
+| WhatsApp | Dışa aktarılmış `.txt` sohbeti | Dosyayı tarayıcıda işler ve toplu etkinlik metrikleri üretir. |
+| Dosya içe aktarma | Desteklenen CSV, JSON veya XML | Spotify, Goodreads, Letterboxd, Strava ve Apple Health biçimlerini tanır. |
+| Prompt-to-Wrap | Metin istemi, isteğe bağlı model endpoint'i | Endpoint ayarlanmadıysa yerel yedek akışını kullanır. Yapılandırılmış bir sağlayıcıya istem gönderilir. |
+
+Yüklenen dosyalar yerel olarak işlenir. API bağlantıları tarayıcıdan ilgili hizmete istek yapar. Doğrudan `#wrap=` paylaşımında proje verisi URL parçasında kalır; isteğe bağlı kısa bağlantı servisi etkinleştirilirse proje bu servise gönderilir.
+
 ## Proje Yapısı
 
 ```text
@@ -54,7 +72,13 @@ src/
 ├── utils/
 │   ├── shareUrl.ts             # lz-string URL hash kodlama/çözme yardımcıları
 │   ├── promptToWrap.ts         # LLM endpoint + yerel ayrıştırıcı
-│   └── importers.ts            # İstemci taraflı CSV, JSON ve WhatsApp .txt ayrıştırıcıları
+│   ├── githubWrap.ts           # GitHub profil ve depo verisi
+│   ├── npmWrap.ts              # npm maintainer ve paket verisi
+│   ├── pypiWrap.ts             # PyPI paket portföyü
+│   ├── discogsWrap.ts          # Discogs API ve koleksiyon CSV'si
+│   ├── aiChatImporters.ts      # ChatGPT, Claude ve Gemini dışa aktarımları
+│   ├── connectors.ts           # Dosya biçimi algılama ve eşleme
+│   └── importers.ts            # CSV, JSON, XML ve WhatsApp .txt içe aktarma
 ├── store/
 │   └── useWrapStore.ts         # Aktif proje, oynatma, ses, dil ve hash senkronizasyonu
 ├── engine/
@@ -62,9 +86,10 @@ src/
 │   ├── audio.ts                # Web Audio geçiş sesleri + useBeatSync
 │   ├── exportMp4.ts            # Dinamik yüklenen 1080x1920 60fps WebCodecs + mp4-muxer
 │   ├── exportOgCard.ts         # Dinamik yüklenen 1200x630 PNG OG kartı üreticisi
-│   └── scenes/                 # 6 saf sahne bileşeni + SlideRenderer
+│   └── scenes/                 # 6 ana sahne, HeatmapSlide, SparklineSlide ve SlideRenderer
 ├── components/
 │   ├── player/StoryPlayer.tsx  # 9:16 hikaye oynatıcı, ilerleme çubukları, marka rozeti
+│   ├── modals/QuickSourceModal.tsx # Kaynak bağlantıları ve dosya içe aktarma penceresi
 │   ├── editor/QuickEditorDrawer.tsx # AI metin, dosya içe aktarma, özel tema, marka kiti, JSON
 │   └── topbar/TopBar.tsx       # Konsept/tema/dil seçicileri, MP4, paylaşım ve düzenleme
 └── App.tsx
@@ -80,6 +105,8 @@ src/
 | `top-list` | Sıralı liste (en fazla 5 öğe) ve metrikler |
 | `persona` | Arketip rozeti, açıklama ve özellik etiketleri |
 | `summary` | 2x PNG indirme destekli özet kartı |
+| `heatmap` | Saat, gün veya takvim etkinlik yoğunluğu |
+| `sparkline` | Zaman aralığı boyunca değer eğilimi |
 
 ## Doğrulama
 
@@ -88,3 +115,10 @@ npm run build
 ```
 
 `tsc -b && vite build` komutunu çalıştırır ve PWA service worker dosyalarıyla birlikte üretim paketini oluşturur.
+
+## Diğer Belgeler
+
+- [Kaynaklar ve içe aktarma](../importers-and-sources.md)
+- [Mimari](../architecture.md)
+- [Şema başvurusu](../schema-reference.md)
+- [AI araçları için ürün ve şema bilgisi](../../public/llms.txt)

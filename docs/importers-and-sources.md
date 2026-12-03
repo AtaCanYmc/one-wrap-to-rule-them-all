@@ -1,6 +1,6 @@
 # Importers and Data Sources
 
-Step 1 (`Data`) in `QuickEditorDrawer.tsx` provides a compact 2-column grid of source buttons (`GitHub`, `WhatsApp`, `Metin (AI)`, `Spotify`, `Kitap / Film`, `Strava / Health`, and `CSV / JSON`) backed by `QuickSourceModal.tsx`.
+Step 1 (`Data`) in `QuickEditorDrawer.tsx` opens source flows in `QuickSourceModal.tsx`. API connectors fetch public data from the browser. Uploaded files are parsed locally. Each connector returns a `WrapProject` validated with `WrapProjectSchema`.
 
 ## 1. GitHub Wrapped (`src/utils/githubWrap.ts`)
 
@@ -16,7 +16,49 @@ Limits and behavior:
 - Optional **GitHub GraphQL PAT Mode**: When an in-memory Personal Access Token (`pat`) is provided, `fetchGithubWrap` queries `https://api.github.com/graphql` for 365-day contribution totals, a quantized 53×7 `heatmap` slide, longest streak, and public vs private repo counts. The PAT is cleared when the modal closes.
 - Generates a 6-slide `WrapProject` (`hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`) and populates `brandKit` with `@login` and `avatar_url`.
 
-## 2. WhatsApp `.txt` Parser (`src/utils/importers.ts`)
+## 2. npm Wrapped (`src/utils/npmWrap.ts`)
+
+`fetchNpmWrap(rawInput, themeId, locale, mode)` accepts a maintainer handle or one package name:
+
+- Maintainer handles may start with `~` or `@`. The connector removes that prefix and validates the remaining username.
+- Package mode accepts unscoped and scoped package names such as `izmir-open-data-js` and `@scope/pkg`.
+- Maintainer mode searches the npm registry and fetches annual download counts for up to 20 results. Individual package download failures do not discard the other results.
+- Package mode fetches package metadata, last-year downloads, and last-month daily counts. Requests use a 10-second timeout.
+- The six slides summarize annual downloads, momentum, leading packages or daily peaks, and a derived package persona.
+
+The connector calls the public npm registry search and metadata APIs, along with `api.npmjs.org` download statistics. It does not use a backend or API key.
+
+## 3. PyPI Wrapped (`src/utils/pypiWrap.ts`)
+
+`fetchPyPIWrap(rawInput, themeId, locale)` accepts a package name or a comma/newline-separated list of up to 20 names. Names are trimmed, deduplicated, lowercased, and normalized according to PEP 503 by replacing runs of hyphens, underscores, and periods with a hyphen.
+
+- Package metadata comes from `pypi.org/pypi/{name}/json`.
+- Recent download counts are requested from `pypistats.org` as best-effort data. A failed stats request does not fail metadata import.
+- When download statistics are unavailable, the wrap uses release and package metadata metrics. PyPI's deprecated `downloads` value is not treated as a download count.
+- Each package request has a 10-second timeout. Metadata requests run concurrently; partial package failures are tolerated when another package succeeds.
+
+The six slides summarize the package or portfolio, download or release counts, Python classifiers, releases, and package metadata.
+
+## 4. Discogs Wrapped (`src/utils/discogsWrap.ts`, `src/utils/connectors.ts`)
+
+`fetchDiscogsWrap(rawUsername, themeId, locale)` fetches public collection data from `api.discogs.com`. It validates usernames against `/^[a-zA-Z0-9._-]{1,50}$/`, requests up to three sequential pages of 100 releases, and applies a 10-second timeout to each request. The browser request does not set a custom `User-Agent` header.
+
+- `404` reports an unknown user. `401` or `403` explains that the collection is private and points to CSV import. `429` reports the API rate limit.
+- Public API items and CSV rows map to `DiscogsReleaseRecord` before the shared builder computes collection totals, formats, artists, labels, pressing years, and decades.
+- Artist disambiguation suffixes such as `(2)` are removed from display names.
+- The output has six slides: collection overview, total or yearly additions, format or year comparison, leading artists, collector persona, and summary.
+
+Discogs collection CSV imports use the standard file importer and its 20 MB limit. Detection requires `Artist`, `Title`, and `Format`, plus at least one of `Catalog#`, `release_id`, or `Date Added`. The CSV parser handles quoted commas, escaped quotes, and embedded line breaks, so values such as `"LP, Album"` remain in one column. For a private collection, export the collection CSV from Discogs and upload it in the Discogs source dialog.
+
+## 5. AI Chat Wrapped (`src/utils/aiChatImporters.ts`, `src/utils/aiPromptTemplate.ts`)
+
+`importFileToWrap(file, themeId, locale)` detects ChatGPT `conversations.json`, Claude conversation exports, and Gemini Takeout activity JSON. Chat exports have a 25 MB size limit. Parsing runs in the browser.
+
+- The importer derives conversation and message counts, word totals, activity by hour, daytime/nighttime split, recurring allow-listed topics, and the longest thread.
+- Generated slides contain aggregate values and sanitized topic labels, not raw user or assistant message excerpts.
+- The Ask Your AI flow copies a prompt specifying the `WrapProject` format. Pasted output is parsed and validated before it enters the project.
+
+## 6. WhatsApp `.txt` Parser (`src/utils/importers.ts`)
 
 `parseWhatsAppExport(text, filename, themeId)` processes exported `.txt` chat logs locally in the browser:
 
@@ -25,16 +67,17 @@ Limits and behavior:
 - Skips media/deleted placeholder lines (`omitted`, `medya dahil edilmedi`, `silindi`, `deleted`).
 - Builds a 24-hour activity histogram (`sparkline` slide), calculates daytime (`06:00-18:00`) vs nighttime (`18:00-06:00`) percentages, and extracts the top 5 words (`>= 4` Unicode letters, excluding Turkish and English stopwords).
 
-## 3. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
+## 7. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
 
-`importFileToWrap(file, themeId)` handles `.csv`, `.json`, and `.xml` files up to `20 MB`:
+`importFileToWrap(file, themeId, locale)` handles `.csv`, `.json`, and `.xml` files. Standard imports have a `20 MB` limit; AI chat JSON exports have a separate `25 MB` limit.
 
 - **Spotify Extended History (`StreamingHistory*.json`)**: Detects `artistName`/`trackName`/`msPlayed` or `master_metadata_*` arrays and computes listening hours, top 5 artists, top track, and seasonal peak.
 - **Goodreads & Letterboxd CSVs**: Auto-detects Goodreads (`Book Id` + `Author`) and Letterboxd (`Letterboxd URI` or `Name`/`Year`/`Rating`) exports.
 - **Strava CSV & Apple Health `.xml`**: Extracts total distance, elevation gain, activity breakdown, and longest active day streak.
+- **Discogs Collection CSV**: Uses the source-specific parser described above before generic CSV conversion.
 - **Generic CSV / JSON**: Auto-detects `,` vs `;` delimiters, normalizes US/EU decimals, and caps generic CSV rows at `10,000`.
 
-## 4. Prompt-to-Wrap BYOK (`src/utils/promptToWrap.ts`)
+## 8. Prompt-to-Wrap BYOK (`src/utils/promptToWrap.ts`)
 
 `generateWrapFromPrompt(prompt, currentThemeId, byok)` supports three modes in order:
 

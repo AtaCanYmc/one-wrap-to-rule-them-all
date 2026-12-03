@@ -12,12 +12,13 @@
 
 **Languages:** English | [Türkçe](docs/translations/README.tr.md)
 
-Every December, every app you barely use insists on telling you your "top personality" in 9:16 neon gradients. OneWrap exists so you can do the exact same thing to your git commits, your coffee receipts, or a three-year group chat, compressed into a URL hash that never touches a server. Nobody asked for a client-side Spotify Wrapped engine for arbitrary JSON, yet here it is, complete with a PWA service worker.
+OneWrap turns exported files and public profile or package data into 9:16 story recaps. It validates projects with Zod and shares them in compressed `#wrap=` URL fragments. File imports run in the browser; public-source connectors request data directly from their providers.
 
 ## Table of Contents
 
 - [Architecture](#architecture)
 - [Quick Start](#quick-start)
+- [Data Sources](#data-sources)
 - [Project Structure](#project-structure)
 - [Slide Schema](#slide-schema)
 - [Themes & Brand Kits](#themes--brand-kits)
@@ -68,8 +69,27 @@ npm run preview
 | `typecheck` | `npx tsc --noEmit` | Run TypeScript compiler without emitting files |
 | `build` | `npm run build` | Run TypeScript check and production Vite + PWA build |
 | `preview` | `npm run preview` | Preview production build locally |
+| `test` | `npm test` | Run the Vitest unit tests |
+| `test-e2e` | `npm run test:e2e` | Run the Playwright responsive end-to-end tests |
 | `clean` | `rm -rf dist node_modules/.vite` | Remove build output and Vite cache |
 | `clean-all` | `rm -rf dist node_modules` | Remove build output, Vite cache, and `node_modules` |
+
+## Data Sources
+
+Open **Edit > Data** to choose a source. The generated `WrapProject` is validated before it becomes the active project.
+
+| Source | Input | Data handling |
+| :--- | :--- | :--- |
+| GitHub Wrapped | Public username, optional PAT | Fetches public profile and repository data from GitHub. A PAT enables additional contribution and private-repository metrics. |
+| npm Wrapped | Maintainer handle or package name | Fetches package metadata and download counts from the public npm registry APIs. |
+| PyPI Wrapped | One or more package names, up to 20 | Fetches package metadata from PyPI. Download statistics are best-effort; release data is used when statistics are unavailable. |
+| Discogs Wrapped | Public username or collection CSV | Fetches up to 300 collection records from the public API, or parses an uploaded CSV in the browser. Use CSV for private collections. |
+| AI Chat Wrapped | ChatGPT, Claude, or Gemini JSON export; or pasted `WrapProject` JSON | Parses uploaded exports in the browser and keeps message excerpts out of generated slides. |
+| WhatsApp | Exported `.txt` conversation | Parses the file in the browser and generates aggregate activity and word metrics. |
+| File Import | Supported CSV, JSON, or XML export | Detects supported formats such as Spotify history, Goodreads, Letterboxd, Strava, and Apple Health before using the generic tabular importer. |
+| Prompt-to-Wrap | Text prompt, optionally with a configured model endpoint | Uses a local fallback unless an endpoint or BYOK provider is configured. A configured provider receives the prompt. |
+
+Uploaded files are processed locally. Public profile and registry connectors send requests from the browser to the named provider. Direct `#wrap=` sharing keeps project data in the URL fragment; an optional short-link endpoint can be configured separately.
 
 ## Project Structure
 
@@ -97,7 +117,12 @@ npm run preview
 │   │   ├── shareUrl.ts               # lz-string URL hash encode/decode helpers
 │   │   ├── promptToWrap.ts           # BYOK OpenAI-compatible client + local parser fallback
 │   │   ├── githubWrap.ts             # Public GitHub REST API Wrapped generator
-│   │   └── importers.ts              # Client-side CSV, JSON, and WhatsApp .txt parsers
+│   │   ├── npmWrap.ts                # npm maintainer and package Wrapped generator
+│   │   ├── pypiWrap.ts               # PyPI package portfolio Wrapped generator
+│   │   ├── discogsWrap.ts            # Discogs API and collection CSV Wrapped builder
+│   │   ├── aiChatImporters.ts        # Local ChatGPT, Claude, and Gemini export parsers
+│   │   ├── connectors.ts             # Source-specific file format detection and mapping
+│   │   └── importers.ts              # Client-side CSV, JSON, XML, and WhatsApp .txt imports
 │   ├── store/
 │   │   └── useWrapStore.ts           # Active project, playback, sound, locale, and hash sync
 │   ├── engine/
@@ -105,10 +130,10 @@ npm run preview
 │   │   ├── audio.ts                  # Web Audio transition SFX + useBeatSync hook
 │   │   ├── exportMp4.ts              # Lazy-loaded 1080x1920 60fps WebCodecs + mp4-muxer exporter
 │   │   ├── exportOgCard.ts           # Lazy-loaded 1200x630 PNG OG card generator
-│   │   └── scenes/                   # HeroSlide, BigStatSlide, ComparisonSlide, TopListSlide, PersonaSlide, SummarySlide, SlideRenderer
+│   │   └── scenes/                   # Six recap scenes, HeatmapSlide, SparklineSlide, and SlideRenderer
 │   ├── components/
 │   │   ├── player/StoryPlayer.tsx    # 9:16 story viewport, progress bars, controls, brand pill
-│   │   ├── modals/QuickSourceModal.tsx # Centered modals for GitHub, WhatsApp .txt, and BYOK Prompt
+│   │   ├── modals/QuickSourceModal.tsx # Source dialogs for API connectors and local imports
 │   │   ├── editor/QuickEditorDrawer.tsx # 4-step drawer: Data, Design, Slides, Export
 │   │   └── topbar/TopBar.tsx         # Sample/theme/locale selectors, MP4 export, share, edit
 │   ├── App.tsx
@@ -143,6 +168,8 @@ All project payloads are validated against `WrapProjectSchema` in `src/schema/wr
 | `top-list` | `title`, `items` (1 to 5 `{ rank, title, metric }`) | `kicker`, `items[].subtext` |
 | `persona` | `archetype`, `title`, `description`, `traits` (1 to 6 strings) | `kicker` |
 | `summary` | `title`, `handle`, `stats` (2 to 6 `{ label, value }`) | `kicker`, `footerNote` |
+| `heatmap` | `title`, `columns`, `rows`, `levels` | `subtitle`, `variant`, `peakCell`, legend labels, `footnote` |
+| `sparkline` | `title`, `headlineValue`, `points` (3 to 90 finite numbers) | `unit`, labels, peak label, delta badge, fill and smoothing options |
 
 Minimal valid `WrapProject` JSON example:
 
@@ -198,7 +225,7 @@ Minimal valid `WrapProject` JSON example:
 Scenes take only `slide`, `theme`, and optional `locale` props so the same primitives power both the interactive player and the lazy-loaded `WebCodecs` + `mp4-muxer` video exporter.
 
 **Where is shared project data stored?**
-Nowhere on a server. `encodeWrapToHash` compresses the JSON with `lz-string` into the `#wrap=` URL fragment, which browsers do not send in HTTP requests. CSV, JSON, and WhatsApp `.txt` imports also run locally in the browser.
+Direct `#wrap=` sharing compresses project JSON with `lz-string` into a URL fragment, which browsers do not send in HTTP requests. Uploaded files are parsed in the browser. If the optional short-link endpoint is configured, OneWrap sends the project to that endpoint. A configured BYOK or Prompt-to-Wrap endpoint also receives the submitted prompt.
 
 **How does offline PWA support work?**
 `vite-plugin-pwa` generates `sw.js` and `manifest.webmanifest` during `npm run build`, precaching the app shell and assets so previously loaded wraps, importers, and the JSON editor work offline.
@@ -228,3 +255,4 @@ make typecheck
 - [Importers and Data Sources](docs/importers-and-sources.md)
 - [Export and Sharing](docs/export-and-sharing.md)
 - [i18n and Theming](docs/i18n-and-theming.md)
+- [AI-readable product and schema notes](public/llms.txt)

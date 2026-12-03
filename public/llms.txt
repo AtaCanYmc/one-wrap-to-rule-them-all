@@ -1,6 +1,6 @@
 # OneWrap
 
-> Client-side kinetic story engine and PWA for turning structured JSON, CSV, or WhatsApp chat exports into 9:16 interactive recaps with compressed URL hash sharing.
+> Client-side story editor and PWA for turning public profile and package data, structured files, and chat exports into 9:16 recaps shared through compressed URL hashes.
 
 ## Core Capabilities
 
@@ -8,11 +8,22 @@
 - **8 Theme Presets + Custom Theme Builder**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, `swiss-crimson`, `matcha-studio`, `terracotta-warm`, and `cobalt-gold`, plus custom background, accent, and typography tokens (`src/schema/themes.ts`).
 - **Brand / Team Kits**: Custom team name, 64x64 downscaled logo upload, and 3 corporate palettes rendered in both the player and MP4 exports.
 - **Zero-Server URL Sharing & Importers**: Projects compress into `#wrap=` URL fragments via `lz-string`; CSV/JSON and WhatsApp `.txt` files parse locally in the browser (`src/utils/importers.ts`).
+- **GitHub Wrapped**: Reads public profile, repository, and event data. Optional GitHub PAT mode adds GraphQL contribution and private-repository metrics (`src/utils/githubWrap.ts`).
+- **npm Wrapped**: Accepts a maintainer handle or package name and fetches metadata and download counts from npm's public registry APIs (`src/utils/npmWrap.ts`).
+- **PyPI Wrapped**: Accepts up to 20 package names. Uses PyPI metadata and best-effort recent download statistics, with release metrics as a fallback (`src/utils/pypiWrap.ts`).
+- **Discogs Wrapped**: Reads up to 300 releases from a public collection or imports a Discogs collection CSV locally. Private collections can use CSV import (`src/utils/discogsWrap.ts`).
 - **Prompt-to-Wrap**: Converts free-form text into a validated `WrapProject` via `VITE_LLM_API_URL` or a deterministic local fallback (`src/utils/promptToWrap.ts`).
 - **Client-Side Exports**: 2x PNG summary cards (`html-to-image`), 1200x630 PNG OG cards (`src/engine/exportOgCard.ts`), and 1080x1920 60fps MP4 videos (`src/engine/exportMp4.ts` via WebCodecs + `mp4-muxer`).
 - **9-Language UI**: Runtime locale switcher for `tr`, `en`, `de`, `fr`, `es`, `it`, `ru`, `zh`, and `ja` (`src/i18n/`).
 - **Offline PWA**: Built with `vite-plugin-pwa` (Workbox) for offline playback and editing.
 - **AI Chat Wrapped**: ChatGPT, Claude, and Gemini JSON exports are parsed locally. The generated recap contains aggregate metrics and allow-listed topic labels, not message excerpts.
+
+## Data Source Handling
+
+- Uploaded files are processed in the browser. Standard file imports are limited to 20 MB. AI chat JSON exports have a 25 MB limit.
+- Public API connectors send requests from the browser to the relevant provider. npm and PyPI connectors do not require API keys. Discogs collection API access is limited to three pages, with 100 releases per page.
+- `#wrap=` URLs store compressed project data in the URL fragment. Browsers do not include fragments in HTTP requests. An optional short-link endpoint can be configured separately.
+- Prompt-to-Wrap sends prompts to the configured endpoint when one is set. GitHub PATs are kept in modal state and are not embedded in generated wraps.
 
 ## WrapProject JSON Format
 
@@ -33,6 +44,8 @@ All strings must satisfy the field limits in `WrapProjectSchema`; numbers must b
 
 ## Documentation
 
+- Importers and data sources: `docs/importers-and-sources.md`
 - Architecture: `docs/architecture.md`
+- Schema reference: `docs/schema-reference.md`
 - Roadmap: `ROADMAP.md`
 - Security Policy: `SECURITY.md`

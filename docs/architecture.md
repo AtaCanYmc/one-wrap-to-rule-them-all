@@ -7,7 +7,7 @@ OneWrap separates rendering primitives from application state and interactive co
 - `src/i18n/`: 9-language UI dictionaries (`src/i18n/locales/*.ts`), `Locale` types (`types.ts`), and `detectInitialLocale()` (`translations.ts`).
 - `src/schema/`: Zod validation schemas (`wrap.schema.ts`) and theme presets, `BRAND_PALETTES`, and `resolveTheme()` (`themes.ts`).
 - `src/data/`: Built-in sample `WrapProject` datasets (`sampleWraps.ts`).
-- `src/utils/`: URL hash compression (`shareUrl.ts`), BYOK OpenAI-compatible Prompt-to-Wrap (`promptToWrap.ts`), public GitHub Wrapped (`githubWrap.ts`), and client-side CSV/JSON/WhatsApp `.txt` parsers (`importers.ts`).
+- `src/utils/`: URL hash compression (`shareUrl.ts`), Prompt-to-Wrap (`promptToWrap.ts`), public GitHub, npm, PyPI, and Discogs connectors, AI chat export parsers (`aiChatImporters.ts`), and file format detection and import (`connectors.ts`, `importers.ts`).
 - `src/store/`: Zustand store (`useWrapStore.ts`) managing active project, slide index, playback state, sound, locale, custom theme, brand kit, and `window.history.replaceState` hash synchronization.
 - `src/engine/`: Pure presentation and export layer (`BackgroundMesh.tsx`, `audio.ts`, `charts/chartGeometry.ts`, `slideCanvas.ts`, `exportAudio.ts`, `exportMp4.ts`, `exportWorker.ts`, `exportWebm.ts`, `exportSlidesZip.ts`, `zip.ts`, `exportOgCard.ts`, and `src/engine/scenes/*` for all 8 slide archetypes). Scenes accept only `slide`, `theme`, and optional `locale` props and never import `src/store/` or `src/components/`.
 - `src/components/`: Interactive shell (`StoryPlayer.tsx`, `SafeZoneOverlay.tsx`, `TopBar.tsx`, lazy-loaded `QuickEditorDrawer.tsx` 4-step stepper, `SlideFormEditor.tsx`, and `QuickSourceModal.tsx`).
@@ -19,13 +19,28 @@ OneWrap separates rendering primitives from application state and interactive co
 1. On initial load, `useWrapStore` calls `decodeWrapFromHash(window.location.hash)`. If a valid `#wrap=` payload is present, it hydrates `project`; otherwise it falls back to `SAMPLE_WRAPS[0]`.
 2. `App.tsx` registers a `hashchange` listener calling `syncFromHash` and syncs `document.title` and `document.documentElement.lang`.
 3. `StoryPlayer.tsx` drives slide progression with `requestAnimationFrame`, triggers `playTransitionSfx` and `useBeatSync` when sound is enabled, and renders `BrandKit` if present.
-4. `SlideRenderer.tsx` switches on `slide.type` (`hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`) inside `AnimatePresence`.
+4. `SlideRenderer.tsx` switches across the six recap slides plus `heatmap` and `sparkline` inside `AnimatePresence`.
+
+Source imports share this flow:
+
+```mermaid
+flowchart LR
+    A["Public API connector or local file"] --> B["Source parser and metrics"]
+    B --> C["WrapProjectSchema.parse"]
+    C --> D["Active project in useWrapStore"]
+    D --> E["StoryPlayer and export tools"]
+    D --> F["Compressed #wrap= URL fragment"]
+```
+
+Uploaded file parsing does not send the source file to a server. Public API connectors request source data directly from the provider. Direct `#wrap=` sharing keeps project data in a URL fragment; an optional short-link service can receive the project when configured.
 
 ## Trust Boundaries and Hardening
 
 - **URL Hash Decoding (`src/utils/shareUrl.ts`)**: Rejects compressed payloads exceeding `32,768` characters (`MAX_HASH_LENGTH`) and decompressed JSON strings exceeding `131,072` bytes (`MAX_JSON_LENGTH`) before `JSON.parse`.
 - **Schema Bounds (`src/schema/wrap.schema.ts`)**: Enforces `.finite()` on numeric stats, `.max()` lengths on all strings, `.max(20)` on `slides`, hex regex on `CustomThemeSchema`, and `https://` or base64 image validation on `BrandKitSchema.logoUrl`.
-- **File Importers (`src/utils/importers.ts`)**: Enforces a `20 MB` file size cap (`MAX_IMPORT_BYTES`) and caps parsed CSV rows at `10,000` in-browser.
+- **File Importers (`src/utils/importers.ts`, `src/utils/aiChatImporters.ts`)**: Enforces a `20 MB` standard import cap and a `25 MB` cap for AI chat JSON exports. Generic CSV imports are limited to `10,000` rows.
+- **Public API Connectors (`src/utils/githubWrap.ts`, `src/utils/npmWrap.ts`, `src/utils/pypiWrap.ts`, `src/utils/discogsWrap.ts`)**: Validate source identifiers and apply request timeouts. Discogs pagination is limited to three pages of 100 releases.
+- **AI Chat Exports (`src/utils/aiChatImporters.ts`)**: Generated project slides use aggregate metrics and allow-listed topic labels instead of raw message excerpts.
 - **File Download Sanitization (`SummarySlide.tsx`, `TopBar.tsx`, `QuickEditorDrawer.tsx`)**: Strips non-alphanumeric characters from IDs before assigning `link.download`.
 - **Referrer Policy (`index.html`)**: Sets `<meta name="referrer" content="no-referrer" />`.
 
@@ -38,5 +53,5 @@ OneWrap separates rendering primitives from application state and interactive co
 
 ## Testing & Quality
 
-- **Unit Tests (`npm test`)**: Vitest suite (`src/**/*.test.ts`) covering `wrap.schema.ts`, `shareUrl.ts`, `importers.ts`, `githubWrap.ts`, `promptToWrap.ts`, `zip.ts`, and `chartGeometry.ts`.
-- **Responsive E2E (`npm run test:e2e`)**: Playwright checks (`e2e/responsive.spec.ts`) at `320px`, `375px`, and `1280px` verifying zero horizontal overflow, `<dialog>` focus/dismiss, `?embed=1` mode, `SafeZoneOverlay` (`G` shortcut), and OG PNG / Slide ZIP downloads.
+- **Unit Tests (`npm test`)**: Vitest tests cover schema and URL validation, source connectors, file importers, AI prompt parsing, export utilities, and chart geometry.
+- **Responsive E2E (`npm run test:e2e`)**: Playwright checks (`e2e/responsive.spec.ts`) at `320px`, `375px`, and `1280px` for source dialogs, file imports, overflow, Escape dismissal, `?embed=1`, `SafeZoneOverlay`, and PNG / ZIP exports.
