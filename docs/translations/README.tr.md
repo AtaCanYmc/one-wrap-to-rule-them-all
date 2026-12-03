@@ -1,10 +1,17 @@
+<img src="../../public/icon.svg" alt="OneWrap logo" width="72" height="72" />
+
 # OneWrap
 
 [![CI](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml/badge.svg)](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml)
+![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)
 
 **Diller:** [English](../../README.md) | Türkçe
 
-Yapılandırılmış JSON veri setlerini 9:16 oranında etkileşimli özet hikayelere dönüştüren, sıkıştırılmış URL paylaşımı ve PWA destekli istemci taraflı hikaye motoru.
+Her Aralık ayında neredeyse hiç açmadığın uygulamalar bile sana 9:16 neon gradyanlar içinde "yılın kişiliğini" ilan ediyor. OneWrap, aynı şeyi git commit'lerine, kahve fişlerine ya da üç yıllık bir grup sohbetine yapıp sunucuya hiç uğramayan bir URL hash'ine sıkıştırman için var. Rastgele JSON verileri için istemci taraflı bir Spotify Wrapped motorunu kimse istememişti; ama PWA service worker'ıyla birlikte artık burada.
 
 ## İçindekiler
 

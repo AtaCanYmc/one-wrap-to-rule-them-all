@@ -1,10 +1,17 @@
+<img src="public/icon.svg" alt="OneWrap logo" width="72" height="72" />
+
 # OneWrap
 
 [![CI](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml/badge.svg)](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml)
+![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)
 
 **Languages:** English | [Türkçe](docs/translations/README.tr.md)
 
-Client-side kinetic story engine and PWA for turning structured JSON datasets into 9:16 interactive recaps with compressed URL sharing.
+Every December, every app you barely use insists on telling you your "top personality" in 9:16 neon gradients. OneWrap exists so you can do the exact same thing to your git commits, your coffee receipts, or a three-year group chat, compressed into a URL hash that never touches a server. Nobody asked for a client-side Spotify Wrapped engine for arbitrary JSON, yet here it is, complete with a PWA service worker.
 
 ## Table of Contents
 
