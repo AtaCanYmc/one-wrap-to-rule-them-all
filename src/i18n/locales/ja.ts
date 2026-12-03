@@ -85,6 +85,7 @@ const ja: Messages = {
   moveUpLabel: '上へ',
   moveDownLabel: '下へ',
   editSlideLabel: '選択中のスライドを編集',
+  githubPatPlaceholder: '任意 PAT (ghp_... — 365日コントリビューション＆非公開リポ)',
 };
 
 export default ja;

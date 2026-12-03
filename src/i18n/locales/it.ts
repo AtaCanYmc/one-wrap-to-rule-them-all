@@ -86,6 +86,7 @@ const it: Messages = {
   moveUpLabel: 'Sposta su',
   moveDownLabel: 'Sposta giù',
   editSlideLabel: 'Modifica slide selezionata',
+  githubPatPlaceholder: 'PAT opzionale (ghp_... — 365g e repo privati)',
 };
 
 export default it;

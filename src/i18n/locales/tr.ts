@@ -86,6 +86,7 @@ const tr: Messages = {
   moveUpLabel: 'Yukarı taşı',
   moveDownLabel: 'Aşağı taşı',
   editSlideLabel: 'Seçili Slaytı Düzenle',
+  githubPatPlaceholder: 'Opsiyonel PAT (ghp_... — 365g katkı & özel repolar)',
 };
 
 export default tr;

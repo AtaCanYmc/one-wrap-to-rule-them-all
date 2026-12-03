@@ -86,6 +86,7 @@ const de: Messages = {
   moveUpLabel: 'Nach oben',
   moveDownLabel: 'Nach unten',
   editSlideLabel: 'Ausgewählte Folie bearbeiten',
+  githubPatPlaceholder: 'Optionaler PAT (ghp_... — 365-Tage-Heatmap & private Repos)',
 };
 
 export default de;

@@ -46,12 +46,12 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Duration Slider**: Adjust `durationMs` (1.5s to 15s) per slide with live preview
 - [x] **Undo / Redo History**: Bounded 20-step history stack in `useWrapStore`
 
-## v0.7.0 — Extended Client-Side Data Connectors
+## v0.7.0 — Extended Client-Side Data Connectors (Completed)
 
-- [ ] **Spotify Extended History Parser**: Parse `StreamingHistory*.json` locally for top artists, tracks, listening hours, and seasonal peaks
-- [ ] **Reading & Film Parsers**: Client-side CSV importers for Goodreads and Letterboxd exports
-- [ ] **Fitness Activity Parser**: Parse Strava / Apple Health CSV/XML exports for distance, elevation, and active streak slides
-- [ ] **GitHub GraphQL PAT Mode**: Optional in-memory personal access token for 365-day contribution heatmaps and private repo totals
+- [x] **Spotify Extended History Parser**: Parse `StreamingHistory*.json` locally for top artists, tracks, listening hours, and seasonal peaks
+- [x] **Reading & Film Parsers**: Client-side CSV importers for Goodreads and Letterboxd exports
+- [x] **Fitness Activity Parser**: Parse Strava / Apple Health CSV/XML exports for distance, elevation, and active streak slides
+- [x] **GitHub GraphQL PAT Mode**: Optional in-memory personal access token for 365-day contribution heatmaps and private repo totals
 
 ## v0.8.0 — Audio-Muxed Video and Batch Export
 

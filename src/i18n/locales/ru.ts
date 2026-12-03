@@ -86,6 +86,7 @@ const ru: Messages = {
   moveUpLabel: 'Вверх',
   moveDownLabel: 'Вниз',
   editSlideLabel: 'Редактировать слайд',
+  githubPatPlaceholder: 'Необязательный PAT (ghp_... — 365 дней и приватные репо)',
 };
 
 export default ru;

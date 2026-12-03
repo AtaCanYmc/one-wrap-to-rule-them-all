@@ -85,6 +85,7 @@ const zh: Messages = {
   moveUpLabel: '上移',
   moveDownLabel: '下移',
   editSlideLabel: '编辑当前幻灯片',
+  githubPatPlaceholder: '可选 PAT (ghp_... — 365天贡献与私有仓库)',
 };
 
 export default zh;

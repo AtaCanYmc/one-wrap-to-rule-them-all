@@ -96,4 +96,5 @@ export interface Messages {
   moveUpLabel: string;
   moveDownLabel: string;
   editSlideLabel: string;
+  githubPatPlaceholder: string;
 }

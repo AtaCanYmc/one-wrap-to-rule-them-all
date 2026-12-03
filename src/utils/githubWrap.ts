@@ -23,13 +23,208 @@ interface GithubEvent {
 
 const USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
 
+const GRAPHQL_QUERY = `
+query($login: String!) {
+  user(login: $login) {
+    login
+    name
+    bio
+    avatarUrl
+    followers { totalCount }
+    publicRepos: repositories(privacy: PUBLIC) { totalCount }
+    privateRepos: repositories(privacy: PRIVATE) { totalCount }
+    repositories(first: 100, orderBy: { field: STARGAZERS, direction: DESC }) {
+      nodes {
+        name
+        stargazerCount
+        primaryLanguage { name }
+      }
+    }
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}`;
+
+interface GraphQLUser {
+  login: string;
+  name: string | null;
+  bio: string | null;
+  avatarUrl: string;
+  followers: { totalCount: number };
+  publicRepos: { totalCount: number };
+  privateRepos: { totalCount: number };
+  repositories: {
+    nodes: Array<{
+      name: string;
+      stargazerCount: number;
+      primaryLanguage: { name: string } | null;
+    }>;
+  };
+  contributionsCollection: {
+    contributionCalendar: {
+      totalContributions: number;
+      weeks: Array<{
+        contributionDays: Array<{ contributionCount: number }>;
+      }>;
+    };
+  };
+}
+
+async function fetchGithubGraphqlWrap(
+  username: string,
+  themeId: ThemeId,
+  pat: string
+): Promise<WrapProject> {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${pat}`,
+    },
+    body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: username } }),
+    signal: AbortSignal.timeout(12_000),
+  });
+
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('GitHub PAT geçersiz veya yetkisi yetersiz.');
+  }
+  if (!res.ok) {
+    throw new Error(`GitHub GraphQL hatası (${res.status}).`);
+  }
+
+  const json = (await res.json()) as { data?: { user: GraphQLUser | null }; errors?: Array<{ message: string }> };
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
+  const user = json.data?.user;
+  if (!user) {
+    throw new Error(`@${username} kullanıcısı bulunamadı.`);
+  }
+
+  const calendar = user.contributionsCollection.contributionCalendar;
+  const days = calendar.weeks.flatMap((w) => w.contributionDays);
+  let longestStreak = 0;
+  let currentStreak = 0;
+  for (const d of days) {
+    if (d.contributionCount > 0) {
+      currentStreak++;
+      if (currentStreak > longestStreak) longestStreak = currentStreak;
+    } else {
+      currentStreak = 0;
+    }
+  }
+
+  const totalStars = user.repositories.nodes.reduce((s, r) => s + r.stargazerCount, 0);
+  const langCounts = new Map<string, number>();
+  for (const r of user.repositories.nodes) {
+    if (r.primaryLanguage?.name) {
+      langCounts.set(r.primaryLanguage.name, (langCounts.get(r.primaryLanguage.name) ?? 0) + 1);
+    }
+  }
+  const topLangs = [...langCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  const pubCount = user.publicRepos.totalCount;
+  const privCount = user.privateRepos.totalCount;
+  const totalRepos = Math.max(1, pubCount + privCount);
+  const pubPct = Math.round((pubCount / totalRepos) * 100);
+  const privPct = 100 - pubPct;
+
+  const now = Date.now();
+  const displayName = (user.name || user.login).slice(0, 80);
+
+  return WrapProjectSchema.parse({
+    id: `gh-${user.login.toLowerCase().slice(0, 40)}`,
+    title: `@${user.login} GitHub Wrapped`,
+    themeId,
+    brandKit: { name: `@${user.login}`, logoUrl: user.avatarUrl },
+    slides: [
+      {
+        id: `gh-hero-${now}`,
+        type: 'hero',
+        durationMs: 5000,
+        kicker: 'GITHUB 365 GÜN',
+        badge: 'GRAPHQL 2026',
+        title: displayName,
+        subtitle: (user.bio || `@${user.login} — ${pubCount + privCount} toplam repo.`).slice(0, 380),
+      },
+      {
+        id: `gh-stat-${now + 1}`,
+        type: 'big-stat',
+        durationMs: 5500,
+        kicker: '365 GÜNLÜK KATKI',
+        value: calendar.totalContributions,
+        unit: 'katkı',
+        label: 'Son 1 yıldaki toplam GitHub katkısı',
+        comparison: `En uzun seri: ${longestStreak} gün · ${totalStars.toLocaleString('tr-TR')} yıldız`,
+      },
+      {
+        id: `gh-comp-${now + 2}`,
+        type: 'comparison',
+        durationMs: 6000,
+        kicker: 'REPO GİZLİLİĞİ',
+        title: 'Açık vs Özel Repolar',
+        beforeLabel: 'Açık (Public)',
+        beforeValue: String(pubCount),
+        afterLabel: 'Özel (Private)',
+        afterValue: String(privCount),
+        deltaLabel: `%${privPct} Özel`,
+        beforePercent: pubPct,
+        afterPercent: privPct,
+      },
+      {
+        id: `gh-list-${now + 3}`,
+        type: 'top-list',
+        durationMs: 6500,
+        kicker: 'DİL DAĞILIMI',
+        title: 'En Çok Kullanılan Diller',
+        items:
+          topLangs.length > 0
+            ? topLangs.map(([lang, count], idx) => ({
+                rank: idx + 1,
+                title: lang,
+                metric: `${count} repo`,
+              }))
+            : [{ rank: 1, title: 'GitHub', metric: `${pubCount + privCount} repo` }],
+      },
+      {
+        id: `gh-summary-${now + 4}`,
+        type: 'summary',
+        durationMs: 7500,
+        kicker: 'GITHUB KARNESİ',
+        title: `${displayName} · 2026`,
+        handle: `@${user.login}`,
+        stats: [
+          { label: '365g Katkı', value: calendar.totalContributions.toLocaleString('tr-TR') },
+          { label: 'En Uzun Seri', value: `${longestStreak} gün` },
+          { label: 'Toplam Repo', value: String(pubCount + privCount) },
+          { label: 'Yıldız', value: totalStars.toLocaleString('tr-TR') },
+        ],
+        footerNote: 'onewrap.app · GitHub GraphQL',
+      },
+    ],
+  });
+}
+
 export async function fetchGithubWrap(
   rawUsername: string,
-  themeId: ThemeId
+  themeId: ThemeId,
+  pat?: string
 ): Promise<WrapProject> {
   const username = rawUsername.trim().replace(/^@/, '');
   if (!USERNAME_RE.test(username)) {
     throw new Error('Geçerli bir GitHub kullanıcı adı girin.');
+  }
+
+  if (pat && pat.trim().length > 0) {
+    return fetchGithubGraphqlWrap(username, themeId, pat.trim());
   }
 
   const headers = { Accept: 'application/vnd.github+json' };

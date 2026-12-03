@@ -1,6 +1,12 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
+import {
+  parseAppleHealthXml,
+  tryParseGoodreadsOrLetterboxd,
+  tryParseSpotifyHistory,
+  tryParseStravaCsv,
+} from './connectors';
 
-const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 
 const STOPWORDS = new Set([
   'ama', 'ancak', 'artık', 'aslında', 'bana', 'bazı', 'belki', 'ben', 'beni', 'benim',
@@ -231,6 +237,8 @@ export function parseTabularImport(
       return direct.data;
     }
     if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
+      const spotify = tryParseSpotifyHistory(parsed, themeId);
+      if (spotify) return spotify;
       return buildWrapFromRows(
         parsed as Array<Record<string, string | number>>,
         baseTitle,
@@ -259,6 +267,11 @@ export function parseTabularImport(
     });
     return row;
   });
+
+  const specialized =
+    tryParseGoodreadsOrLetterboxd(headers, rows, themeId) ??
+    tryParseStravaCsv(headers, rows, themeId);
+  if (specialized) return specialized;
 
   return buildWrapFromRows(rows, baseTitle, themeId);
 }
@@ -392,12 +405,16 @@ export function parseWhatsAppExport(
 
 export async function importFileToWrap(file: File, themeId: ThemeId): Promise<WrapProject> {
   if (file.size > MAX_IMPORT_BYTES) {
-    throw new Error('Dosya boyutu 5 MB sınırını aşıyor.');
+    throw new Error('Dosya boyutu 20 MB sınırını aşıyor.');
   }
 
   const text = await file.text();
-  if (file.name.toLowerCase().endsWith('.txt')) {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.txt')) {
     return parseWhatsAppExport(text, file.name, themeId);
+  }
+  if (lower.endsWith('.xml')) {
+    return parseAppleHealthXml(text, themeId);
   }
   return parseTabularImport(text, file.name, themeId);
 }

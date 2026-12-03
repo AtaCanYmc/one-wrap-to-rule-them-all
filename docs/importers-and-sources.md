@@ -13,7 +13,7 @@ Step 1 (`Data`) in `QuickEditorDrawer.tsx` opens `QuickSourceModal.tsx` for four
 Limits and behavior:
 
 - Unauthenticated GitHub REST API requests are limited to `60` requests per hour per IP (`403` surfaces a rate-limit message; `404` surfaces a user-not-found message).
-- Only public repositories and public events are read.
+- Optional **GitHub GraphQL PAT Mode**: When an in-memory Personal Access Token (`pat`) is provided, `fetchGithubWrap` queries `https://api.github.com/graphql` for 365-day contribution totals, longest streak, and public vs private repo counts. The PAT is cleared when the modal closes.
 - Generates a 6-slide `WrapProject` (`hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`) and populates `brandKit` with `@login` and `avatar_url`.
 
 ## 2. WhatsApp `.txt` Parser (`src/utils/importers.ts`)
@@ -25,14 +25,14 @@ Limits and behavior:
 - Skips media/deleted placeholder lines (`omitted`, `medya dahil edilmedi`, `silindi`, `deleted`).
 - Builds a 24-hour activity histogram, calculates daytime (`06:00-18:00`) vs nighttime (`18:00-06:00`) percentages, and extracts the top 5 words (`>= 4` Unicode letters, excluding Turkish and English stopwords).
 
-## 3. CSV / JSON Importer (`src/utils/importers.ts`)
+## 3. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
 
-`parseTabularImport(text, filename, themeId)` handles `.csv` and `.json` files up to `5 MB`:
+`importFileToWrap(file, themeId)` handles `.csv`, `.json`, and `.xml` files up to `20 MB`:
 
-- **JSON**: Accepts either a full `WrapProject` object directly or a non-empty array of row objects (`[{...}]`).
-- **CSV**: Auto-detects `,` vs `;` delimiters from the header line, supports quoted cells, and caps in-browser parsing at `10,000` rows.
-- **Number Parsing**: Normalizes both US (`1,250.50`) and EU (`1.250,50`) decimals and strips currency symbols.
-- Computes absolute totals, first-half vs second-half `comparison` metrics, and top 5 categories.
+- **Spotify Extended History (`StreamingHistory*.json`)**: Detects `artistName`/`trackName`/`msPlayed` or `master_metadata_*` arrays and computes listening hours, top 5 artists, top track, and seasonal peak.
+- **Goodreads & Letterboxd CSVs**: Auto-detects Goodreads (`Book Id` + `Author`) and Letterboxd (`Letterboxd URI` or `Name`/`Year`/`Rating`) exports.
+- **Strava CSV & Apple Health `.xml`**: Extracts total distance, elevation gain, activity breakdown, and longest active day streak.
+- **Generic CSV / JSON**: Auto-detects `,` vs `;` delimiters, normalizes US/EU decimals, and caps generic CSV rows at `10,000`.
 
 ## 4. Prompt-to-Wrap BYOK (`src/utils/promptToWrap.ts`)
 

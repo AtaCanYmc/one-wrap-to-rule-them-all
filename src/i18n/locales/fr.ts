@@ -85,6 +85,7 @@ const fr: Messages = {
   moveUpLabel: 'Monter',
   moveDownLabel: 'Descendre',
   editSlideLabel: 'Éditer la diapo sélectionnée',
+  githubPatPlaceholder: 'PAT optionnel (ghp_... — 365j & dépôts privés)',
 };
 
 export default fr;

@@ -21,6 +21,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [username, setUsername] = useState('');
+  const [githubPat, setGithubPat] = useState('');
   const [promptText, setPromptText] = useState('');
   const [baseUrl, setBaseUrl] = useState(() => {
     try {
@@ -53,6 +54,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
         dialog.showModal();
       }
     } else if (dialog.open) {
+      setGithubPat('');
       dialog.close();
     }
   }, [mode]);
@@ -63,7 +65,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     setLoading(true);
     setError(null);
     try {
-      const wrap = await fetchGithubWrap(username, project.themeId);
+      const wrap = await fetchGithubWrap(username, project.themeId, githubPat);
       setProject(wrap);
       onComplete();
     } catch (err) {
@@ -161,6 +163,14 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               onChange={(e) => setUsername(e.target.value)}
               placeholder={t.githubPlaceholder}
               className="min-h-11 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white outline-none focus:border-lime-300/60"
+            />
+            <input
+              type="password"
+              autoComplete="off"
+              value={githubPat}
+              onChange={(e) => setGithubPat(e.target.value)}
+              placeholder={t.githubPatPlaceholder}
+              className="min-h-10 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
             />
             {error && <p className="text-xs text-red-400">{error}</p>}
             <button
@@ -306,7 +316,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.json"
+              accept=".csv,.json,.xml"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';

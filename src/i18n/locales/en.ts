@@ -86,6 +86,7 @@ const en: Messages = {
   moveUpLabel: 'Move up',
   moveDownLabel: 'Move down',
   editSlideLabel: 'Edit Selected Slide',
+  githubPatPlaceholder: 'Optional PAT (ghp_... — 365d heatmap & private repos)',
 };
 
 export default en;

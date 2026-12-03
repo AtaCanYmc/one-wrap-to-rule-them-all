@@ -85,6 +85,7 @@ const es: Messages = {
   moveUpLabel: 'Subir',
   moveDownLabel: 'Bajar',
   editSlideLabel: 'Editar diapositiva',
+  githubPatPlaceholder: 'PAT opcional (ghp_... — 365 días y repos privados)',
 };
 
 export default es;
