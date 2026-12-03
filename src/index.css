@@ -2,9 +2,36 @@
 
 @layer base {
   html,
+  body {
+    overflow-x: clip;
+  }
+
+  html,
   body,
   #root {
     height: 100%;
     margin: 0;
   }
+
+  :focus-visible {
+    outline: 2px solid #c4ff3d;
+    outline-offset: 2px;
+  }
+}
+
+.quick-editor-dialog {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(28rem, 92dvw);
+  max-width: 100dvw;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.quick-editor-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
 }

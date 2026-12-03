@@ -127,7 +127,7 @@ export function StoryPlayer() {
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        className="relative aspect-[9/16] h-full max-h-[82vh] w-auto max-w-full cursor-pointer select-none overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl"
+        className="relative aspect-[9/16] h-full max-h-[80dvh] w-auto min-w-0 max-w-full cursor-pointer select-none overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl"
       >
         <BackgroundMesh theme={theme} slideIndex={activeSlideIndex} />
 
@@ -148,7 +148,7 @@ export function StoryPlayer() {
                   e.stopPropagation();
                   setActiveSlideIndex(idx);
                 }}
-                className="group flex flex-1 items-center py-1"
+                className="group flex min-h-8 flex-1 items-center py-1"
               >
                 <span className="block h-1 w-full overflow-hidden rounded-full bg-white/20 transition-all group-hover:h-1.5">
                   <span
@@ -166,11 +166,11 @@ export function StoryPlayer() {
 
         {/* Top HUD: slide counter + paused badge */}
         <div className="pointer-events-none absolute left-4 top-8 z-20 flex items-center gap-2">
-          <span className="rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-white/80 backdrop-blur-md">
+          <span className="whitespace-nowrap rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-white/80 backdrop-blur-md">
             {activeSlideIndex + 1} / {project.slides.length}
           </span>
           {!isPlaying && (
-            <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-medium text-white/75 backdrop-blur-md">
+            <span className="whitespace-nowrap rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-medium text-white/75 backdrop-blur-md">
               Duraklatıldı
             </span>
           )}
@@ -185,7 +185,7 @@ export function StoryPlayer() {
             togglePlay();
           }}
           aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
-          className="absolute right-4 top-8 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50"
+          className="absolute right-4 top-8 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50 sm:h-9 sm:w-9"
         >
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>

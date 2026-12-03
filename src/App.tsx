@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { TopBar } from './components/topbar/TopBar';
 import { StoryPlayer } from './components/player/StoryPlayer';
 import { QuickEditorDrawer } from './components/editor/QuickEditorDrawer';
@@ -6,20 +7,27 @@ import { useWrapStore } from './store/useWrapStore';
 
 export function App() {
   const syncFromHash = useWrapStore((s) => s.syncFromHash);
+  const projectTitle = useWrapStore((s) => s.project.title);
 
   useEffect(() => {
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, [syncFromHash]);
 
+  useEffect(() => {
+    document.title = `${projectTitle} | OneWrap`;
+  }, [projectTitle]);
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#08080c] text-white">
-      <TopBar />
-      <main className="flex flex-1 flex-col">
-        <StoryPlayer />
-      </main>
-      <QuickEditorDrawer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-dvh flex-col bg-[#08080c] text-white">
+        <TopBar />
+        <main className="flex flex-1 flex-col">
+          <StoryPlayer />
+        </main>
+        <QuickEditorDrawer />
+      </div>
+    </MotionConfig>
   );
 }
 

@@ -61,7 +61,7 @@ export function SummarySlide({ slide, theme }: Props) {
             </span>
           )}
           <h2
-            className={`text-2xl leading-tight ${theme.fontDisplay}`}
+            className={`min-w-0 text-2xl leading-tight [overflow-wrap:anywhere] ${theme.fontDisplay}`}
             style={{ color: theme.textPrimary }}
           >
             {slide.title}
@@ -111,7 +111,7 @@ export function SummarySlide({ slide, theme }: Props) {
         onPointerDown={(e) => e.stopPropagation()}
         onClick={handleDownload}
         disabled={downloading}
-        className="relative z-20 mx-auto flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold shadow-lg transition active:scale-95 disabled:opacity-60"
+        className="relative z-20 mx-auto flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold shadow-lg transition active:scale-95 disabled:opacity-60"
         style={{
           backgroundColor: theme.accent,
           color: theme.accentText,

@@ -5,11 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#0a0a0f" />
+    <title>OneWrap — 9:16 Kinetik Hikaye ve Wrapped Motoru</title>
+    <meta
+      name="description"
+      content="Yapılandırılmış JSON verilerini 9:16 kinetik özet hikayelere dönüştüren, URL hash ile sunucusuz paylaşım ve 2x PNG dışa aktarım sunan PWA uygulaması."
+    />
+    <link rel="canonical" href="https://onewrap.app/" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <title>OneWrap — Kinetik Hikaye Motoru</title>
+    <link rel="apple-touch-icon" href="/icon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OneWrap" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:url" content="https://onewrap.app/" />
+    <meta property="og:title" content="OneWrap — 9:16 Kinetik Hikaye ve Wrapped Motoru" />
+    <meta
+      property="og:description"
+      content="Yapılandırılmış JSON verilerini 9:16 kinetik özet hikayelere dönüştüren, URL hash ile sunucusuz paylaşım ve 2x PNG dışa aktarım sunan PWA uygulaması."
+    />
+    <meta property="og:image" content="https://onewrap.app/og-image.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OneWrap — 9:16 Kinetik Hikaye ve Wrapped Motoru" />
+    <meta
+      name="twitter:description"
+      content="Yapılandırılmış JSON verilerini 9:16 kinetik özet hikayelere dönüştüren, URL hash ile sunucusuz paylaşım ve 2x PNG dışa aktarım sunan PWA uygulaması."
+    />
+    <meta name="twitter:image" content="https://onewrap.app/og-image.svg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "OneWrap",
+            "url": "https://onewrap.app/",
+            "applicationCategory": "DesignApplication",
+            "operatingSystem": "Any",
+            "inLanguage": "tr",
+            "description": "Yapılandırılmış JSON verilerini 9:16 kinetik özet hikayelere dönüştüren, URL hash ile sunucusuz paylaşım ve 2x PNG dışa aktarım sunan PWA uygulaması.",
+            "featureList": [
+              "9:16 StoryPlayer",
+              "4 görsel tema",
+              "5 Zod doğrulamalı slayt türü",
+              "lz-string URL hash paylaşımı",
+              "2x PNG özet kartı dışa aktarma",
+              "Offline PWA desteği"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "OneWrap verileri sunucuya gönderiyor mu?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Hayır. Tüm proje verisi lz-string ile sıkıştırılarak tarayıcıdaki #wrap= URL hash bölümünde tutulur ve harici bir sunucuya gönderilmez."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Hangi slayt türleri destekleniyor?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "hero, big-stat, top-list, persona ve summary olmak üzere 5 slayt türü Zod şemasıyla doğrulanarak desteklenir."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Çevrimdışı ve görsel dışa aktarım desteği var mı?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Evet. vite-plugin-pwa ile çevrimdışı çalışır ve SummarySlide üzerinden 2x çözünürlüklü PNG özet kartı indirilebilir."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#08080c] text-white antialiased selection:bg-lime-300 selection:text-black">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 40rem; margin: 3rem auto; padding: 1.5rem; font-family: system-ui, sans-serif;">
+        <h1>OneWrap — 9:16 Kinetik Hikaye ve Wrapped Motoru</h1>
+        <p>
+          OneWrap, yapılandırılmış JSON veri setlerini 9:16 oranında etkileşimli özet hikayelere dönüştüren,
+          URL hash ile sunucusuz paylaşım ve 2x PNG dışa aktarım sunan bir PWA uygulamasıdır.
+          Uygulamayı çalıştırmak için tarayıcınızda JavaScript'i etkinleştirin.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

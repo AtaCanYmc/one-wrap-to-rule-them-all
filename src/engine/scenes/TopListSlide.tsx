@@ -24,7 +24,7 @@ export function TopListSlide({ slide, theme }: Props) {
         <motion.h2
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`text-2xl leading-tight ${theme.fontDisplay}`}
+          className={`min-w-0 text-2xl leading-tight [overflow-wrap:anywhere] ${theme.fontDisplay}`}
           style={{ color: theme.textPrimary }}
         >
           {slide.title}
@@ -38,7 +38,7 @@ export function TopListSlide({ slide, theme }: Props) {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 + idx * 0.09, duration: 0.4 }}
-            className="flex items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur-md"
+            className="flex items-center justify-between rounded-2xl border px-4 py-3"
             style={{
               backgroundColor: theme.cardBg,
               borderColor: theme.cardBorder,

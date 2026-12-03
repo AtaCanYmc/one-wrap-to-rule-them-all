@@ -19,25 +19,56 @@ export function TopBar() {
   };
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0d0d14]/90 px-4 py-3 backdrop-blur-md">
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-lime-300 text-black">
-          <Sparkles className="h-4 w-4" />
+    <header className="flex flex-col gap-2.5 border-b border-white/10 bg-[#0d0d14] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-300 text-black sm:h-8 sm:w-8">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-bold tracking-tight text-white">OneWrap</div>
+            <div className="truncate text-[11px] text-zinc-400">{project.title}</div>
+          </div>
         </div>
-        <div>
-          <div className="text-sm font-bold tracking-tight text-white">OneWrap</div>
-          <div className="text-[11px] text-zinc-400">{project.title}</div>
+
+        <div className="flex shrink-0 items-center gap-2 sm:hidden">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3.5 text-xs font-semibold text-white transition hover:bg-white/10"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-lime-300" />
+                <span>Kopyalandı</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5" />
+                <span>Paylaş</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEditorOpen(true)}
+            className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-lime-300 px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Düzenle</span>
+          </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
         <select
           aria-label="Hazır Konsept Seç"
           value={SAMPLE_WRAPS.some((s) => s.id === project.id) ? project.id : ''}
           onChange={(e) => {
             if (e.target.value) selectSample(e.target.value);
           }}
-          className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60"
+          className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9 sm:w-auto"
         >
           <option value="" disabled>
             Özel Proje
@@ -53,7 +84,7 @@ export function TopBar() {
           aria-label="Tema Seç"
           value={project.themeId}
           onChange={(e) => setTheme(e.target.value as ThemeId)}
-          className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60"
+          className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9 sm:w-auto"
         >
           {THEME_LIST.map((t) => (
             <option key={t.id} value={t.id} className="bg-zinc-900">
@@ -65,7 +96,7 @@ export function TopBar() {
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10"
+          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10 sm:flex"
         >
           {copied ? (
             <>
@@ -83,7 +114,7 @@ export function TopBar() {
         <button
           type="button"
           onClick={() => setEditorOpen(true)}
-          className="flex items-center gap-1.5 rounded-xl bg-lime-300 px-3 py-1.5 text-xs font-bold text-black transition hover:bg-lime-200"
+          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-lime-300 px-3 py-1.5 text-xs font-bold text-black transition hover:bg-lime-200 sm:flex"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Düzenle</span>

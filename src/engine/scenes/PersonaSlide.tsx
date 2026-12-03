@@ -37,7 +37,7 @@ export function PersonaSlide({ slide, theme }: Props) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.12, duration: 0.5 }}
-          className={`text-3xl leading-tight sm:text-4xl ${theme.fontDisplay}`}
+          className={`min-w-0 text-3xl leading-tight [overflow-wrap:anywhere] sm:text-4xl ${theme.fontDisplay}`}
           style={{ color: theme.textPrimary }}
         >
           {slide.title}
@@ -63,7 +63,7 @@ export function PersonaSlide({ slide, theme }: Props) {
         {slide.traits.map((trait) => (
           <span
             key={trait}
-            className="rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md"
+            className="rounded-full border px-3 py-1.5 text-xs font-semibold"
             style={{
               backgroundColor: theme.cardBg,
               borderColor: theme.cardBorder,

@@ -49,10 +49,10 @@ export function BigStatSlide({ slide, theme }: Props) {
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-wrap items-baseline gap-3"
+          className="flex min-w-0 flex-wrap items-baseline gap-3"
         >
           <span
-            className={`text-6xl leading-none sm:text-7xl ${theme.fontDisplay}`}
+            className={`text-[clamp(3rem,14vw,4.5rem)] leading-none [overflow-wrap:anywhere] ${theme.fontDisplay}`}
             style={{ color: theme.accent }}
           >
             {displayValue.toLocaleString('tr-TR')}
@@ -81,7 +81,7 @@ export function BigStatSlide({ slide, theme }: Props) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="rounded-2xl border p-4 text-sm leading-relaxed backdrop-blur-md"
+          className="rounded-2xl border p-4 text-sm leading-relaxed"
           style={{
             backgroundColor: theme.cardBg,
             borderColor: theme.cardBorder,

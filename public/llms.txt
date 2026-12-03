@@ -1,0 +1,17 @@
+# OneWrap
+
+> Client-side kinetic story engine and PWA for turning structured JSON datasets into 9:16 interactive recaps with compressed URL hash sharing.
+
+## Core Capabilities
+
+- **5 Validated Slide Types**: `hero`, `big-stat`, `top-list`, `persona`, and `summary`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
+- **4 Visual Themes**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, and `cyber-brutalism`.
+- **Zero-Server URL Sharing**: Projects are compressed with `lz-string` into `#wrap=...` URL fragments (`src/utils/shareUrl.ts`) and never sent to an external server.
+- **2x PNG Export**: `SummarySlide` exports an opaque, theme-matched 2x PNG summary card using `html-to-image`.
+- **Offline PWA**: Built with `vite-plugin-pwa` (Workbox) for offline playback and JSON editing.
+
+## Documentation
+
+- Architecture: `docs/architecture.md`
+- Roadmap: `ROADMAP.md`
+- Security Policy: `SECURITY.md`

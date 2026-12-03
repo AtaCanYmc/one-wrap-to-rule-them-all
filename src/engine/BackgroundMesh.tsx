@@ -44,14 +44,6 @@ export function BackgroundMesh({ theme, slideIndex }: BackgroundMeshProps) {
         className="absolute -bottom-24 left-1/4 h-72 w-72 rounded-full opacity-30 blur-[85px]"
         style={{ backgroundColor: c3 }}
       />
-      <div
-        className="absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-        }}
-      />
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function HeroSlide({ slide, theme }: Props) {
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className={`text-4xl leading-[1.06] sm:text-[42px] ${theme.fontDisplay}`}
+          className={`min-w-0 text-[clamp(1.75rem,7vw,2.5rem)] leading-[1.06] [overflow-wrap:anywhere] ${theme.fontDisplay}`}
           style={{ color: theme.textPrimary }}
         >
           {slide.title}

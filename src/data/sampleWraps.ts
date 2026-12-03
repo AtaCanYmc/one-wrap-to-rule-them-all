@@ -13,7 +13,7 @@ export const SAMPLE_WRAPS: WrapProject[] = [
         kicker: 'YILLIK DÖKÜM',
         badge: '2026 WRAPPED',
         title: 'Kod, kahve ve gece yarısı deploy’ları.',
-        subtitle: 'Bu yıl sadece satır yazmadın; 4 farklı projeyi sıfırdan canlıya taşıdın.',
+        subtitle: 'Bu yıl 4 farklı projeyi sıfırdan canlıya taşıdın.',
       },
       {
         id: 'stat-1',
