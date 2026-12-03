@@ -8,6 +8,8 @@ import { TopListSlide } from './TopListSlide';
 import { PersonaSlide } from './PersonaSlide';
 import { SummarySlide } from './SummarySlide';
 import { ComparisonSlide } from './ComparisonSlide';
+import { HeatmapSlide } from './HeatmapSlide';
+import { SparklineSlide } from './SparklineSlide';
 
 interface SlideRendererProps {
   slide: Slide;
@@ -29,6 +31,10 @@ function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale) {
       return <SummarySlide slide={slide} theme={theme} locale={locale} />;
     case 'comparison':
       return <ComparisonSlide slide={slide} theme={theme} />;
+    case 'heatmap':
+      return <HeatmapSlide slide={slide} theme={theme} />;
+    case 'sparkline':
+      return <SparklineSlide slide={slide} theme={theme} />;
   }
 }
 

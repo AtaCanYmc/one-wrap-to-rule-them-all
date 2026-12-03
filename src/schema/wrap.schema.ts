@@ -108,6 +108,39 @@ export const ComparisonSlideSchema = BaseSlideSchema.extend({
   footnote: z.string().max(240).optional(),
 });
 
+export const HeatmapSlideSchema = BaseSlideSchema.extend({
+  type: z.literal('heatmap'),
+  title: z.string().min(1).max(120),
+  subtitle: z.string().max(180).optional(),
+  variant: z.enum(['calendar', 'weekly-hours', 'monthly']).default('calendar'),
+  columns: z.number().int().min(4).max(53),
+  rows: z.number().int().min(1).max(31),
+  levels: z.array(z.number().int().min(0).max(4)).min(4).max(371),
+  peakCell: z
+    .object({
+      index: z.number().int().min(0).max(370),
+      label: z.string().min(1).max(80),
+    })
+    .optional(),
+  legendLow: z.string().max(24).default('Az'),
+  legendHigh: z.string().max(24).default('Çok'),
+  footnote: z.string().max(140).optional(),
+});
+
+export const SparklineSlideSchema = BaseSlideSchema.extend({
+  type: z.literal('sparkline'),
+  title: z.string().min(1).max(120),
+  headlineValue: z.string().min(1).max(32),
+  unit: z.string().max(24).optional(),
+  points: z.array(z.number().finite()).min(3).max(90),
+  startLabel: z.string().max(24),
+  endLabel: z.string().max(24),
+  peakLabel: z.string().max(64).optional(),
+  deltaBadge: z.string().max(24).optional(),
+  fillArea: z.boolean().default(true),
+  smooth: z.boolean().default(true),
+});
+
 export const SlideSchema = z.discriminatedUnion('type', [
   HeroSlideSchema,
   BigStatSlideSchema,
@@ -115,6 +148,8 @@ export const SlideSchema = z.discriminatedUnion('type', [
   PersonaSlideSchema,
   SummarySlideSchema,
   ComparisonSlideSchema,
+  HeatmapSlideSchema,
+  SparklineSlideSchema,
 ]);
 
 export const WrapProjectSchema = z.object({
@@ -142,6 +177,8 @@ export type TopListSlide = z.infer<typeof TopListSlideSchema>;
 export type PersonaSlide = z.infer<typeof PersonaSlideSchema>;
 export type SummarySlide = z.infer<typeof SummarySlideSchema>;
 export type ComparisonSlide = z.infer<typeof ComparisonSlideSchema>;
+export type HeatmapSlide = z.infer<typeof HeatmapSlideSchema>;
+export type SparklineSlide = z.infer<typeof SparklineSlideSchema>;
 export type Slide = z.infer<typeof SlideSchema>;
 export type WrapProject = z.infer<typeof WrapProjectSchema>;
 export type TemplatePack = z.infer<typeof TemplatePackSchema>;

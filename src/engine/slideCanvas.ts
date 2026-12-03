@@ -1,5 +1,10 @@
 import type { ThemeConfig } from '../schema/themes';
 import type { Slide, WrapProject } from '../schema/wrap.schema';
+import {
+  computeHeatmapLayout,
+  computeSparklineLayout,
+  HEATMAP_LEVEL_ALPHAS,
+} from './charts/chartGeometry';
 
 export const SLIDE_WIDTH = 1080;
 export const SLIDE_HEIGHT = 1920;
@@ -347,6 +352,189 @@ function drawSlide(ctx: Canvas2D, slide: Slide, theme: ThemeConfig, t: number) {
         ctx.font = '500 24px system-ui, -apple-system, sans-serif';
         ctx.fillText(slide.footerNote, padX + 48, 1348);
       }
+      break;
+    }
+
+    case 'heatmap': {
+      ctx.fillStyle = theme.textPrimary;
+      ctx.font = '900 62px system-ui, -apple-system, sans-serif';
+      const nextY = drawWrappedText(ctx, slide.title, padX, 270, maxW, 74);
+
+      if (slide.subtitle) {
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = '500 30px system-ui, -apple-system, sans-serif';
+        drawWrappedText(ctx, slide.subtitle, padX, nextY + 18, maxW, 42);
+      }
+
+      const cardY = 540;
+      const cardH = 680;
+      ctx.fillStyle = theme.cardBg;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, padX, cardY, maxW, cardH, 36);
+      ctx.fill();
+      ctx.stroke();
+
+      const layout = computeHeatmapLayout(slide.columns, slide.rows, slide.levels, {
+        x: padX + 36,
+        y: cardY + 40,
+        width: maxW - 72,
+        height: 460,
+      });
+
+      for (const cell of layout.cells) {
+        const reveal = Math.min(1, Math.max(0, (t * 2.2 - cell.revealOrder * 0.9) / 0.3));
+        if (reveal <= 0) continue;
+
+        ctx.save();
+        ctx.globalAlpha = enter * reveal * (cell.level === 0 ? 1 : HEATMAP_LEVEL_ALPHAS[cell.level]);
+        ctx.fillStyle = cell.level === 0 ? 'rgba(255,255,255,0.06)' : theme.accent;
+        drawRoundedRect(ctx, cell.x, cell.y, cell.size, cell.size, cell.radius);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (slide.peakCell) {
+        const peak = layout.cells.find((c) => c.index === slide.peakCell?.index);
+        if (peak) {
+          ctx.strokeStyle = theme.textPrimary;
+          ctx.lineWidth = 3;
+          drawRoundedRect(ctx, peak.x - 3, peak.y - 3, peak.size + 6, peak.size + 6, peak.radius + 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = theme.accent;
+        drawRoundedRect(ctx, SLIDE_WIDTH / 2 - 210, cardY + 528, 420, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = theme.accentText;
+        ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(slide.peakCell.label.slice(0, 34), SLIDE_WIDTH / 2, cardY + 559);
+        ctx.textAlign = 'left';
+      }
+
+      ctx.fillStyle = theme.textMuted;
+      ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(slide.legendLow, padX + 40, cardY + 636);
+      ctx.textAlign = 'right';
+      ctx.fillText(slide.legendHigh, SLIDE_WIDTH - padX - 40, cardY + 636);
+      ctx.textAlign = 'left';
+
+      if (slide.footnote) {
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = '500 26px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(slide.footnote.slice(0, 60), SLIDE_WIDTH / 2, 1340);
+        ctx.textAlign = 'left';
+      }
+      break;
+    }
+
+    case 'sparkline': {
+      ctx.fillStyle = theme.textPrimary;
+      ctx.font = '900 62px system-ui, -apple-system, sans-serif';
+      drawWrappedText(ctx, slide.title, padX, 270, maxW, 74);
+
+      const cardY = 540;
+      const cardH = 660;
+      ctx.fillStyle = theme.cardBg;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, padX, cardY, maxW, cardH, 36);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = '900 76px system-ui, -apple-system, sans-serif';
+      ctx.fillText(slide.headlineValue, padX + 44, cardY + 110);
+
+      if (slide.unit) {
+        const valW = ctx.measureText(slide.headlineValue).width;
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+        ctx.fillText(slide.unit.toUpperCase(), padX + 58 + valW, cardY + 110);
+      }
+
+      if (slide.deltaBadge) {
+        ctx.fillStyle = theme.accent;
+        drawRoundedRect(ctx, SLIDE_WIDTH - padX - 200, cardY + 56, 156, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = theme.accentText;
+        ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(slide.deltaBadge.slice(0, 12), SLIDE_WIDTH - padX - 122, cardY + 88);
+        ctx.textAlign = 'left';
+      }
+
+      const bounds = { x: padX + 44, y: cardY + 170, width: maxW - 88, height: 340 };
+      const layout = computeSparklineLayout(slide.points, bounds, slide.smooth);
+      const revealW = bounds.width * Math.min(1, t * 2.2);
+
+      if (layout.coords.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bounds.x - 16, bounds.y - 24, revealW + 32, bounds.height + 48);
+        ctx.clip();
+
+        ctx.beginPath();
+        ctx.moveTo(layout.coords[0].x, layout.coords[0].y);
+        if (slide.smooth && layout.coords.length > 2) {
+          for (let i = 0; i < layout.coords.length - 1; i++) {
+            const curr = layout.coords[i];
+            const next = layout.coords[i + 1];
+            ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) / 2, (curr.y + next.y) / 2);
+          }
+          const last = layout.coords[layout.coords.length - 1];
+          ctx.lineTo(last.x, last.y);
+        } else {
+          for (let i = 1; i < layout.coords.length; i++) {
+            ctx.lineTo(layout.coords[i].x, layout.coords[i].y);
+          }
+        }
+
+        if (slide.fillArea) {
+          ctx.save();
+          ctx.lineTo(layout.coords[layout.coords.length - 1].x, bounds.y + bounds.height);
+          ctx.lineTo(layout.coords[0].x, bounds.y + bounds.height);
+          ctx.closePath();
+          const grad = ctx.createLinearGradient(0, bounds.y, 0, bounds.y + bounds.height);
+          grad.addColorStop(0, `${theme.accent}59`);
+          grad.addColorStop(1, `${theme.accent}00`);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        const peak = layout.coords[layout.peakIndex];
+        if (peak && t > 0.35) {
+          ctx.fillStyle = theme.textPrimary;
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(peak.x, peak.y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = theme.textMuted;
+      ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+      ctx.fillText(slide.startLabel, padX + 44, cardY + 592);
+      if (slide.peakLabel) {
+        ctx.fillStyle = theme.textPrimary;
+        ctx.textAlign = 'center';
+        ctx.fillText(slide.peakLabel.slice(0, 32), SLIDE_WIDTH / 2, cardY + 592);
+      }
+      ctx.fillStyle = theme.textMuted;
+      ctx.textAlign = 'right';
+      ctx.fillText(slide.endLabel, SLIDE_WIDTH - padX - 44, cardY + 592);
+      ctx.textAlign = 'left';
       break;
     }
   }

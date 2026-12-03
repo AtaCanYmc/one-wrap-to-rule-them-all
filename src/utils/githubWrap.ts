@@ -1,4 +1,5 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
+import { quantizeLevels } from '../engine/charts/chartGeometry';
 
 interface GithubUser {
   login: string;
@@ -140,6 +141,18 @@ async function fetchGithubGraphqlWrap(
   const now = Date.now();
   const displayName = (user.name || user.login).slice(0, 80);
 
+  const flatCounts = calendar.weeks.slice(-53).flatMap((w) => w.contributionDays.map((d) => d.contributionCount));
+  const heatmapLevels = quantizeLevels(flatCounts).slice(0, 371);
+  let peakIdx = 0;
+  let peakVal = 0;
+  flatCounts.forEach((c, i) => {
+    if (c > peakVal) {
+      peakVal = c;
+      peakIdx = i;
+    }
+  });
+  const heatmapCols = Math.min(53, Math.max(4, Math.ceil(heatmapLevels.length / 7)));
+
   return WrapProjectSchema.parse({
     id: `gh-${user.login.toLowerCase().slice(0, 40)}`,
     title: `@${user.login} GitHub Wrapped`,
@@ -179,6 +192,26 @@ async function fetchGithubGraphqlWrap(
         beforePercent: pubPct,
         afterPercent: privPct,
       },
+      ...(heatmapLevels.length >= 4
+        ? [
+            {
+              id: `gh-heat-${now + 20}`,
+              type: 'heatmap' as const,
+              durationMs: 6500,
+              kicker: 'KATKI HARİTASI',
+              title: '365 Günlük Aktivite',
+              variant: 'calendar' as const,
+              columns: heatmapCols,
+              rows: 7,
+              levels: heatmapLevels,
+              ...(peakVal > 0
+                ? { peakCell: { index: Math.min(peakIdx, heatmapLevels.length - 1), label: `Zirve: ${peakVal} katkı` } }
+                : {}),
+              legendLow: 'Az',
+              legendHigh: 'Çok',
+            },
+          ]
+        : []),
       {
         id: `gh-list-${now + 3}`,
         type: 'top-list',

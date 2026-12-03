@@ -367,6 +367,162 @@ export function SlideFormEditor({ slide, durationLabel, onChange }: SlideFormEdi
           </div>
         </>
       )}
+
+      {slide.type === 'heatmap' && (
+        <>
+          <div className="space-y-1">
+            <label className={labelCls}>Title</label>
+            <input
+              type="text"
+              maxLength={120}
+              value={slide.title}
+              onChange={(e) => onChange({ ...slide, title: e.target.value || ' ' })}
+              className={inputCls}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className={labelCls}>Subtitle</label>
+            <input
+              type="text"
+              maxLength={180}
+              value={slide.subtitle ?? ''}
+              onChange={(e) => onChange({ ...slide, subtitle: e.target.value || undefined })}
+              className={inputCls}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <label className={labelCls}>Legend Low</label>
+              <input
+                type="text"
+                maxLength={24}
+                value={slide.legendLow}
+                onChange={(e) => onChange({ ...slide, legendLow: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>Legend High</label>
+              <input
+                type="text"
+                maxLength={24}
+                value={slide.legendHigh}
+                onChange={(e) => onChange({ ...slide, legendHigh: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className={labelCls}>Footnote</label>
+            <input
+              type="text"
+              maxLength={140}
+              value={slide.footnote ?? ''}
+              onChange={(e) => onChange({ ...slide, footnote: e.target.value || undefined })}
+              className={inputCls}
+            />
+          </div>
+        </>
+      )}
+
+      {slide.type === 'sparkline' && (
+        <>
+          <div className="space-y-1">
+            <label className={labelCls}>Title</label>
+            <input
+              type="text"
+              maxLength={120}
+              value={slide.title}
+              onChange={(e) => onChange({ ...slide, title: e.target.value || ' ' })}
+              className={inputCls}
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="space-y-1">
+              <label className={labelCls}>Headline</label>
+              <input
+                type="text"
+                maxLength={32}
+                value={slide.headlineValue}
+                onChange={(e) => onChange({ ...slide, headlineValue: e.target.value || ' ' })}
+                className={inputCls}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>Unit</label>
+              <input
+                type="text"
+                maxLength={24}
+                value={slide.unit ?? ''}
+                onChange={(e) => onChange({ ...slide, unit: e.target.value || undefined })}
+                className={inputCls}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>Delta</label>
+              <input
+                type="text"
+                maxLength={24}
+                value={slide.deltaBadge ?? ''}
+                onChange={(e) => onChange({ ...slide, deltaBadge: e.target.value || undefined })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <label className={labelCls}>Start Label</label>
+              <input
+                type="text"
+                maxLength={24}
+                value={slide.startLabel}
+                onChange={(e) => onChange({ ...slide, startLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>End Label</label>
+              <input
+                type="text"
+                maxLength={24}
+                value={slide.endLabel}
+                onChange={(e) => onChange({ ...slide, endLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className={labelCls}>Peak Label</label>
+            <input
+              type="text"
+              maxLength={64}
+              value={slide.peakLabel ?? ''}
+              onChange={(e) => onChange({ ...slide, peakLabel: e.target.value || undefined })}
+              className={inputCls}
+            />
+          </div>
+          <div className="flex items-center gap-4 pt-1 text-xs text-zinc-300">
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={slide.smooth}
+                onChange={(e) => onChange({ ...slide, smooth: e.target.checked })}
+                className="accent-lime-300"
+              />
+              <span>Smooth</span>
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={slide.fillArea}
+                onChange={(e) => onChange({ ...slide, fillArea: e.target.checked })}
+                className="accent-lime-300"
+              />
+              <span>Fill Area</span>
+            </label>
+          </div>
+        </>
+      )}
     </div>
   );
 }

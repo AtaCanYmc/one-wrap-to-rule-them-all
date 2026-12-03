@@ -367,6 +367,21 @@ export function parseWhatsAppExport(
       beforePercent: dayPct,
       afterPercent: nightPct,
     },
+    {
+      id: `spark-${now + 10}`,
+      type: 'sparkline',
+      durationMs: 6000,
+      kicker: 'SAATLİK RİTİM',
+      title: '24 Saatlik Mesaj Yoğunluğu',
+      headlineValue: hourCounts[peakHour].toLocaleString('tr-TR'),
+      unit: 'mesaj',
+      points: hourCounts,
+      startLabel: '00:00',
+      endLabel: '23:00',
+      peakLabel: `Zirve ${String(peakHour).padStart(2, '0')}:00`,
+      fillArea: true,
+      smooth: true,
+    },
   ];
 
   if (topWords.length > 0) {

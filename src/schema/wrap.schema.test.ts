@@ -100,4 +100,37 @@ describe('WrapProjectSchema', () => {
     };
     expect(WrapProjectSchema.safeParse(bad).success).toBe(false);
   });
+
+  it('accepts valid heatmap and sparkline slides and rejects invalid bounds', () => {
+    const withCharts = {
+      ...VALID_PROJECT,
+      slides: [
+        ...VALID_PROJECT.slides,
+        {
+          id: 'heat-1',
+          type: 'heatmap',
+          durationMs: 6000,
+          title: 'Activity',
+          columns: 4,
+          rows: 2,
+          levels: [0, 1, 2, 3, 4, 2, 1, 0],
+        },
+        {
+          id: 'spark-1',
+          type: 'sparkline',
+          durationMs: 5500,
+          title: 'Trend',
+          headlineValue: '420',
+          points: [10, 20, 35, 18],
+          startLabel: 'Jan',
+          endLabel: 'Apr',
+        },
+      ],
+    };
+    expect(WrapProjectSchema.safeParse(withCharts).success).toBe(true);
+
+    const badHeat = structuredClone(withCharts);
+    (badHeat.slides[6] as { levels: number[] }).levels[0] = 9;
+    expect(WrapProjectSchema.safeParse(badHeat).success).toBe(false);
+  });
 });
