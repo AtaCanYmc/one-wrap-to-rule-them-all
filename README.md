@@ -129,6 +129,10 @@ npm run preview
 │   └── index.css
 ├── docs/
 │   ├── architecture.md
+│   ├── schema-reference.md
+│   ├── importers-and-sources.md
+│   ├── export-and-sharing.md
+│   ├── i18n-and-theming.md
 │   └── translations/README.tr.md
 ├── .github/
 │   ├── dependabot.yml
@@ -229,3 +233,11 @@ make typecheck
 ## Deployment (GitHub Pages)
 
 `.github/workflows/pages.yml` automatically builds with `VITE_BASE_PATH="/<repo-name>/"` and deploys `dist/` to GitHub Pages on every push to `main`. In repository settings, set **Settings > Pages > Source** to **GitHub Actions**.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Schema Reference](docs/schema-reference.md)
+- [Importers and Data Sources](docs/importers-and-sources.md)
+- [Export and Sharing](docs/export-and-sharing.md)
+- [i18n and Theming](docs/i18n-and-theming.md)
