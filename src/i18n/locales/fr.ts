@@ -86,6 +86,12 @@ const fr: Messages = {
   moveDownLabel: 'Descendre',
   editSlideLabel: 'Éditer la diapo sélectionnée',
   githubPatPlaceholder: 'PAT optionnel (ghp_... — 365j & dépôts privés)',
+  sourceSpotify: 'Spotify',
+  sourceReading: 'Livres / Ciné',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Importe StreamingHistory*.json ou Streaming_History_Audio_*.json depuis les paramètres de confidentialité Spotify.',
+  readingHint: 'Importe un export CSV Goodreads (goodreads_library_export.csv) ou Letterboxd (diary.csv / watched.csv).',
+  fitnessHint: 'Importe un export d’activité Strava (activities.csv) ou Apple Health (export.xml).',
 };
 
 export default fr;

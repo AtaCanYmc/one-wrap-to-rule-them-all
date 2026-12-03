@@ -87,6 +87,12 @@ const it: Messages = {
   moveDownLabel: 'Sposta giù',
   editSlideLabel: 'Modifica slide selezionata',
   githubPatPlaceholder: 'PAT opzionale (ghp_... — 365g e repo privati)',
+  sourceSpotify: 'Spotify',
+  sourceReading: 'Libri / Film',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Carica StreamingHistory*.json o Streaming_History_Audio_*.json dalle impostazioni sulla privacy di Spotify.',
+  readingHint: 'Carica un export CSV di Goodreads (goodreads_library_export.csv) o Letterboxd (diary.csv / watched.csv).',
+  fitnessHint: 'Carica un export attività di Strava (activities.csv) o Apple Health (export.xml).',
 };
 
 export default it;

@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { Github, Loader2, MessageCircle, Sparkles, Upload, X } from 'lucide-react';
+import { Activity, BookOpen, Github, Loader2, MessageCircle, Music, Sparkles, Upload, X } from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { TRANSLATIONS } from '../../i18n/translations';
 
-export type QuickSourceMode = 'github' | 'whatsapp' | 'prompt' | 'import' | null;
+export type QuickSourceMode =
+  | 'github'
+  | 'whatsapp'
+  | 'prompt'
+  | 'import'
+  | 'spotify'
+  | 'reading'
+  | 'fitness'
+  | null;
 
 interface QuickSourceModalProps {
   mode: QuickSourceMode;
@@ -132,15 +140,24 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
+            {mode === 'spotify' && <Music className="h-4 w-4 text-emerald-400" />}
+            {mode === 'reading' && <BookOpen className="h-4 w-4 text-amber-300" />}
+            {mode === 'fitness' && <Activity className="h-4 w-4 text-rose-400" />}
             {mode === 'import' && <Upload className="h-4 w-4 text-sky-400" />}
             <h3 id="quick-source-modal-title" className="text-sm font-bold">
               {mode === 'github'
                 ? t.githubLabel
                 : mode === 'whatsapp'
                   ? t.whatsappModalTitle
-                  : mode === 'import'
-                    ? t.importModalTitle
-                    : t.aiSection}
+                  : mode === 'spotify'
+                    ? t.sourceSpotify
+                    : mode === 'reading'
+                      ? t.sourceReading
+                      : mode === 'fitness'
+                        ? t.sourceFitness
+                        : mode === 'import'
+                          ? t.importModalTitle
+                          : t.aiSection}
             </h3>
           </div>
           <button
@@ -303,20 +320,35 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
           </form>
         )}
 
-        {mode === 'import' && (
+        {(mode === 'import' || mode === 'spotify' || mode === 'reading' || mode === 'fitness') && (
           <div className="mt-4 space-y-4">
             <div className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3.5 text-xs leading-relaxed text-zinc-300">
-              <p>{t.importCsvHint}</p>
-              <pre className="overflow-x-auto rounded-lg bg-black/50 p-2 font-mono text-[11px] text-zinc-400">
-                {`Category,Amount\nCoffee,420\nBooks,180`}
-              </pre>
-              <p>{t.importJsonHint}</p>
+              {mode === 'spotify' && <p>{t.spotifyHint}</p>}
+              {mode === 'reading' && <p>{t.readingHint}</p>}
+              {mode === 'fitness' && <p>{t.fitnessHint}</p>}
+              {mode === 'import' && (
+                <>
+                  <p>{t.importCsvHint}</p>
+                  <pre className="overflow-x-auto rounded-lg bg-black/50 p-2 font-mono text-[11px] text-zinc-400">
+                    {`Category,Amount\nCoffee,420\nBooks,180`}
+                  </pre>
+                  <p>{t.importJsonHint}</p>
+                </>
+              )}
             </div>
 
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.json,.xml"
+              accept={
+                mode === 'spotify'
+                  ? '.json'
+                  : mode === 'reading'
+                    ? '.csv'
+                    : mode === 'fitness'
+                      ? '.csv,.xml'
+                      : '.csv,.json,.xml'
+              }
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';

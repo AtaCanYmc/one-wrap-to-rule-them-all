@@ -86,6 +86,12 @@ const zh: Messages = {
   moveDownLabel: '下移',
   editSlideLabel: '编辑当前幻灯片',
   githubPatPlaceholder: '可选 PAT (ghp_... — 365天贡献与私有仓库)',
+  sourceSpotify: 'Spotify',
+  sourceReading: '阅读 / 电影',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: '上传从 Spotify 隐私设置导出的 StreamingHistory*.json 或 Streaming_History_Audio_*.json。',
+  readingHint: '上传 Goodreads (goodreads_library_export.csv) 或 Letterboxd (diary.csv / watched.csv) CSV 导出文件。',
+  fitnessHint: '上传 Strava (activities.csv) 或 Apple Health (export.xml) 运动导出文件。',
 };
 
 export default zh;

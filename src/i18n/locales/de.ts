@@ -87,6 +87,12 @@ const de: Messages = {
   moveDownLabel: 'Nach unten',
   editSlideLabel: 'Ausgewählte Folie bearbeiten',
   githubPatPlaceholder: 'Optionaler PAT (ghp_... — 365-Tage-Heatmap & private Repos)',
+  sourceSpotify: 'Spotify',
+  sourceReading: 'Bücher / Film',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Lade StreamingHistory*.json oder Streaming_History_Audio_*.json aus den Spotify-Datenschutzeinstellungen hoch.',
+  readingHint: 'Lade einen Goodreads- (goodreads_library_export.csv) oder Letterboxd-CSV-Export (diary.csv / watched.csv) hoch.',
+  fitnessHint: 'Lade einen Strava- (activities.csv) oder Apple-Health-Export (export.xml) hoch.',
 };
 
 export default de;

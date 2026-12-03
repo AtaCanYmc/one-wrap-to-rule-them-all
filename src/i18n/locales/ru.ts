@@ -87,6 +87,12 @@ const ru: Messages = {
   moveDownLabel: 'Вниз',
   editSlideLabel: 'Редактировать слайд',
   githubPatPlaceholder: 'Необязательный PAT (ghp_... — 365 дней и приватные репо)',
+  sourceSpotify: 'Spotify',
+  sourceReading: 'Книги / Кино',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Загрузите StreamingHistory*.json или Streaming_History_Audio_*.json из настроек конфиденциальности Spotify.',
+  readingHint: 'Загрузите CSV-экспорт Goodreads (goodreads_library_export.csv) или Letterboxd (diary.csv / watched.csv).',
+  fitnessHint: 'Загрузите экспорт тренировок Strava (activities.csv) или Apple Health (export.xml).',
 };
 
 export default ru;

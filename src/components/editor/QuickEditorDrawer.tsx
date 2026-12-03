@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Activity,
   ArrowDown,
   ArrowUp,
+  BookOpen,
   Check,
   Film,
   Github,
@@ -9,6 +11,7 @@ import {
   Image as ImageIcon,
   Loader2,
   MessageCircle,
+  Music,
   Plus,
   Redo2,
   Share2,
@@ -297,38 +300,62 @@ export function QuickEditorDrawer() {
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
           {step === 0 && (
             <>
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveModal('github')}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-lime-300 px-3 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-2.5 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-10"
                 >
-                  <Github className="h-4 w-4" />
-                  <span>{t.githubButton}</span>
+                  <Github className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.githubButton}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveModal('whatsapp')}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-3 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 sm:min-h-10"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>{t.whatsappButton}</span>
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.whatsappButton}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveModal('prompt')}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-lime-300/40 bg-lime-300/15 px-3 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-lime-300/40 bg-lime-300/15 px-2.5 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 sm:min-h-10"
                 >
-                  <Sparkles className="h-4 w-4" />
-                  <span>{t.aiSection}</span>
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.aiSection}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('spotify')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20 sm:min-h-10"
+                >
+                  <Music className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.sourceSpotify}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('reading')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-300/20 sm:min-h-10"
+                >
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.sourceReading}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('fitness')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 sm:min-h-10"
+                >
+                  <Activity className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.sourceFitness}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveModal('import')}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-10"
+                  className="col-span-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-10"
                 >
-                  <Upload className="h-4 w-4" />
-                  <span>{t.importModalTitle}</span>
+                  <Upload className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.importModalTitle}</span>
                 </button>
               </div>
 

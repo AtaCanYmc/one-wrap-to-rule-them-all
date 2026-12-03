@@ -87,6 +87,12 @@ const tr: Messages = {
   moveDownLabel: 'Aşağı taşı',
   editSlideLabel: 'Seçili Slaytı Düzenle',
   githubPatPlaceholder: 'Opsiyonel PAT (ghp_... — 365g katkı & özel repolar)',
+  sourceSpotify: 'Spotify',
+  sourceReading: 'Kitap / Film',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Spotify Gizlilik Ayarları’ndan indirdiğin StreamingHistory*.json veya Streaming_History_Audio_*.json dosyasını yükle.',
+  readingHint: 'Goodreads (goodreads_library_export.csv) veya Letterboxd (diary.csv / watched.csv) dışa aktarımını yükle.',
+  fitnessHint: 'Strava (activities.csv) veya Apple Health (export.xml) aktivite dışa aktarımını yükle.',
 };
 
 export default tr;

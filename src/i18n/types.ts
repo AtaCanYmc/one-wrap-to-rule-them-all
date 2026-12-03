@@ -97,4 +97,10 @@ export interface Messages {
   moveDownLabel: string;
   editSlideLabel: string;
   githubPatPlaceholder: string;
+  sourceSpotify: string;
+  sourceReading: string;
+  sourceFitness: string;
+  spotifyHint: string;
+  readingHint: string;
+  fitnessHint: string;
 }

@@ -87,6 +87,12 @@ const en: Messages = {
   moveDownLabel: 'Move down',
   editSlideLabel: 'Edit Selected Slide',
   githubPatPlaceholder: 'Optional PAT (ghp_... — 365d heatmap & private repos)',
+  sourceSpotify: 'Spotify',
+  sourceReading: 'Books / Film',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Upload StreamingHistory*.json or Streaming_History_Audio_*.json from Spotify Privacy Settings.',
+  readingHint: 'Upload a Goodreads (goodreads_library_export.csv) or Letterboxd (diary.csv / watched.csv) CSV export.',
+  fitnessHint: 'Upload a Strava (activities.csv) or Apple Health (export.xml) activity export.',
 };
 
 export default en;

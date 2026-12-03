@@ -86,6 +86,12 @@ const ja: Messages = {
   moveDownLabel: '下へ',
   editSlideLabel: '選択中のスライドを編集',
   githubPatPlaceholder: '任意 PAT (ghp_... — 365日コントリビューション＆非公開リポ)',
+  sourceSpotify: 'Spotify',
+  sourceReading: '本 / 映画',
+  sourceFitness: 'Strava / Health',
+  spotifyHint: 'Spotify のプライバシー設定から取得した StreamingHistory*.json または Streaming_History_Audio_*.json をアップロードしてください。',
+  readingHint: 'Goodreads (goodreads_library_export.csv) または Letterboxd (diary.csv / watched.csv) の CSV をアップロードしてください。',
+  fitnessHint: 'Strava (activities.csv) または Apple Health (export.xml) のエクスポートをアップロードしてください。',
 };
 
 export default ja;
