@@ -4,6 +4,7 @@ import { TopBar } from './components/topbar/TopBar';
 import { StoryPlayer } from './components/player/StoryPlayer';
 import { QuickEditorDrawer } from './components/editor/QuickEditorDrawer';
 import { useWrapStore } from './store/useWrapStore';
+import { TRANSLATIONS } from './i18n/translations';
 
 export function App() {
   const syncFromHash = useWrapStore((s) => s.syncFromHash);
@@ -21,6 +22,9 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', TRANSLATIONS[locale].seoDescription);
   }, [locale]);
 
   return (

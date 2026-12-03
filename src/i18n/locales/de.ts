@@ -74,6 +74,12 @@ const de: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: 'Modell',
   byokApiKey: 'API-Schlüssel',
+  seoDescription:
+    'Clientseitige Story-Engine und PWA für 9:16-Rückblicke aus JSON, GitHub, CSV oder WhatsApp-Exporten mit URL-Hash-Sharing und MP4/PNG-Export.',
+  importModalTitle: 'CSV / JSON importieren',
+  importCsvHint: 'CSV: Erste Zeile mit Spaltenköpfen (, oder ; getrennt, bis 10.000 Zeilen).',
+  importJsonHint: 'JSON: Ein WrapProject-Objekt oder ein Array von Objekten ([{...}]).',
+  importDropzone: '.csv- oder .json-Datei ablegen oder wählen (max. 5 MB)',
 };
 
 export default de;

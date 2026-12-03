@@ -74,6 +74,12 @@ const it: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: 'Modello',
   byokApiKey: 'Chiave API',
+  seoDescription:
+    'Motore di storie 9:16 e PWA lato client per trasformare JSON, GitHub, CSV o chat WhatsApp con condivisione URL hash ed export MP4/PNG.',
+  importModalTitle: 'Importa CSV / JSON',
+  importCsvHint: 'CSV: prima riga con intestazioni (separata da , o ;, max 10.000 righe).',
+  importJsonHint: 'JSON: oggetto WrapProject o array di oggetti ([{...}]).',
+  importDropzone: 'Trascina o scegli un file .csv / .json (max 5 MB)',
 };
 
 export default it;

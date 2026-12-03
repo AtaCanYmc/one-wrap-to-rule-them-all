@@ -74,6 +74,12 @@ const en: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: 'Model',
   byokApiKey: 'API Key',
+  seoDescription:
+    'Client-side kinetic story engine and PWA for turning JSON, GitHub, CSV, or WhatsApp exports into 9:16 recaps with URL hash sharing and MP4/PNG export.',
+  importModalTitle: 'Import CSV / JSON',
+  importCsvHint: 'CSV: First row must be headers (, or ; separated, up to 10,000 rows).',
+  importJsonHint: 'JSON: A WrapProject object or an array of row objects ([{...}]).',
+  importDropzone: 'Drop or select .csv / .json file (max 5 MB)',
 };
 
 export default en;

@@ -74,6 +74,12 @@ const ru: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: 'Модель',
   byokApiKey: 'API-ключ',
+  seoDescription:
+    'Клиентский движок историй 9:16 и PWA для превращения JSON, GitHub, CSV и чатов WhatsApp в интерактивные обзоры с экспортом MP4/PNG.',
+  importModalTitle: 'Импорт CSV / JSON',
+  importCsvHint: 'CSV: первая строка — заголовки (разделитель , или ;, до 10 000 строк).',
+  importJsonHint: 'JSON: объект WrapProject или массив объектов ([{...}]).',
+  importDropzone: 'Перетащите или выберите .csv / .json (макс. 5 МБ)',
 };
 
 export default ru;

@@ -74,6 +74,12 @@ const tr: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: 'Model',
   byokApiKey: 'API Anahtarı',
+  seoDescription:
+    'JSON, GitHub, CSV veya WhatsApp verilerini 9:16 kinetik hikayelere dönüştüren, URL hash paylaşımı ve MP4/PNG dışa aktarım sunan PWA uygulaması.',
+  importModalTitle: 'CSV / JSON İçe Aktar',
+  importCsvHint: 'CSV: İlk satır başlık olmalı (, veya ; ayraçlı, en fazla 10.000 satır).',
+  importJsonHint: 'JSON: Doğrudan WrapProject nesnesi veya satır nesneleri dizisi ([{...}]).',
+  importDropzone: '.csv veya .json dosyasını sürükle veya seç (maks. 5 MB)',
 };
 
 export default tr;

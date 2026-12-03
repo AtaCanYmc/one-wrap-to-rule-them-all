@@ -73,6 +73,12 @@ const ja: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: 'モデル',
   byokApiKey: 'APIキー',
+  seoDescription:
+    'JSON、GitHub、CSV、WhatsApp履歴を9:16のストーリーに変換し、URLハッシュ共有やMP4/PNG書き出しができるPWAアプリ。',
+  importModalTitle: 'CSV / JSON を読み込む',
+  importCsvHint: 'CSV：1行目をヘッダーにしてください（, または ; 区切り、最大10,000行）。',
+  importJsonHint: 'JSON：WrapProject オブジェクト、またはオブジェクトの配列 ([{...}])。',
+  importDropzone: '.csv / .json ファイルをドロップまたは選択（最大 5 MB）',
 };
 
 export default ja;

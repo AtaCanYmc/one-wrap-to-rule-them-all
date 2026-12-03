@@ -85,4 +85,9 @@ export interface Messages {
   byokBaseUrl: string;
   byokModel: string;
   byokApiKey: string;
+  seoDescription: string;
+  importModalTitle: string;
+  importCsvHint: string;
+  importJsonHint: string;
+  importDropzone: string;
 }

@@ -6,7 +6,7 @@
   <path d="M116 164L129 200L140 171L151 200L164 164" stroke="#c4ff3d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
   <circle cx="140" cy="153" r="4" fill="#c4ff3d" />
   <text x="96" y="320" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="76" font-weight="900" letter-spacing="-2">OneWrap</text>
-  <text x="96" y="384" fill="#a1a1aa" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="500">9:16 Kinetik Hikaye Motoru · URL Hash Paylaşımı · PWA</text>
+  <text x="96" y="384" fill="#a1a1aa" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="500">9:16 Kinetic Story Engine · URL Hash Sharing · PWA</text>
   <rect x="96" y="446" width="220" height="44" rx="22" fill="#c4ff3d" />
   <text x="206" y="475" text-anchor="middle" fill="#090910" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800">onewrap.app</text>
 </svg>

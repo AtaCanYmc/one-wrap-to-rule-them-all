@@ -73,6 +73,12 @@ const zh: Messages = {
   byokBaseUrl: 'Base URL',
   byokModel: '模型',
   byokApiKey: 'API 密钥',
+  seoDescription:
+    '纯前端 9:16 动态故事引擎与 PWA，支持将 JSON、GitHub、CSV 或 WhatsApp 聊天导出为可分享链接与 MP4/PNG。',
+  importModalTitle: '导入 CSV / JSON',
+  importCsvHint: 'CSV：首行须为表头（逗号或分号分隔，最多 10,000 行）。',
+  importJsonHint: 'JSON：WrapProject 对象或对象数组 ([{...}])。',
+  importDropzone: '拖放或选择 .csv / .json 文件（最大 5 MB）',
 };
 
 export default zh;

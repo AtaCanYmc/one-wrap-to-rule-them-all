@@ -17,7 +17,6 @@ import { getSampleWraps } from '../../data/sampleWraps';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
-import { importFileToWrap } from '../../utils/importers';
 import { copyShareUrl } from '../../utils/shareUrl';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceModal';
@@ -43,14 +42,12 @@ export function QuickEditorDrawer() {
   const t = TRANSLATIONS[locale];
   const samples = getSampleWraps(locale);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<StepIndex>(0);
   const [jsonText, setJsonText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<QuickSourceMode>(null);
-  const [importStatus, setImportStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [mp4Progress, setMp4Progress] = useState<number | null>(null);
 
@@ -131,21 +128,6 @@ export function QuickEditorDrawer() {
       afterPercent: 100,
     };
     addSlide(newSlide);
-  };
-
-  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setImportStatus(null);
-    setError(null);
-    try {
-      const imported = await importFileToWrap(file, project.themeId);
-      setProject(imported);
-      setImportStatus(t.importSuccess);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.importError);
-    }
   };
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -306,28 +288,14 @@ export function QuickEditorDrawer() {
                   <Sparkles className="h-4 w-4" />
                   <span>{t.aiSection}</span>
                 </button>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  {t.importLabel}
-                </label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv,.json,.txt"
-                  onChange={handleFileImport}
-                  className="hidden"
-                />
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-9"
+                  onClick={() => setActiveModal('import')}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-10"
                 >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>{t.importButton}</span>
+                  <Upload className="h-4 w-4" />
+                  <span>{t.importModalTitle}</span>
                 </button>
-                {importStatus && <p className="text-[11px] text-lime-300">{importStatus}</p>}
               </div>
 
               <div className="space-y-2">

@@ -6,7 +6,7 @@ import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { TRANSLATIONS } from '../../i18n/translations';
 
-export type QuickSourceMode = 'github' | 'whatsapp' | 'prompt' | null;
+export type QuickSourceMode = 'github' | 'whatsapp' | 'prompt' | 'import' | null;
 
 interface QuickSourceModalProps {
   mode: QuickSourceMode;
@@ -130,12 +130,15 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
+            {mode === 'import' && <Upload className="h-4 w-4 text-sky-400" />}
             <h3 id="quick-source-modal-title" className="text-sm font-bold">
               {mode === 'github'
                 ? t.githubLabel
                 : mode === 'whatsapp'
                   ? t.whatsappModalTitle
-                  : t.aiSection}
+                  : mode === 'import'
+                    ? t.importModalTitle
+                    : t.aiSection}
             </h3>
           </div>
           <button
@@ -288,6 +291,61 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               <span>{loading ? t.aiGenerating : t.aiGenerate}</span>
             </button>
           </form>
+        )}
+
+        {mode === 'import' && (
+          <div className="mt-4 space-y-4">
+            <div className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3.5 text-xs leading-relaxed text-zinc-300">
+              <p>{t.importCsvHint}</p>
+              <pre className="overflow-x-auto rounded-lg bg-black/50 p-2 font-mono text-[11px] text-zinc-400">
+                {`Category,Amount\nCoffee,420\nBooks,180`}
+              </pre>
+              <p>{t.importJsonHint}</p>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,.json"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) void processWhatsAppFile(file);
+              }}
+              className="hidden"
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void processWhatsAppFile(file);
+              }}
+              disabled={loading}
+              className={`flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 text-xs font-semibold transition ${
+                dragging
+                  ? 'border-sky-400 bg-sky-400/15 text-sky-200'
+                  : 'border-white/20 bg-white/5 text-zinc-200 hover:border-sky-400/60 hover:bg-white/10'
+              }`}
+            >
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin text-sky-400" />
+              ) : (
+                <Upload className="h-5 w-5 text-sky-400" />
+              )}
+              <span>{t.importDropzone}</span>
+            </button>
+
+            {error && <p className="text-xs text-red-400">{error}</p>}
+          </div>
         )}
       </div>
     </dialog>
