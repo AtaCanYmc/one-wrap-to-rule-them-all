@@ -58,6 +58,17 @@ const es: Messages = {
   stepExport: '4. Exportar',
   stepPrev: 'Atrás',
   stepNext: 'Siguiente',
+  githubLabel: 'GitHub Wrapped',
+  githubPlaceholder: '@usuario',
+  githubButton: 'Generar GitHub Wrap',
+  githubLoading: 'Cargando...',
+  githubModalHint: 'Solo se leen repositorios y eventos públicos.',
+  whatsappButton: 'Generar WhatsApp Wrap',
+  whatsappModalTitle: 'WhatsApp Wrapped',
+  whatsappStep1: '1. Abre el chat en WhatsApp → Info o menú (⋮ → Más).',
+  whatsappStep2: '2. Exportar chat → Sin archivos y guarda el .txt.',
+  whatsappStep3: '3. Sube el .txt abajo; el análisis es 100% local.',
+  whatsappDropzone: 'Arrastra o selecciona un archivo .txt',
 };
 
 export default es;

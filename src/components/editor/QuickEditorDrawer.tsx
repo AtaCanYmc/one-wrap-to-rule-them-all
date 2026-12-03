@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Film,
+  Github,
   Image as ImageIcon,
   Loader2,
+  MessageCircle,
   Plus,
   Share2,
   Sparkles,
@@ -19,6 +21,7 @@ import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { copyShareUrl } from '../../utils/shareUrl';
 import { TRANSLATIONS } from '../../i18n/translations';
+import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceModal';
 
 type StepIndex = 0 | 1 | 2 | 3;
 
@@ -50,6 +53,7 @@ export function QuickEditorDrawer() {
   const [promptText, setPromptText] = useState('');
   const [promptLoading, setPromptLoading] = useState(false);
   const [promptStatus, setPromptStatus] = useState<string | null>(null);
+  const [activeModal, setActiveModal] = useState<QuickSourceMode>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [mp4Progress, setMp4Progress] = useState<number | null>(null);
@@ -247,8 +251,9 @@ export function QuickEditorDrawer() {
   ];
 
   return (
-    <dialog
-      ref={dialogRef}
+    <>
+      <dialog
+        ref={dialogRef}
       aria-labelledby="quick-editor-title"
       onClose={() => setEditorOpen(false)}
       onClick={(e) => {
@@ -295,6 +300,25 @@ export function QuickEditorDrawer() {
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
           {step === 0 && (
             <>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('github')}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-lime-300 px-3 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-10"
+                >
+                  <Github className="h-4 w-4" />
+                  <span>{t.githubButton}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('whatsapp')}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-3 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 sm:min-h-10"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>{t.whatsappButton}</span>
+                </button>
+              </div>
+
               <div className="space-y-2">
                 <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   {t.aiSection}
@@ -670,5 +694,14 @@ export function QuickEditorDrawer() {
         </div>
       </div>
     </dialog>
+    <QuickSourceModal
+      mode={activeModal}
+      onClose={() => setActiveModal(null)}
+      onComplete={() => {
+        setActiveModal(null);
+        setEditorOpen(false);
+      }}
+    />
+    </>
   );
 }

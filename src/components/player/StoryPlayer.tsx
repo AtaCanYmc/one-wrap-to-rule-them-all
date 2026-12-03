@@ -225,15 +225,17 @@ export function StoryPlayer() {
         <SlideRenderer slide={activeSlide} theme={theme} locale={locale} />
 
         {project.brandKit && (
-          <div className="pointer-events-none absolute bottom-4 left-4 z-20 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur-md">
+          <div className="pointer-events-none absolute bottom-3.5 right-4 z-20 flex max-w-[45%] items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1">
             {project.brandKit.logoUrl && (
               <img
                 src={project.brandKit.logoUrl}
                 alt={project.brandKit.name}
-                className="h-4 w-4 rounded-full object-cover"
+                className="h-3.5 w-3.5 shrink-0 rounded-full object-cover"
               />
             )}
-            <span className="text-[11px] font-bold text-white/90">{project.brandKit.name}</span>
+            <span className="truncate text-[10px] font-semibold text-white/75">
+              {project.brandKit.name}
+            </span>
           </div>
         )}
       </div>

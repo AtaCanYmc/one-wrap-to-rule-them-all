@@ -58,6 +58,17 @@ const ja: Messages = {
   stepExport: '4. 書き出し',
   stepPrev: '戻る',
   stepNext: '次へ',
+  githubLabel: 'GitHub Wrapped',
+  githubPlaceholder: '@username',
+  githubButton: 'GitHub Wrapを生成',
+  githubLoading: '取得中...',
+  githubModalHint: '公開リポジトリと公開イベントのみを読み取ります。',
+  whatsappButton: 'WhatsApp Wrapを生成',
+  whatsappModalTitle: 'WhatsApp Wrapped',
+  whatsappStep1: '1. WhatsAppでトークを開く → トーク情報またはメニュー (⋮ → その他)。',
+  whatsappStep2: '2. トーク履歴を送信 → メディアを含めない で .txt を保存。',
+  whatsappStep3: '3. 下に .txt をアップロード（処理はブラウザ内で完結します）。',
+  whatsappDropzone: '.txt ファイルをドロップまたは選択',
 };
 
 export default ja;

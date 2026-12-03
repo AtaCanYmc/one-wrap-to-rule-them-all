@@ -59,6 +59,17 @@ const ru: Messages = {
   stepExport: '4. Экспорт',
   stepPrev: 'Назад',
   stepNext: 'Далее',
+  githubLabel: 'GitHub Wrapped',
+  githubPlaceholder: '@username',
+  githubButton: 'Создать GitHub Wrap',
+  githubLoading: 'Загрузка...',
+  githubModalHint: 'Читаются только публичные репозитории и события.',
+  whatsappButton: 'Создать WhatsApp Wrap',
+  whatsappModalTitle: 'WhatsApp Wrapped',
+  whatsappStep1: '1. Откройте чат в WhatsApp → Инфо или меню (⋮ → Ещё).',
+  whatsappStep2: '2. Экспорт чата → Без медиа и сохраните .txt.',
+  whatsappStep3: '3. Загрузите .txt ниже; обработка идёт локально.',
+  whatsappDropzone: 'Перетащите или выберите .txt',
 };
 
 export default ru;

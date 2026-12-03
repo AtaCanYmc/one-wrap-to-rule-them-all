@@ -58,6 +58,17 @@ const zh: Messages = {
   stepExport: '4. 导出',
   stepPrev: '上一步',
   stepNext: '下一步',
+  githubLabel: 'GitHub Wrapped',
+  githubPlaceholder: '@username',
+  githubButton: '生成 GitHub Wrap',
+  githubLoading: '获取中...',
+  githubModalHint: '仅读取公开仓库与公开动态。',
+  whatsappButton: '生成 WhatsApp Wrap',
+  whatsappModalTitle: 'WhatsApp Wrapped',
+  whatsappStep1: '1. 在 WhatsApp 打开聊天 → 联系人/群组信息或菜单 (⋮ → 更多)。',
+  whatsappStep2: '2. 导出聊天 → 不含媒体，保存 .txt 文件。',
+  whatsappStep3: '3. 在下方上传 .txt；数据仅在本地浏览器处理。',
+  whatsappDropzone: '拖放或选择 .txt 文件',
 };
 
 export default zh;

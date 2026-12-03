@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState } from 'react';
+import { Github, Loader2, MessageCircle, Upload, X } from 'lucide-react';
+import { useWrapStore } from '../../store/useWrapStore';
+import { fetchGithubWrap } from '../../utils/githubWrap';
+import { importFileToWrap } from '../../utils/importers';
+import { TRANSLATIONS } from '../../i18n/translations';
+
+export type QuickSourceMode = 'github' | 'whatsapp' | null;
+
+interface QuickSourceModalProps {
+  mode: QuickSourceMode;
+  onClose: () => void;
+  onComplete: () => void;
+}
+
+export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModalProps) {
+  const { project, locale, setProject } = useWrapStore();
+  const t = TRANSLATIONS[locale];
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [username, setUsername] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (mode !== null) {
+      setError(null);
+      setLoading(false);
+      setDragging(false);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [mode]);
+
+  const handleGithubSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await fetchGithubWrap(username, project.themeId);
+      setProject(wrap);
+      onComplete();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.aiError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const processWhatsAppFile = async (file: File) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await importFileToWrap(file, project.themeId);
+      setProject(wrap);
+      onComplete();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.importError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="quick-source-modal-title"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+      {...({ closedby: 'any' } as Record<string, string>)}
+      className="center-modal-dialog"
+    >
+      <div className="rounded-3xl border border-white/15 bg-[#12121c] p-5 text-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+          <div className="flex items-center gap-2">
+            {mode === 'github' ? (
+              <Github className="h-4 w-4 text-lime-300" />
+            ) : (
+              <MessageCircle className="h-4 w-4 text-emerald-400" />
+            )}
+            <h3 id="quick-source-modal-title" className="text-sm font-bold">
+              {mode === 'github' ? t.githubLabel : t.whatsappModalTitle}
+            </h3>
+          </div>
+          <button
+            type="button"
+            aria-label={t.closeEditor}
+            onClick={onClose}
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {mode === 'github' && (
+          <form onSubmit={handleGithubSubmit} className="mt-4 space-y-3">
+            <p className="text-xs leading-relaxed text-zinc-400">{t.githubModalHint}</p>
+            <input
+              type="text"
+              autoFocus
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder={t.githubPlaceholder}
+              className="min-h-11 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white outline-none focus:border-lime-300/60"
+            />
+            {error && <p className="text-xs text-red-400">{error}</p>}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-lime-300 text-xs font-bold text-black transition hover:bg-lime-200 disabled:opacity-60"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Github className="h-4 w-4" />
+              )}
+              <span>{loading ? t.githubLoading : t.githubButton}</span>
+            </button>
+          </form>
+        )}
+
+        {mode === 'whatsapp' && (
+          <div className="mt-4 space-y-4">
+            <ol className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3.5 text-xs leading-relaxed text-zinc-300">
+              <li>{t.whatsappStep1}</li>
+              <li>{t.whatsappStep2}</li>
+              <li>{t.whatsappStep3}</li>
+            </ol>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".txt"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) void processWhatsAppFile(file);
+              }}
+              className="hidden"
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void processWhatsAppFile(file);
+              }}
+              disabled={loading}
+              className={`flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 text-xs font-semibold transition ${
+                dragging
+                  ? 'border-emerald-400 bg-emerald-400/15 text-emerald-200'
+                  : 'border-white/20 bg-white/5 text-zinc-200 hover:border-emerald-400/60 hover:bg-white/10'
+              }`}
+            >
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin text-emerald-400" />
+              ) : (
+                <Upload className="h-5 w-5 text-emerald-400" />
+              )}
+              <span>{t.whatsappDropzone}</span>
+            </button>
+
+            {error && <p className="text-xs text-red-400">{error}</p>}
+          </div>
+        )}
+      </div>
+    </dialog>
+  );
+}

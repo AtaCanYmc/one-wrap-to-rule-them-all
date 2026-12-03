@@ -59,6 +59,17 @@ const tr: Messages = {
   stepExport: '4. Çıktı',
   stepPrev: 'Geri',
   stepNext: 'İleri',
+  githubLabel: 'GitHub Wrapped',
+  githubPlaceholder: '@kullanici_adi',
+  githubButton: 'GitHub Wrap Üret',
+  githubLoading: 'Çekiliyor...',
+  githubModalHint: 'Yalnızca herkese açık repolar ve etkinlikler okunur.',
+  whatsappButton: 'WhatsApp Wrap Üret',
+  whatsappModalTitle: 'WhatsApp Wrapped',
+  whatsappStep1: '1. WhatsApp’ta sohbeti aç → Kişi/Grup bilgisi veya menü (⋮ → Diğer).',
+  whatsappStep2: '2. Sohbeti dışa aktar → Medyasız seç ve .txt dosyasını kaydet.',
+  whatsappStep3: '3. .txt dosyasını aşağıya yükle; veriler sunucuya gönderilmez.',
+  whatsappDropzone: '.txt dosyasını sürükle veya seç',
 };
 
 export default tr;

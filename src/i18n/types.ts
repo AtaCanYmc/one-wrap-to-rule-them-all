@@ -70,4 +70,15 @@ export interface Messages {
   stepExport: string;
   stepPrev: string;
   stepNext: string;
+  githubLabel: string;
+  githubPlaceholder: string;
+  githubButton: string;
+  githubLoading: string;
+  githubModalHint: string;
+  whatsappButton: string;
+  whatsappModalTitle: string;
+  whatsappStep1: string;
+  whatsappStep2: string;
+  whatsappStep3: string;
+  whatsappDropzone: string;
 }

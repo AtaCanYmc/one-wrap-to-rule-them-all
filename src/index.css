@@ -36,6 +36,22 @@
   background: rgba(0, 0, 0, 0.65);
 }
 
+.center-modal-dialog {
+  margin: auto;
+  width: min(26rem, 92dvw);
+  max-width: 100dvw;
+  max-height: 90dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.center-modal-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
 .ui-select {
   appearance: none;
   -webkit-appearance: none;
