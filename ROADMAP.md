@@ -60,11 +60,11 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **WebM / GIF Fallback**: Provide MediaRecorder WebM export for browsers without WebCodecs H.264 support
 - [x] **Batch Slide PNG ZIP**: Export every slide as an individual 1080x1920 PNG in a single `.zip` archive
 
-## v0.9.0 — Bundle Optimization and Automated Testing
+## v0.9.0 — Bundle Optimization and Automated Testing (Completed)
 
-- [ ] **Code-Splitting & Lazy Locales**: Dynamic-import non-active locale/sample packs and split `framer-motion` / `zod` chunks to keep the main entry bundle under 250 kB
-- [ ] **Unit Test Suite (Vitest)**: Cover `shareUrl.ts`, `importers.ts`, `githubWrap.ts`, `promptToWrap.ts`, and `wrap.schema.ts` edge cases
-- [ ] **Visual & Responsive E2E (Playwright)**: Automated checks at `320px`, `375px`, and `1280px` verifying zero horizontal overflow, dialog focus/dismiss, and PNG/OG export
+- [x] **Code-Splitting & Lazy Locales**: Dynamic-import non-active locale/sample packs and split `framer-motion` / `zod` chunks to keep the main entry bundle under 250 kB
+- [x] **Unit Test Suite (Vitest)**: Cover `shareUrl.ts`, `importers.ts`, `githubWrap.ts`, `promptToWrap.ts`, and `wrap.schema.ts` edge cases
+- [x] **Visual & Responsive E2E (Playwright)**: Automated checks at `320px`, `375px`, and `1280px` verifying zero horizontal overflow, dialog focus/dismiss, and PNG/OG export
 
 ## v1.0.0 — Embeddable Player and Template Packs
 

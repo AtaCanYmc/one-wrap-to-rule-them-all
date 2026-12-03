@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install ci dev build preview typecheck clean clean-all
+.PHONY: help install ci dev build preview typecheck test test-e2e clean clean-all
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -22,6 +22,12 @@ preview: ## Preview production build locally
 
 typecheck: ## Run TypeScript compiler without emitting files
 	npx tsc --noEmit
+
+test: ## Run Vitest unit test suite
+	npm test
+
+test-e2e: ## Run Playwright responsive E2E tests
+	npm run test:e2e
 
 clean: ## Remove build output and Vite cache
 	rm -rf dist node_modules/.vite

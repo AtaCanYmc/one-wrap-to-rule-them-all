@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+
+const VIEWPORTS = [
+  { name: '320px', width: 320, height: 568 },
+  { name: '375px', width: 375, height: 812 },
+  { name: '1280px', width: 1280, height: 800 },
+] as const;
+
+for (const vp of VIEWPORTS) {
+  test(`zero horizontal overflow at ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/');
+    await expect(page.locator('header')).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+  });
+}
+
+test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+
+  // Open QuickEditorDrawer (last visible header button is Edit/Düzenle)
+  await page.locator('header button:visible').last().click();
+  const drawer = page.locator('dialog.quick-editor-dialog');
+  await expect(drawer).toHaveAttribute('open', '');
+
+  // Open GitHub modal inside Step 1 and dismiss with Escape
+  await drawer.locator('button:has-text("GitHub")').click();
+  const modal = page.locator('dialog.center-modal-dialog');
+  await expect(modal).toHaveAttribute('open', '');
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveAttribute('open', '');
+
+  // Navigate to Step 4 (Export) and download OG Card PNG
+  await drawer.locator('nav button').nth(3).click();
+  const [ogDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    drawer.locator('button:has-text("OG")').click(),
+  ]);
+  expect(ogDownload.suggestedFilename()).toMatch(/^onewrap-og-.*\.png$/);
+
+  // Download Batch Slide PNG ZIP
+  const [zipDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    drawer.locator('button:has-text("PNG ZIP")').click(),
+  ]);
+  expect(zipDownload.suggestedFilename()).toMatch(/^onewrap-.*-slides\.zip$/);
+
+  // Dismiss drawer with Escape
+  await page.keyboard.press('Escape');
+  await expect(drawer).not.toHaveAttribute('open', '');
+});

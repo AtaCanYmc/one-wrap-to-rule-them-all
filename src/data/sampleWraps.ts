@@ -2,31 +2,34 @@ import type { WrapProject } from '../schema/wrap.schema';
 import type { Locale } from '../i18n/types';
 import type { SampleLocalePack } from './sampleTypes';
 import tr from '../i18n/samples/tr';
-import en from '../i18n/samples/en';
-import de from '../i18n/samples/de';
-import fr from '../i18n/samples/fr';
-import es from '../i18n/samples/es';
-import it from '../i18n/samples/it';
-import ru from '../i18n/samples/ru';
-import zh from '../i18n/samples/zh';
-import ja from '../i18n/samples/ja';
 
-const SAMPLE_PACKS: Record<Locale, SampleLocalePack> = {
-  tr,
-  en,
-  de,
-  fr,
-  es,
-  it,
-  ru,
-  zh,
-  ja,
+const SAMPLE_LOADERS: Record<Locale, () => Promise<{ default: SampleLocalePack }>> = {
+  tr: async () => ({ default: tr }),
+  en: () => import('../i18n/samples/en'),
+  de: () => import('../i18n/samples/de'),
+  fr: () => import('../i18n/samples/fr'),
+  es: () => import('../i18n/samples/es'),
+  it: () => import('../i18n/samples/it'),
+  ru: () => import('../i18n/samples/ru'),
+  zh: () => import('../i18n/samples/zh'),
+  ja: () => import('../i18n/samples/ja'),
 };
+
+const loadedPacks: Partial<Record<Locale, SampleLocalePack>> = { tr };
+
+export async function loadSamplePack(locale: Locale): Promise<SampleLocalePack> {
+  const cached = loadedPacks[locale];
+  if (cached) return cached;
+  const loader = SAMPLE_LOADERS[locale] ?? SAMPLE_LOADERS.tr;
+  const mod = await loader();
+  loadedPacks[locale] = mod.default;
+  return mod.default;
+}
 
 export const SAMPLE_IDS = new Set(['dev-life-2026', 'friendship-2026', 'finance-2026']);
 
 export function getSampleWraps(locale: Locale): WrapProject[] {
-  const pack = SAMPLE_PACKS[locale] ?? SAMPLE_PACKS.tr;
+  const pack = loadedPacks[locale] ?? tr;
 
   return [
     {

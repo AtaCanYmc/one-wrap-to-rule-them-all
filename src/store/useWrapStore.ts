@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import { getSampleWraps, SAMPLE_IDS } from '../data/sampleWraps';
+import { getSampleWraps, loadSamplePack, SAMPLE_IDS } from '../data/sampleWraps';
 import { SlideSchema, type BrandKit, type CustomTheme, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import { decodeWrapFromHash, encodeWrapToHash } from '../utils/shareUrl';
-import { detectInitialLocale, type Locale } from '../i18n/translations';
+import { detectInitialLocale, loadLocaleMessages, type Locale } from '../i18n/translations';
 
 const MAX_HISTORY = 20;
 
@@ -126,25 +126,27 @@ export const useWrapStore = create<WrapState>((set, get) => ({
     } catch {
       // Ignore storage errors
     }
-    const { project, activeSlideIndex } = get();
-    if (SAMPLE_IDS.has(project.id)) {
-      const localized = getSampleWraps(locale).find((w) => w.id === project.id);
-      if (localized) {
-        const updated: WrapProject = {
-          ...localized,
-          themeId: project.themeId,
-          customTheme: project.customTheme,
-          brandKit: project.brandKit,
-        };
-        set({
-          locale,
-          project: updated,
-          activeSlideIndex: Math.min(activeSlideIndex, updated.slides.length - 1),
-        });
-        return;
+    void Promise.all([loadLocaleMessages(locale), loadSamplePack(locale)]).then(() => {
+      const { project, activeSlideIndex } = get();
+      if (SAMPLE_IDS.has(project.id)) {
+        const localized = getSampleWraps(locale).find((w) => w.id === project.id);
+        if (localized) {
+          const updated: WrapProject = {
+            ...localized,
+            themeId: project.themeId,
+            customTheme: project.customTheme,
+            brandKit: project.brandKit,
+          };
+          set({
+            locale,
+            project: updated,
+            activeSlideIndex: Math.min(activeSlideIndex, updated.slides.length - 1),
+          });
+          return;
+        }
       }
-    }
-    set({ locale });
+      set({ locale });
+    });
   },
 
   setActiveSlideIndex: (index) => {
@@ -294,3 +296,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
     });
   },
 }));
+
+if (typeof window !== 'undefined' && initialLocale !== 'tr') {
+  void useWrapStore.getState().setLocale(initialLocale);
+}
