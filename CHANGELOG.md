@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.4.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.3.0...one-wrap-to-rule-them-all-v0.4.0) (2026-12-03)
+
+
+### Features
+
+* add AI Chat Wrapped support with localization and import functionality ([a8fae80](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/a8fae80b65c9c119c70df6be9a4e50f7e85f1cd3))
+* add copilot instructions for development commands and architecture overview ([53dca97](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/53dca9760527dc19f85840eb4f28125d1337a4d6))
+* add Discogs Wrapped support with CSV import functionality and localization ([86b171c](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/86b171c0880e7596fe181fe91ef5107aa45adbec))
+* add fusion import controls and update localization for wrap features ([13f4cf3](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/13f4cf3d03d81bc86817a7ccc13f73afee0e8883))
+* add heatmap and sparkline slide support with layout computation ([fc8813a](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/fc8813ae22097d6bd08be1e9023306eaba2dfbca))
+* add localization support for GitHub Wrapped content and update tests for language selection ([618a517](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/618a517937a59ebe2b1cfe9c4db6c6afda13d574))
+* add npm Wrapped localization support and implement fetch functionality ([759bf6d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/759bf6d6f8e11715194c63d6e81b00ce52be3a81))
+* add payload size limit checks and corresponding error messages for Wrap imports ([377022f](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/377022f9758163bbaf8ef90638ffbf15b8f148a7))
+* add PyPI Wrapped localization support and implement fetch functionality ([fce18ae](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/fce18aec1525fd3648fb24bb9d38296a5e03643b))
+* add safe zone feature with localization support and toggle functionality ([7710633](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/7710633c61c60ed9ba87f1be0e24a317ecdacee2))
+* implement soundtrack selection and procedural audio handling ([3b77afa](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/3b77afa5d2267293a731a9413c8ac3f9954b7ad7))
+* update architecture and documentation for new API connectors and importers ([18524b8](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/18524b8c3b67d15c1c4bb8430da05557dc45f9c2))
+* update architecture documentation with new components and embed mode details ([5df883b](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/5df883b1cedba72ed5f0642ad83b24914626d06b))
+* update GitHub modal hints with PAT information and add link to create PAT ([0917520](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/0917520ee30db05e5a5a7843295936220e74d375))
+
+
+### Bug Fixes
+
+* update CI and GitHub Pages links in README files ([18216c6](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/18216c60025a6456104b35cce4dc7888c4e307bf))
+
 ## [0.3.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.2.0...one-wrap-to-rule-them-all-v0.3.0) (2026-12-03)
 
 
