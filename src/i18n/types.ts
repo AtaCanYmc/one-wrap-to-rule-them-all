@@ -14,6 +14,7 @@ export const LOCALES: Array<{ id: Locale; label: string }> = [
 
 export interface Messages {
   npm: NpmMessages;
+  pypi: PypiMessages;
   selectSample: string;
   customProject: string;
   selectTheme: string;
@@ -182,4 +183,62 @@ export interface NpmMessages {
   topPackageLabel: string;
   monthlyAverageLabel: string;
   footer: string;
+}
+
+export interface PypiMessages {
+  title: string;
+  placeholder: string;
+  hint: string;
+  loading: string;
+  button: string;
+  invalidInput: string;
+  tooManyPackages: string;
+  notFound: string;
+  networkError: string;
+  projectTitle: string;
+  portfolioName: string;
+  heroKicker: string;
+  portfolioSubtitle: string;
+  singleSubtitle: string;
+  unknownVersion: string;
+  licenseUnknown: string;
+  pythonUnknown: string;
+  monthlyDownloadsKicker: string;
+  releasesKicker: string;
+  downloadsUnit: string;
+  monthlyDownloadsLabel: string;
+  totalReleasesLabel: string;
+  weeklyDownloadsNote: string;
+  yearReleasesNote: string;
+  comparisonKicker: string;
+  weeklyVsAverage: string;
+  artifactDistribution: string;
+  releasesThisYear: string;
+  lastWeek: string;
+  weeklyAverage: string;
+  wheels: string;
+  sourceDistributions: string;
+  thisYear: string;
+  previousYears: string;
+  portfolioListKicker: string;
+  releaseListKicker: string;
+  topByDownloads: string;
+  topByReleases: string;
+  latestReleases: string;
+  artifactCount: string;
+  personaKicker: string;
+  asyncSdkCrafter: string;
+  cliAutomationBuilder: string;
+  pythonPackageArchitect: string;
+  personaDescription: string;
+  pythonPackageTrait: string;
+  summaryKicker: string;
+  summaryTitle: string;
+  packagesLabel: string;
+  releasesLabel: string;
+  pythonTargetLabel: string;
+  licenseLabel: string;
+  statsFooter: string;
+  statsUnavailableFallback: string;
+  fallbackFooter: string;
 }

@@ -15,6 +15,7 @@ import {
 import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { fetchNpmWrap } from '../../utils/npmWrap';
+import { fetchPyPIWrap } from '../../utils/pypiWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { fuseWraps } from '../../utils/fuseWraps';
@@ -25,6 +26,7 @@ import { ImportTargetControl } from './ImportTargetControl';
 export type QuickSourceMode =
   | 'github'
   | 'npm'
+  | 'pypi'
   | 'whatsapp'
   | 'prompt'
   | 'import'
@@ -53,6 +55,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
 
   const [username, setUsername] = useState('');
   const [npmInput, setNpmInput] = useState('');
+  const [pypiInput, setPypiInput] = useState('');
   const [npmMode, setNpmMode] = useState<'maintainer' | 'package'>('maintainer');
   const [githubPat, setGithubPat] = useState('');
   const [promptText, setPromptText] = useState('');
@@ -84,6 +87,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       ? 'GitHub'
       : mode === 'npm'
         ? 'npm'
+        : mode === 'pypi'
+          ? 'PyPI'
         : mode === 'whatsapp'
           ? 'WhatsApp'
           : mode === 'spotify'
@@ -174,6 +179,21 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     }
   };
 
+  const handlePypiSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await fetchPyPIWrap(pypiInput, project.themeId, locale);
+      receiveProject(wrap, sourceLabel);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.pypi.networkError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const processWhatsAppFile = async (file: File) => {
     setLoading(true);
     setError(null);
@@ -228,6 +248,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
           <div className="flex items-center gap-2">
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
             {mode === 'npm' && <Package className="h-4 w-4 text-rose-300" />}
+            {mode === 'pypi' && <Package className="h-4 w-4 text-amber-300" />}
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
             {mode === 'spotify' && <Music className="h-4 w-4 text-emerald-400" />}
@@ -239,6 +260,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                 ? t.githubLabel
                 : mode === 'npm'
                   ? t.npm.title
+                  : mode === 'pypi'
+                    ? t.pypi.title
                   : mode === 'whatsapp'
                     ? t.whatsappModalTitle
                     : mode === 'spotify'
@@ -389,6 +412,40 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
               <span>{loading ? t.npm.loading : t.npm.button}</span>
+            </button>
+          </form>
+        )}
+
+        {mode === 'pypi' && (
+          <form onSubmit={handlePypiSubmit} className="mt-4 space-y-3">
+            <label htmlFor="pypi-wrap-input" className="block text-xs font-semibold text-zinc-300">
+              {t.pypi.title}
+            </label>
+            <textarea
+              id="pypi-wrap-input"
+              autoFocus
+              rows={3}
+              value={pypiInput}
+              onChange={(event) => setPypiInput(event.target.value)}
+              placeholder={t.pypi.placeholder}
+              aria-describedby="pypi-wrap-hint"
+              className="w-full min-w-0 resize-y rounded-xl border border-white/15 bg-black/50 p-3.5 text-sm text-white outline-none focus:border-amber-300/60"
+            />
+            <p id="pypi-wrap-hint" className="break-words text-xs leading-relaxed text-zinc-400">
+              {t.pypi.hint}
+            </p>
+            {error && (
+              <p role="alert" className="break-words text-xs text-red-300">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-amber-300 px-3 text-xs font-bold text-black transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
+              <span>{loading ? t.pypi.loading : t.pypi.button}</span>
             </button>
           </form>
         )}

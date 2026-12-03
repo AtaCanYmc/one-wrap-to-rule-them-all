@@ -73,6 +73,37 @@ for (const vp of VIEWPORTS) {
     expect(consoleErrors).toEqual([]);
   });
 
+  test(`PyPI source dialog validates and dismisses at ${vp.name}`, async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    page.on('pageerror', (error) => consoleErrors.push(error.message));
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+    await page.goto('/');
+    await page.locator('header button:visible').last().click();
+
+    const drawer = page.locator('dialog.quick-editor-dialog');
+    await drawer.getByRole('button', { name: 'PyPI Wrapped' }).click();
+    const modal = page.locator('dialog.center-modal-dialog');
+    await expect(modal.getByRole('heading', { name: 'PyPI Wrapped' })).toBeVisible();
+    await expect(modal.getByText('Enter up to 20 package names', { exact: false })).toBeVisible();
+    await modal.getByLabel('PyPI Wrapped', { exact: true }).fill('invalid package');
+    await modal.getByRole('button', { name: 'Generate PyPI Wrap' }).click();
+    await expect(modal.getByRole('alert')).toHaveText('Enter one or more valid PyPI package names.');
+
+    const overflow = await modal.evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveAttribute('open', '');
+    expect(consoleErrors).toEqual([]);
+  });
+
   test(`soundtrack controls work without browser errors at ${vp.name}`, async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (message) => {
@@ -196,7 +227,7 @@ test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async
 
   // Dismiss drawer with Escape
   await page.keyboard.press('Escape');
-  await expect(drawer).not.toHaveAttribute('open', '');
+  await expect(drawer).toBeHidden();
 });
 
 test('embed mode (?embed=1) hides TopBar and has zero horizontal overflow', async ({ page }) => {
