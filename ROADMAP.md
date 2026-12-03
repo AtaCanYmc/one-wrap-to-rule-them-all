@@ -71,3 +71,15 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Embed Mode (`?embed=1`)**: Chromeless 9:16 `StoryPlayer` for blogs, portfolios, and Notion/iframe embeds
 - [x] **Portable Theme & Template Packs**: Import/export standalone `.onewrap.json` theme and slide presets
 - [x] **Optional Short-Link Backend**: Edge-function URL shortener (`edge/shortlink/worker.ts`) for wraps that exceed comfortable URL hash lengths
+
+## Planned
+
+| Geliştirme | Kategori | Kullanıcı Etkisi | Uygulama Eforu |
+| --- | --- | --- | --- |
+| Share-Safe Gizlilik Modu (isim/tutar maskeleme) | Gizlilik & Paylaşım | Çok Yüksek | Düşük |
+| Social Safe-Zone Önizleme Maskesi (Reels/TikTok) | Video Kalitesi | Yüksek | Düşük |
+| QR Kod + 4:5 LinkedIn PDF Carousel Export | Dağıtım & Büyüme | Yüksek | Orta |
+| heatmap & sparkline Slayt Arketipleri | Görsel Kalite | Çok Yüksek | Orta |
+| Multi-Source Fusion (birden fazla kaynağı birleştirme) | Veri & Hikaye | Yüksek | Orta |
+| IndexedDB Taslaklar + Inline Tıkla-Düzenle | Editör UX | Yüksek | Yüksek |
+| Web Audio Prosedürel Arka Plan Ritimleri | Ses & Atmosfer | Orta-Yüksek | Orta-Yüksek |
