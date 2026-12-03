@@ -7,10 +7,10 @@ OneWrap separates rendering primitives from application state and interactive co
 - `src/i18n/`: 9-language UI dictionaries (`src/i18n/locales/*.ts`), `Locale` types (`types.ts`), and `detectInitialLocale()` (`translations.ts`).
 - `src/schema/`: Zod validation schemas (`wrap.schema.ts`) and theme presets, `BRAND_PALETTES`, and `resolveTheme()` (`themes.ts`).
 - `src/data/`: Built-in sample `WrapProject` datasets (`sampleWraps.ts`).
-- `src/utils/`: URL hash compression (`shareUrl.ts`), Prompt-to-Wrap (`promptToWrap.ts`), and client-side CSV/JSON/WhatsApp `.txt` parsers (`importers.ts`).
+- `src/utils/`: URL hash compression (`shareUrl.ts`), BYOK OpenAI-compatible Prompt-to-Wrap (`promptToWrap.ts`), public GitHub Wrapped (`githubWrap.ts`), and client-side CSV/JSON/WhatsApp `.txt` parsers (`importers.ts`).
 - `src/store/`: Zustand store (`useWrapStore.ts`) managing active project, slide index, playback state, sound, locale, custom theme, brand kit, and `window.history.replaceState` hash synchronization.
 - `src/engine/`: Pure presentation and export layer (`BackgroundMesh.tsx`, `audio.ts`, `exportMp4.ts`, `exportOgCard.ts`, and `src/engine/scenes/*`). Scenes accept only `slide`, `theme`, and optional `locale` props and never import `src/store/` or `src/components/`.
-- `src/components/`: Interactive shell (`StoryPlayer.tsx`, `TopBar.tsx`, `QuickEditorDrawer.tsx`).
+- `src/components/`: Interactive shell (`StoryPlayer.tsx`, `TopBar.tsx`, `QuickEditorDrawer.tsx` 4-step stepper, and `QuickSourceModal.tsx` for GitHub, WhatsApp, and BYOK Prompt modals).
 
 ```mermaid
 flowchart TD

@@ -3,6 +3,7 @@
 # OneWrap
 
 [![CI](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml/badge.svg)](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/pages.yml/badge.svg)](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/pages.yml)
 ![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -97,15 +98,18 @@ npm run preview
 │   ├── i18n/
 │   │   ├── types.ts                  # Locale, LOCALES, and Messages types
 │   │   ├── translations.ts           # Barrel export + detectInitialLocale()
-│   │   └── locales/                  # Per-language files (tr, en, de, fr, es, it, ru, zh, ja)
+│   │   ├── locales/                  # Per-language UI files (tr, en, de, fr, es, it, ru, zh, ja)
+│   │   └── samples/                  # Per-language sample wrap packs (tr, en, de, fr, es, it, ru, zh, ja)
 │   ├── schema/
 │   │   ├── wrap.schema.ts            # Zod schemas for 6 slide types, CustomTheme, BrandKit, WrapProject
-│   │   └── themes.ts                 # Theme presets, BRAND_PALETTES, and resolveTheme()
+│   │   └── themes.ts                 # 8 theme presets, BRAND_PALETTES, and resolveTheme()
 │   ├── data/
-│   │   └── sampleWraps.ts            # Built-in demo datasets
+│   │   ├── sampleTypes.ts            # SampleLocalePack interface
+│   │   └── sampleWraps.ts            # getSampleWraps(locale) localized demo builder
 │   ├── utils/
 │   │   ├── shareUrl.ts               # lz-string URL hash encode/decode helpers
-│   │   ├── promptToWrap.ts           # Remote LLM endpoint + deterministic local fallback
+│   │   ├── promptToWrap.ts           # BYOK OpenAI-compatible client + local parser fallback
+│   │   ├── githubWrap.ts             # Public GitHub REST API Wrapped generator
 │   │   └── importers.ts              # Client-side CSV, JSON, and WhatsApp .txt parsers
 │   ├── store/
 │   │   └── useWrapStore.ts           # Active project, playback, sound, locale, and hash sync
@@ -117,7 +121,8 @@ npm run preview
 │   │   └── scenes/                   # HeroSlide, BigStatSlide, ComparisonSlide, TopListSlide, PersonaSlide, SummarySlide, SlideRenderer
 │   ├── components/
 │   │   ├── player/StoryPlayer.tsx    # 9:16 story viewport, progress bars, controls, brand pill
-│   │   ├── editor/QuickEditorDrawer.tsx # AI prompt, file importer, custom theme, brand kit, JSON editor
+│   │   ├── modals/QuickSourceModal.tsx # Centered modals for GitHub, WhatsApp .txt, and BYOK Prompt
+│   │   ├── editor/QuickEditorDrawer.tsx # 4-step drawer: Data, Design, Slides, Export
 │   │   └── topbar/TopBar.tsx         # Sample/theme/locale selectors, MP4 export, share, edit
 │   ├── App.tsx
 │   ├── main.tsx
@@ -129,6 +134,7 @@ npm run preview
 │   ├── dependabot.yml
 │   └── workflows/
 │       ├── ci.yml
+│       ├── pages.yml
 │       └── release-please.yml
 ├── Makefile
 └── vite.config.ts
@@ -175,6 +181,10 @@ Minimal valid `WrapProject` JSON example:
 | `editorial-noir` | Editorial Noir | `#0c0c0c` | `#f5f5f4` | Serif display, sans body |
 | `vapor-sunset` | Vapor Sunset | `#120818` | `#ff8e53` | Sans, extrabold |
 | `cyber-brutalism` | Cyber Brutalism | `#050814` | `#00f0ff` | Monospace, uppercase |
+| `swiss-crimson` | Swiss Crimson | `#110b0b` | `#ff4d3d` | Sans, black |
+| `matcha-studio` | Matcha Studio | `#081410` | `#a3e635` | Sans, extrabold |
+| `terracotta-warm` | Terracotta Warm | `#170e0b` | `#fb923c` | Serif display, sans body |
+| `cobalt-gold` | Cobalt Gold | `#070d1f` | `#fbbf24` | Serif display, sans body |
 
 `QuickEditorDrawer` also provides a **Custom Theme Builder** (`bgBase`, `accent`, and `sans` / `serif` / `mono` font selector), **Brand / Team Kits** (team name, 64x64 downscaled logo upload, and 3 corporate palettes), and a **1200x630 PNG OG Card** generator.
 
@@ -215,3 +225,7 @@ Or run typechecking alone:
 ```bash
 make typecheck
 ```
+
+## Deployment (GitHub Pages)
+
+`.github/workflows/pages.yml` automatically builds with `VITE_BASE_PATH="/<repo-name>/"` and deploys `dist/` to GitHub Pages on every push to `main`. In repository settings, set **Settings > Pages > Source** to **GitHub Actions**.
