@@ -75,6 +75,7 @@ export interface Messages {
   githubButton: string;
   githubLoading: string;
   githubModalHint: string;
+  githubPatCreate: string;
   whatsappButton: string;
   whatsappModalTitle: string;
   whatsappStep1: string;

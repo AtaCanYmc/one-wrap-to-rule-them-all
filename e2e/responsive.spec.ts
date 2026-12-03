@@ -33,6 +33,18 @@ test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async
   await drawer.locator('button:has-text("GitHub")').click();
   const modal = page.locator('dialog.center-modal-dialog');
   await expect(modal).toHaveAttribute('open', '');
+  const patLink = modal.locator('a[href^="https://github.com/settings/personal-access-tokens/new"]');
+  await expect(patLink).toHaveAttribute('target', '_blank');
+  await expect(patLink).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(patLink).toHaveCSS('cursor', 'pointer');
+  await page.context().route('https://github.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: 'GitHub token settings' })
+  );
+  const [patPage] = await Promise.all([page.waitForEvent('popup'), patLink.click()]);
+  await expect(patPage).toHaveURL(
+    /^https:\/\/github\.com\/settings\/personal-access-tokens\/new\?/
+  );
+  await patPage.close();
   await page.keyboard.press('Escape');
   await expect(modal).not.toHaveAttribute('open', '');
 

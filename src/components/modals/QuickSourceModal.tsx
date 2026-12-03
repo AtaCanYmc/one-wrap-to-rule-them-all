@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, BookOpen, Github, Loader2, MessageCircle, Music, Sparkles, Upload, X } from 'lucide-react';
+import { Activity, BookOpen, ExternalLink, Github, Loader2, MessageCircle, Music, Sparkles, Upload, X } from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { importFileToWrap } from '../../utils/importers';
@@ -189,6 +189,15 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               placeholder={t.githubPatPlaceholder}
               className="min-h-10 w-full rounded-xl border border-white/10 bg-black/50 px-3.5 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
             />
+            <a
+              href="https://github.com/settings/personal-access-tokens/new?name=OneWrap&description=OneWrap%20GitHub%20Wrapped"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-200 transition hover:border-lime-300/50 hover:bg-white/10 hover:text-white active:scale-[0.99] active:bg-white/15 motion-reduce:transition-none"
+            >
+              <span>{t.githubPatCreate}</span>
+              <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+            </a>
             {error && <p className="text-xs text-red-400">{error}</p>}
             <button
               type="submit"
