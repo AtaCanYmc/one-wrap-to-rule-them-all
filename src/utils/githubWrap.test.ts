@@ -29,9 +29,19 @@ describe('githubWrap', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const wrap = await fetchGithubWrap('octocat', 'cyber-brutalism');
+    const wrap = await fetchGithubWrap('octocat', 'cyber-brutalism', undefined, 'en');
     expect(WrapProjectSchema.safeParse(wrap).success).toBe(true);
     expect(wrap.id).toBe('gh-octocat');
+    expect(wrap.title).toBe('@octocat GitHub Wrapped');
+    expect(wrap.slides[0]).toMatchObject({
+      kicker: 'GITHUB RECAP',
+      badge: `GITHUB ${new Date().getFullYear()}`,
+    });
+    expect(wrap.slides[1]).toMatchObject({
+      kicker: 'TOTAL STARS',
+      unit: 'stars',
+      label: 'Total repository stars',
+    });
   });
 
   it('throws on 404 user not found', async () => {
@@ -89,8 +99,16 @@ describe('githubWrap', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const wrap = await fetchGithubWrap('octocat', 'cobalt-gold', 'ghp_test123');
+    const wrap = await fetchGithubWrap('octocat', 'cobalt-gold', 'ghp_test123', 'en');
     expect(WrapProjectSchema.safeParse(wrap).success).toBe(true);
     expect(wrap.slides.length).toBeGreaterThanOrEqual(4);
+    expect(wrap.slides[0]).toMatchObject({
+      kicker: 'GITHUB, 365 DAYS',
+      badge: `GRAPHQL ${new Date().getFullYear()}`,
+    });
+    expect(wrap.slides[1]).toMatchObject({
+      kicker: '365 DAYS OF CONTRIBUTIONS',
+      unit: 'contributions',
+    });
   });
 });

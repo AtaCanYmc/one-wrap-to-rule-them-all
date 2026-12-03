@@ -73,7 +73,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     setLoading(true);
     setError(null);
     try {
-      const wrap = await fetchGithubWrap(username, project.themeId, githubPat);
+      const wrap = await fetchGithubWrap(username, project.themeId, githubPat, locale);
       setProject(wrap);
       onComplete();
     } catch (err) {

@@ -81,6 +81,47 @@ test('embed mode (?embed=1) hides TopBar and has zero horizontal overflow', asyn
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 });
 
+test('GitHub Wrapped content follows the selected language', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'tr'));
+  await page.goto('/');
+  await page.locator('header select').nth(2).selectOption('en');
+
+  const languageSelect = page.getByLabel('Select Language');
+  await expect(languageSelect).toHaveValue('en');
+
+  await page.locator('header button:visible').last().click();
+  const drawer = page.locator('dialog.quick-editor-dialog');
+  await drawer.getByRole('button', { name: 'Generate GitHub Wrap' }).click();
+
+  await page.route('https://api.github.com/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/users/octocat') {
+      await route.fulfill({
+        json: {
+          login: 'octocat',
+          name: 'The Octocat',
+          bio: null,
+          avatar_url: '',
+          public_repos: 8,
+          followers: 100,
+        },
+      });
+    } else if (url.pathname.endsWith('/repos')) {
+      await route.fulfill({
+        json: [{ name: 'Hello-World', stargazers_count: 42, language: 'TypeScript', fork: false }],
+      });
+    } else {
+      await route.fulfill({ json: [] });
+    }
+  });
+
+  const githubModal = page.locator('dialog.center-modal-dialog');
+  await githubModal.locator('input[placeholder="@username"]').fill('octocat');
+  await githubModal.getByRole('button', { name: 'Generate GitHub Wrap' }).click();
+  await expect(page.locator('main')).toContainText('GITHUB RECAP');
+});
+
 test('safe-zone overlay toggles with G, allows click-through navigation, and hides in ?embed=1', async ({
   page,
 }) => {

@@ -1,5 +1,7 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import { quantizeLevels } from '../engine/charts/chartGeometry';
+import { GITHUB_WRAP_MESSAGES, formatGithubWrapText } from '../i18n/githubWrap';
+import type { Locale } from '../i18n/types';
 
 interface GithubUser {
   login: string;
@@ -82,8 +84,15 @@ interface GraphQLUser {
 async function fetchGithubGraphqlWrap(
   username: string,
   themeId: ThemeId,
-  pat: string
+  pat: string,
+  locale: Locale
 ): Promise<WrapProject> {
+  const copy = GITHUB_WRAP_MESSAGES[locale];
+  const format = (template: string, values: Record<string, string | number>) =>
+    formatGithubWrapText(template, values);
+  const number = (value: number) => value.toLocaleString(locale);
+  const year = new Date().getFullYear();
+
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
     headers: {
@@ -95,19 +104,19 @@ async function fetchGithubGraphqlWrap(
   });
 
   if (res.status === 401 || res.status === 403) {
-    throw new Error('GitHub PAT geçersiz veya yetkisi yetersiz.');
+    throw new Error(copy.invalidPat);
   }
   if (!res.ok) {
-    throw new Error(`GitHub GraphQL hatası (${res.status}).`);
+    throw new Error(format(copy.graphqlError, { status: res.status }));
   }
 
   const json = (await res.json()) as { data?: { user: GraphQLUser | null }; errors?: Array<{ message: string }> };
   if (json.errors?.length) {
-    throw new Error(json.errors[0].message);
+    throw new Error(copy.graphqlRequestFailed);
   }
   const user = json.data?.user;
   if (!user) {
-    throw new Error(`@${username} kullanıcısı bulunamadı.`);
+    throw new Error(format(copy.userNotFound, { login: username }));
   }
 
   const calendar = user.contributionsCollection.contributionCalendar;
@@ -155,7 +164,7 @@ async function fetchGithubGraphqlWrap(
 
   return WrapProjectSchema.parse({
     id: `gh-${user.login.toLowerCase().slice(0, 40)}`,
-    title: `@${user.login} GitHub Wrapped`,
+    title: format(copy.projectTitle, { login: user.login }),
     themeId,
     brandKit: { name: `@${user.login}`, logoUrl: user.avatarUrl },
     slides: [
@@ -163,32 +172,38 @@ async function fetchGithubGraphqlWrap(
         id: `gh-hero-${now}`,
         type: 'hero',
         durationMs: 5000,
-        kicker: 'GITHUB 365 GÜN',
-        badge: 'GRAPHQL 2026',
+        kicker: copy.graphqlHeroKicker,
+        badge: format(copy.graphqlBadge, { year }),
         title: displayName,
-        subtitle: (user.bio || `@${user.login} — ${pubCount + privCount} toplam repo.`).slice(0, 380),
+        subtitle: (user.bio || format(copy.graphqlHeroSubtitle, {
+          login: user.login,
+          count: number(pubCount + privCount),
+        })).slice(0, 380),
       },
       {
         id: `gh-stat-${now + 1}`,
         type: 'big-stat',
         durationMs: 5500,
-        kicker: '365 GÜNLÜK KATKI',
+        kicker: copy.contributionKicker,
         value: calendar.totalContributions,
-        unit: 'katkı',
-        label: 'Son 1 yıldaki toplam GitHub katkısı',
-        comparison: `En uzun seri: ${longestStreak} gün · ${totalStars.toLocaleString('tr-TR')} yıldız`,
+        unit: copy.contributionUnit,
+        label: copy.contributionLabel,
+        comparison: format(copy.longestStreak, {
+          days: number(longestStreak),
+          stars: number(totalStars),
+        }),
       },
       {
         id: `gh-comp-${now + 2}`,
         type: 'comparison',
         durationMs: 6000,
-        kicker: 'REPO GİZLİLİĞİ',
-        title: 'Açık vs Özel Repolar',
-        beforeLabel: 'Açık (Public)',
+        kicker: copy.repoPrivacyKicker,
+        title: `${copy.publicLabel} ${copy.comparisonConnector} ${copy.privateLabel}`,
+        beforeLabel: copy.publicLabel,
         beforeValue: String(pubCount),
-        afterLabel: 'Özel (Private)',
+        afterLabel: copy.privateLabel,
         afterValue: String(privCount),
-        deltaLabel: `%${privPct} Özel`,
+        deltaLabel: format(copy.privatePercent, { percent: privPct }),
         beforePercent: pubPct,
         afterPercent: privPct,
       },
@@ -198,17 +213,22 @@ async function fetchGithubGraphqlWrap(
               id: `gh-heat-${now + 20}`,
               type: 'heatmap' as const,
               durationMs: 6500,
-              kicker: 'KATKI HARİTASI',
-              title: '365 Günlük Aktivite',
+              kicker: copy.heatmapKicker,
+              title: copy.heatmapTitle,
               variant: 'calendar' as const,
               columns: heatmapCols,
               rows: 7,
               levels: heatmapLevels,
               ...(peakVal > 0
-                ? { peakCell: { index: Math.min(peakIdx, heatmapLevels.length - 1), label: `Zirve: ${peakVal} katkı` } }
+                ? {
+                    peakCell: {
+                      index: Math.min(peakIdx, heatmapLevels.length - 1),
+                      label: format(copy.heatmapPeak, { count: number(peakVal) }),
+                    },
+                  }
                 : {}),
-              legendLow: 'Az',
-              legendHigh: 'Çok',
+              legendLow: copy.low,
+              legendHigh: copy.high,
             },
           ]
         : []),
@@ -216,31 +236,35 @@ async function fetchGithubGraphqlWrap(
         id: `gh-list-${now + 3}`,
         type: 'top-list',
         durationMs: 6500,
-        kicker: 'DİL DAĞILIMI',
-        title: 'En Çok Kullanılan Diller',
+        kicker: copy.languageDistribution,
+        title: copy.mostUsedLanguages,
         items:
           topLangs.length > 0
             ? topLangs.map(([lang, count], idx) => ({
                 rank: idx + 1,
                 title: lang,
-                metric: `${count} repo`,
+                metric: format(copy.repoCount, { count: number(count) }),
               }))
-            : [{ rank: 1, title: 'GitHub', metric: `${pubCount + privCount} repo` }],
+            : [{
+                rank: 1,
+                title: 'GitHub',
+                metric: format(copy.repoCount, { count: number(pubCount + privCount) }),
+              }],
       },
       {
         id: `gh-summary-${now + 4}`,
         type: 'summary',
         durationMs: 7500,
-        kicker: 'GITHUB KARNESİ',
-        title: `${displayName} · 2026`,
+        kicker: copy.summaryKicker,
+        title: `${displayName} · ${year}`,
         handle: `@${user.login}`,
         stats: [
-          { label: '365g Katkı', value: calendar.totalContributions.toLocaleString('tr-TR') },
-          { label: 'En Uzun Seri', value: `${longestStreak} gün` },
-          { label: 'Toplam Repo', value: String(pubCount + privCount) },
-          { label: 'Yıldız', value: totalStars.toLocaleString('tr-TR') },
+          { label: copy.contributionKicker, value: number(calendar.totalContributions) },
+          { label: copy.summaryLongestStreak, value: number(longestStreak) },
+          { label: copy.summaryRepo, value: number(pubCount + privCount) },
+          { label: copy.summaryStars, value: number(totalStars) },
         ],
-        footerNote: 'onewrap.app · GitHub GraphQL',
+        footerNote: copy.graphqlFooter,
       },
     ],
   });
@@ -249,15 +273,22 @@ async function fetchGithubGraphqlWrap(
 export async function fetchGithubWrap(
   rawUsername: string,
   themeId: ThemeId,
-  pat?: string
+  pat?: string,
+  locale: Locale = 'tr'
 ): Promise<WrapProject> {
+  const copy = GITHUB_WRAP_MESSAGES[locale];
+  const format = (template: string, values: Record<string, string | number>) =>
+    formatGithubWrapText(template, values);
+  const number = (value: number) => value.toLocaleString(locale);
+  const year = new Date().getFullYear();
+
   const username = rawUsername.trim().replace(/^@/, '');
   if (!USERNAME_RE.test(username)) {
-    throw new Error('Geçerli bir GitHub kullanıcı adı girin.');
+    throw new Error(copy.invalidUsername);
   }
 
   if (pat && pat.trim().length > 0) {
-    return fetchGithubGraphqlWrap(username, themeId, pat.trim());
+    return fetchGithubGraphqlWrap(username, themeId, pat.trim(), locale);
   }
 
   const headers = { Accept: 'application/vnd.github+json' };
@@ -276,13 +307,13 @@ export async function fetchGithubWrap(
   ]);
 
   if (userRes.status === 404) {
-    throw new Error(`@${username} kullanıcısı bulunamadı.`);
+    throw new Error(format(copy.userNotFound, { login: username }));
   }
   if (userRes.status === 403 || reposRes.status === 403) {
-    throw new Error('GitHub API saatlik istek sınırına ulaşıldı. Biraz sonra tekrar deneyin.');
+    throw new Error(copy.rateLimit);
   }
   if (!userRes.ok) {
-    throw new Error(`GitHub API hatası (${userRes.status}).`);
+    throw new Error(format(copy.apiError, { status: userRes.status }));
   }
 
   const user = (await userRes.json()) as GithubUser;
@@ -320,12 +351,12 @@ export async function fetchGithubWrap(
 
   const archetype =
     totalStars >= 100
-      ? 'YILDIZ MIKNATISI'
+      ? copy.starMagnet
       : topLangs.length >= 4
-        ? 'POLİGLOT GELİŞTİRİCİ'
+        ? copy.polyglot
         : user.public_repos >= 20
-          ? 'AÇIK KAYNAK ÜRETİCİSİ'
-          : 'ODAKLI MİMAR';
+          ? copy.openSourceMaker
+          : copy.focusedArchitect;
 
   const now = Date.now();
   const displayName = (user.name || user.login).slice(0, 80);
@@ -335,38 +366,41 @@ export async function fetchGithubWrap(
       id: `gh-hero-${now}`,
       type: 'hero',
       durationMs: 5000,
-      kicker: 'GITHUB ÖZETİ',
-      badge: 'GITHUB 2026',
+      kicker: copy.publicHeroKicker,
+      badge: format(copy.publicBadge, { year }),
       title: displayName,
-      subtitle: (user.bio || `@${user.login} — ${user.public_repos} herkese açık repo.`).slice(
-        0,
-        380
-      ),
+      subtitle: (user.bio || format(copy.publicHeroSubtitle, {
+        login: user.login,
+        count: number(user.public_repos),
+      })).slice(0, 380),
     },
     {
       id: `gh-stat-${now + 1}`,
       type: 'big-stat',
       durationMs: 5500,
-      kicker: totalStars > 0 ? 'TOPLAM YILDIZ' : 'AÇIK REPOLAR',
+      kicker: totalStars > 0 ? copy.starsKicker : copy.publicReposKicker,
       value: totalStars > 0 ? totalStars : user.public_repos,
-      unit: totalStars > 0 ? 'yıldız' : 'repo',
+      unit: totalStars > 0 ? copy.starsUnit : copy.reposUnit,
       label:
         totalStars > 0
-          ? `${repos.length} repoda toplanan toplam yıldız`
-          : 'Herkese açık geliştirilen proje sayısı',
-      comparison: `${user.followers.toLocaleString('tr-TR')} takipçi · En aktif saat ${String(peakHour).padStart(2, '0')}:00`,
+          ? copy.starsLabel
+          : copy.publicProjectsLabel,
+      comparison: format(copy.followersAndPeak, {
+        followers: number(user.followers),
+        hour: String(peakHour).padStart(2, '0'),
+      }),
     },
     {
       id: `gh-comp-${now + 2}`,
       type: 'comparison',
       durationMs: 6000,
-      kicker: 'REPO DENGESİ',
-      title: 'Özgün Projeler vs Fork',
-      beforeLabel: 'Özgün Repo',
+      kicker: copy.repoBalanceKicker,
+      title: copy.originalVsFork,
+      beforeLabel: copy.originalRepo,
       beforeValue: String(originalCount),
-      afterLabel: 'Fork',
+      afterLabel: copy.fork,
       afterValue: String(forkCount),
-      deltaLabel: `%${originalPct} Özgün`,
+      deltaLabel: format(copy.originalPercent, { percent: originalPct }),
       beforePercent: originalPct,
       afterPercent: forkPct,
     },
@@ -374,54 +408,57 @@ export async function fetchGithubWrap(
       id: `gh-list-${now + 3}`,
       type: 'top-list',
       durationMs: 6500,
-      kicker: topLangs.length > 0 ? 'DİL DAĞILIMI' : 'EN POPÜLER REPOLAR',
-      title: topLangs.length > 0 ? 'En Çok Kullanılan Diller' : 'Öne Çıkan Repolar',
+      kicker: topLangs.length > 0 ? copy.languageDistribution : copy.popularRepos,
+      title: topLangs.length > 0 ? copy.mostUsedLanguages : copy.featuredRepos,
       items:
         topLangs.length > 0
           ? topLangs.map(([lang, count], idx) => ({
               rank: idx + 1,
               title: lang,
-              metric: `${count} repo`,
+              metric: format(copy.repoCount, { count: number(count) }),
             }))
           : topRepos.map((repo, idx) => ({
               rank: idx + 1,
               title: repo.name.slice(0, 75),
-              metric: `${repo.stargazers_count} ★`,
+              metric: `${number(repo.stargazers_count)} ★`,
             })),
     },
     {
       id: `gh-persona-${now + 4}`,
       type: 'persona',
       durationMs: 6000,
-      kicker: 'ARKETİPİN',
+      kicker: copy.personaKicker,
       archetype,
       title: `@${user.login}`,
-      description: `${user.public_repos} açık repo ve ${totalStars} yıldız ile aktif açık kaynak profili.`,
+      description: format(copy.personaDescription, {
+        repos: number(user.public_repos),
+        stars: number(totalStars),
+      }),
       traits:
         topLangs.length > 0
           ? topLangs.map(([lang]) => lang.slice(0, 36))
-          : ['Open Source', 'GitHub'],
+          : [copy.fallbackTrait, 'GitHub'],
     },
     {
       id: `gh-summary-${now + 5}`,
       type: 'summary',
       durationMs: 7500,
-      kicker: 'GITHUB KARNESİ',
-      title: `${displayName} · 2026`,
+      kicker: copy.summaryKicker,
+      title: `${displayName} · ${year}`,
       handle: `@${user.login}`,
       stats: [
-        { label: 'Repo', value: String(user.public_repos) },
-        { label: 'Yıldız', value: totalStars.toLocaleString('tr-TR') },
-        { label: 'Takipçi', value: user.followers.toLocaleString('tr-TR') },
-        { label: 'Ana Dil', value: topLangs[0]?.[0] ?? '-' },
+        { label: copy.summaryRepo, value: number(user.public_repos) },
+        { label: copy.summaryStars, value: number(totalStars) },
+        { label: copy.summaryFollowers, value: number(user.followers) },
+        { label: copy.summaryMainLanguage, value: topLangs[0]?.[0] ?? '-' },
       ],
-      footerNote: 'onewrap.app · GitHub Public API',
+      footerNote: copy.publicApiFooter,
     },
   ];
 
   return WrapProjectSchema.parse({
     id: `gh-${user.login.toLowerCase().slice(0, 40)}`,
-    title: `@${user.login} GitHub Wrapped`,
+    title: format(copy.projectTitle, { login: user.login }),
     themeId,
     brandKit: {
       name: `@${user.login}`,
