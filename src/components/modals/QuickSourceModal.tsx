@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, BookOpen, ExternalLink, Github, Loader2, MessageCircle, Music, Sparkles, Upload, X } from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
+import { fuseWraps } from '../../utils/fuseWraps';
+import type { WrapProject } from '../../schema/wrap.schema';
 import { TRANSLATIONS } from '../../i18n/translations';
+import { ImportTargetControl } from './ImportTargetControl';
 
 export type QuickSourceMode =
   | 'github'
@@ -23,7 +26,13 @@ interface QuickSourceModalProps {
 }
 
 export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModalProps) {
-  const { project, locale, setProject } = useWrapStore();
+  const {
+    project,
+    locale,
+    importTarget,
+    setImportTarget,
+    mergeIncomingProject,
+  } = useWrapStore();
   const t = TRANSLATIONS[locale];
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -49,6 +58,35 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [pendingIncoming, setPendingIncoming] = useState<{
+    project: WrapProject;
+    sourceLabel: string;
+  } | null>(null);
+
+  const sourceLabel =
+    mode === 'github'
+      ? 'GitHub'
+      : mode === 'whatsapp'
+        ? 'WhatsApp'
+        : mode === 'spotify'
+          ? 'Spotify'
+          : mode === 'reading'
+            ? t.sourceReading
+            : mode === 'fitness'
+              ? t.sourceFitness
+              : mode === 'import'
+                ? 'CSV / JSON'
+                : t.aiSection;
+  const fusionPreview = useMemo(() => {
+    if (!pendingIncoming) return null;
+    return fuseWraps({
+      baseProject: project,
+      incomingProject: pendingIncoming.project,
+      sourceLabel: pendingIncoming.sourceLabel,
+      mode: importTarget,
+      locale,
+    });
+  }, [importTarget, locale, pendingIncoming, project]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -58,14 +96,34 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       setError(null);
       setLoading(false);
       setDragging(false);
+      setPendingIncoming(null);
       if (!dialog.open) {
         dialog.showModal();
       }
-    } else if (dialog.open) {
+    } else {
       setGithubPat('');
-      dialog.close();
+      setApiKey('');
+      setPendingIncoming(null);
+      if (dialog.open) dialog.close();
     }
   }, [mode]);
+
+  const receiveProject = (incoming: WrapProject, label: string) => {
+    if (importTarget === 'replace') {
+      mergeIncomingProject(incoming, label, 'replace');
+      onComplete();
+      return;
+    }
+    setPendingIncoming({ project: incoming, sourceLabel: label });
+  };
+
+  const applyIncomingProject = () => {
+    if (!pendingIncoming) return;
+    mergeIncomingProject(pendingIncoming.project, pendingIncoming.sourceLabel, importTarget);
+    setGithubPat('');
+    setApiKey('');
+    onComplete();
+  };
 
   const handleGithubSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,8 +132,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     setError(null);
     try {
       const wrap = await fetchGithubWrap(username, project.themeId, githubPat, locale);
-      setProject(wrap);
-      onComplete();
+      receiveProject(wrap, sourceLabel);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.aiError);
     } finally {
@@ -88,8 +145,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     setError(null);
     try {
       const wrap = await importFileToWrap(file, project.themeId);
-      setProject(wrap);
-      onComplete();
+      receiveProject(wrap, sourceLabel);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.importError);
     } finally {
@@ -114,8 +170,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
         model,
         apiKey,
       });
-      setProject(res.project);
-      onComplete();
+      receiveProject(res.project, sourceLabel);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.aiError);
     } finally {
@@ -169,6 +224,39 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {mode !== null && (
+          <div className="mt-4 space-y-3">
+            <ImportTargetControl
+              value={importTarget}
+              onChange={setImportTarget}
+              messages={t}
+              slideCount={fusionPreview?.project.slides.length ?? project.slides.length}
+              hashWarning={fusionPreview?.exceedsHashCap}
+              droppedCount={fusionPreview?.droppedCount}
+            />
+            {pendingIncoming && (
+              <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPendingIncoming(null)}
+                    className="min-h-10 rounded-lg border border-white/15 px-3 text-xs font-semibold text-zinc-300 hover:bg-white/10"
+                  >
+                    {t.cancelFusion}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={applyIncomingProject}
+                    className="min-h-10 rounded-lg bg-lime-300 px-3 text-xs font-bold text-black hover:bg-lime-200"
+                  >
+                    {t.applyFusion}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {mode === 'github' && (
           <form onSubmit={handleGithubSubmit} className="mt-4 space-y-3">

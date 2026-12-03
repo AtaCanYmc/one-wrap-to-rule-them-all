@@ -2,8 +2,8 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 import { WrapProjectSchema, type WrapProject } from '../schema/wrap.schema';
 
 const HASH_PREFIX = '#wrap=';
-const MAX_HASH_LENGTH = 32_768;
-const MAX_JSON_LENGTH = 131_072;
+export const MAX_HASH_LENGTH = 32_768;
+export const MAX_JSON_LENGTH = 131_072;
 const SHORTLINK_THRESHOLD = 2_000;
 
 export function encodeWrapToHash(project: WrapProject): string {

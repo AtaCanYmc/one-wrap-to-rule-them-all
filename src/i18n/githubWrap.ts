@@ -48,6 +48,8 @@ export interface GithubWrapMessages {
   high: string;
   summaryKicker: string;
   summaryRepo: string;
+  summarySources: string;
+  summarySlides: string;
   summaryLongestStreak: string;
   summaryStars: string;
   summaryFollowers: string;
@@ -112,6 +114,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'Çok',
     summaryKicker: 'GITHUB KARNESİ',
     summaryRepo: 'Toplam Repo',
+    summarySources: 'Kaynak',
+    summarySlides: 'Slayt',
     summaryLongestStreak: 'En Uzun Seri',
     summaryStars: 'Yıldız',
     summaryFollowers: 'Takipçi',
@@ -174,6 +178,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'More',
     summaryKicker: 'GITHUB RECAP',
     summaryRepo: 'Repositories',
+    summarySources: 'Sources',
+    summarySlides: 'Slides',
     summaryLongestStreak: 'Longest streak',
     summaryStars: 'Stars',
     summaryFollowers: 'Followers',
@@ -236,6 +242,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'Viel',
     summaryKicker: 'GITHUB-RÜCKBLICK',
     summaryRepo: 'Repositories',
+    summarySources: 'Quellen',
+    summarySlides: 'Folien',
     summaryLongestStreak: 'Längste Serie',
     summaryStars: 'Sterne',
     summaryFollowers: 'Follower',
@@ -298,6 +306,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'Plus',
     summaryKicker: 'RÉCAPITULATIF GITHUB',
     summaryRepo: 'Dépôts',
+    summarySources: 'Sources',
+    summarySlides: 'Diapositives',
     summaryLongestStreak: 'Plus longue série',
     summaryStars: 'Étoiles',
     summaryFollowers: 'Abonnés',
@@ -360,6 +370,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'Más',
     summaryKicker: 'RESUMEN DE GITHUB',
     summaryRepo: 'Repositorios',
+    summarySources: 'Fuentes',
+    summarySlides: 'Diapositivas',
     summaryLongestStreak: 'Racha más larga',
     summaryStars: 'Estrellas',
     summaryFollowers: 'Seguidores',
@@ -422,6 +434,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'Più',
     summaryKicker: 'RIEPILOGO GITHUB',
     summaryRepo: 'Repository',
+    summarySources: 'Fonti',
+    summarySlides: 'Diapositive',
     summaryLongestStreak: 'Serie più lunga',
     summaryStars: 'Stelle',
     summaryFollowers: 'Follower',
@@ -484,6 +498,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: 'Больше',
     summaryKicker: 'ИТОГИ GITHUB',
     summaryRepo: 'Репозитории',
+    summarySources: 'Источники',
+    summarySlides: 'Слайды',
     summaryLongestStreak: 'Самая длинная серия',
     summaryStars: 'Звёзды',
     summaryFollowers: 'Подписчики',
@@ -546,6 +562,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: '多',
     summaryKicker: 'GITHUB 年度回顾',
     summaryRepo: '仓库',
+    summarySources: '数据来源',
+    summarySlides: '幻灯片',
     summaryLongestStreak: '最长连续记录',
     summaryStars: '星标',
     summaryFollowers: '关注者',
@@ -608,6 +626,8 @@ export const GITHUB_WRAP_MESSAGES: Record<Locale, GithubWrapMessages> = {
     high: '多',
     summaryKicker: 'GITHUB のまとめ',
     summaryRepo: 'リポジトリ',
+    summarySources: 'ソース',
+    summarySlides: 'スライド',
     summaryLongestStreak: '最長連続記録',
     summaryStars: 'スター',
     summaryFollowers: 'フォロワー',

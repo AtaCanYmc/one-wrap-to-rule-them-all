@@ -76,6 +76,17 @@ export interface Messages {
   githubLoading: string;
   githubModalHint: string;
   githubPatCreate: string;
+  replace: string;
+  smartMerge: string;
+  append: string;
+  importTarget: string;
+  slideBudget: string;
+  hashCapWarning: string;
+  undoMergeHint: string;
+  fusionSources: string;
+  applyFusion: string;
+  cancelFusion: string;
+  droppedSlides: string;
   whatsappButton: string;
   whatsappModalTitle: string;
   whatsappStep1: string;

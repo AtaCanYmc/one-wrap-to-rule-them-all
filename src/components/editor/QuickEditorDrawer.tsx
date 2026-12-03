@@ -32,6 +32,7 @@ import { copyEmbedCode, copyShareUrl } from '../../utils/shareUrl';
 import { createTemplatePackBlob } from '../../utils/templatePack';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceModal';
+import { ImportTargetControl } from '../modals/ImportTargetControl';
 import { SlideFormEditor } from './SlideFormEditor';
 import type { ExportAudioMode } from '../../engine/exportAudio';
 
@@ -42,12 +43,15 @@ export function QuickEditorDrawer() {
     project,
     past,
     future,
+    fusionSources,
+    importTarget,
     activeSlideIndex,
     locale,
     isEditorOpen,
     safeZoneMode,
     setEditorOpen,
     setProject,
+    setImportTarget,
     selectSample,
     setTheme,
     setCustomTheme,
@@ -355,6 +359,28 @@ export function QuickEditorDrawer() {
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
           {step === 0 && (
             <>
+              <ImportTargetControl
+                value={importTarget}
+                onChange={setImportTarget}
+                messages={t}
+                slideCount={project.slides.length}
+              />
+              {fusionSources.length > 0 && (
+                <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <p className="text-xs font-semibold text-zinc-300">{t.fusionSources}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {fusionSources.map((source) => (
+                      <span
+                        key={source}
+                        className="max-w-full break-words rounded-md border border-white/15 px-2 py-1 text-[11px] text-zinc-300"
+                      >
+                        {source}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-zinc-400">{t.undoMergeHint}</p>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"

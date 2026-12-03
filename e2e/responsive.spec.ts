@@ -18,7 +18,76 @@ for (const vp of VIEWPORTS) {
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
   });
+
+  test(`fusion import controls fit at ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/');
+    await page.locator('header button:visible').last().click();
+
+    const drawer = page.locator('dialog.quick-editor-dialog');
+    await expect(drawer.locator('fieldset').first()).toBeVisible();
+    await expect(drawer.locator('input[type="radio"]')).toHaveCount(3);
+
+    await drawer.locator('button:has-text("GitHub")').click();
+    const modal = page.locator('dialog.center-modal-dialog');
+    await expect(modal.locator('fieldset')).toBeVisible();
+    await expect(modal.locator('input[type="radio"]')).toHaveCount(3);
+    const controlOverflow = await modal.locator('fieldset').evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    }));
+    expect(controlOverflow.scrollWidth).toBeLessThanOrEqual(controlOverflow.clientWidth);
+
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveAttribute('open', '');
+  });
 }
+
+test('smart fusion import can be applied and undone as one change', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+  await page.goto('/');
+  await page.locator('header button:visible').last().click();
+
+  const drawer = page.locator('dialog.quick-editor-dialog');
+  await drawer.locator('input[value="smart-merge"]').check();
+  await drawer.getByRole('button', { name: 'Generate GitHub Wrap' }).click();
+
+  await page.route('https://api.github.com/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/users/octocat') {
+      await route.fulfill({
+        json: {
+          login: 'octocat',
+          name: 'The Octocat',
+          bio: null,
+          avatar_url: '',
+          public_repos: 8,
+          followers: 100,
+        },
+      });
+    } else if (url.pathname.endsWith('/repos')) {
+      await route.fulfill({
+        json: [{ name: 'Hello-World', stargazers_count: 42, language: 'TypeScript', fork: false }],
+      });
+    } else {
+      await route.fulfill({ json: [] });
+    }
+  });
+
+  const modal = page.locator('dialog.center-modal-dialog');
+  await modal.locator('input[placeholder="@username"]').fill('octocat');
+  await modal.getByRole('button', { name: 'Generate GitHub Wrap' }).click();
+  await expect(modal.getByRole('button', { name: 'Apply merge' })).toBeVisible();
+  await modal.getByRole('button', { name: 'Apply merge' }).click();
+  await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
+
+  await page.locator('header button:visible').last().click();
+  await expect(drawer.getByText('Merged sources')).toBeVisible();
+  await expect(drawer.getByText('GitHub', { exact: true })).toBeVisible();
+  await drawer.getByRole('button', { name: 'Undo' }).click();
+  await expect(drawer.getByText('Merged sources')).toHaveCount(0);
+});
 
 test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
