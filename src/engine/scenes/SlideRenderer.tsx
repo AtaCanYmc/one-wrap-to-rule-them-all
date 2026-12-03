@@ -6,6 +6,7 @@ import { BigStatSlide } from './BigStatSlide';
 import { TopListSlide } from './TopListSlide';
 import { PersonaSlide } from './PersonaSlide';
 import { SummarySlide } from './SummarySlide';
+import { ComparisonSlide } from './ComparisonSlide';
 
 interface SlideRendererProps {
   slide: Slide;
@@ -24,6 +25,8 @@ function renderScene(slide: Slide, theme: ThemeConfig) {
       return <PersonaSlide slide={slide} theme={theme} />;
     case 'summary':
       return <SummarySlide slide={slide} theme={theme} />;
+    case 'comparison':
+      return <ComparisonSlide slide={slide} theme={theme} />;
   }
 }
 

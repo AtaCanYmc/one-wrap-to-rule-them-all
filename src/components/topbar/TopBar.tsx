@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Share2, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, Film, Loader2, Share2, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { SAMPLE_WRAPS } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
@@ -9,12 +9,33 @@ import { copyShareUrl } from '../../utils/shareUrl';
 export function TopBar() {
   const { project, selectSample, setTheme, setEditorOpen } = useWrapStore();
   const [copied, setCopied] = useState(false);
+  const [exportProgress, setExportProgress] = useState<number | null>(null);
 
   const handleCopy = async () => {
     const ok = await copyShareUrl(project);
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleExportMp4 = async () => {
+    if (exportProgress !== null) return;
+    setExportProgress(0);
+    try {
+      const { exportProjectToMp4 } = await import('../../engine/exportMp4');
+      const blob = await exportProjectToMp4(project, setExportProgress);
+      const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `onewrap-${safeId}.mp4`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'MP4 dışa aktarılamadı.');
+    } finally {
+      setExportProgress(null);
     }
   };
 
@@ -32,6 +53,25 @@ export function TopBar() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:hidden">
+          <button
+            type="button"
+            onClick={handleExportMp4}
+            disabled={exportProgress !== null}
+            className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
+          >
+            {exportProgress !== null ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>%{exportProgress}</span>
+              </>
+            ) : (
+              <>
+                <Film className="h-3.5 w-3.5" />
+                <span>MP4</span>
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={handleCopy}
@@ -92,6 +132,25 @@ export function TopBar() {
             </option>
           ))}
         </select>
+
+        <button
+          type="button"
+          onClick={handleExportMp4}
+          disabled={exportProgress !== null}
+          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-60 sm:flex"
+        >
+          {exportProgress !== null ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>%{exportProgress}</span>
+            </>
+          ) : (
+            <>
+              <Film className="h-3.5 w-3.5" />
+              <span>MP4</span>
+            </>
+          )}
+        </button>
 
         <button
           type="button"

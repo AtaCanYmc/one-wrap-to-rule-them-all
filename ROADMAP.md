@@ -12,12 +12,12 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] `QuickEditorDrawer` with live JSON validation, sample switcher, theme picker, slide add/remove, and `Escape` close
 - [x] PWA manifest, `/icon.svg`, and Workbox service worker via `vite-plugin-pwa`
 
-## v0.2.0 — AI Input and Browser Video Export
+## v0.2.0 — AI Input and Browser Video Export (Completed)
 
-- [ ] **Prompt-to-Wrap Endpoint**: Convert free-form user text into a validated `WrapProject` JSON payload using `.env.example` configuration (`VITE_LLM_API_URL`, `VITE_LLM_MODEL`)
-- [ ] **Client-Side MP4 Export**: Render `src/engine/` scenes at 1080x1920 60fps using `WebCodecs` and `mp4-muxer`
-- [ ] **Web Audio Layer**: Optional transition sound effects and beat-synced timing hooks
-- [ ] **Comparison Slide**: Add a `comparison` slide archetype for percentage and before/after metrics
+- [x] **Prompt-to-Wrap Endpoint**: Convert free-form user text into a validated `WrapProject` JSON payload using `.env.example` configuration (`VITE_LLM_API_URL`, `VITE_LLM_MODEL`)
+- [x] **Client-Side MP4 Export**: Render `src/engine/` scenes at 1080x1920 60fps using `WebCodecs` and `mp4-muxer`
+- [x] **Web Audio Layer**: Optional transition sound effects and beat-synced timing hooks
+- [x] **Comparison Slide**: Add a `comparison` slide archetype for percentage and before/after metrics
 
 ## v0.3.0 — Client-Side Data Parsers
 

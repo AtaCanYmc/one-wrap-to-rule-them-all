@@ -64,12 +64,26 @@ export const SummarySlideSchema = BaseSlideSchema.extend({
   footerNote: z.string().max(120).optional(),
 });
 
+export const ComparisonSlideSchema = BaseSlideSchema.extend({
+  type: z.literal('comparison'),
+  title: z.string().min(1).max(160),
+  beforeLabel: z.string().min(1).max(60),
+  beforeValue: z.string().min(1).max(40),
+  afterLabel: z.string().min(1).max(60),
+  afterValue: z.string().min(1).max(40),
+  deltaLabel: z.string().min(1).max(40),
+  beforePercent: z.number().finite().min(0).max(100),
+  afterPercent: z.number().finite().min(0).max(100),
+  footnote: z.string().max(240).optional(),
+});
+
 export const SlideSchema = z.discriminatedUnion('type', [
   HeroSlideSchema,
   BigStatSlideSchema,
   TopListSlideSchema,
   PersonaSlideSchema,
   SummarySlideSchema,
+  ComparisonSlideSchema,
 ]);
 
 export const WrapProjectSchema = z.object({
@@ -84,5 +98,6 @@ export type BigStatSlide = z.infer<typeof BigStatSlideSchema>;
 export type TopListSlide = z.infer<typeof TopListSlideSchema>;
 export type PersonaSlide = z.infer<typeof PersonaSlideSchema>;
 export type SummarySlide = z.infer<typeof SummarySlideSchema>;
+export type ComparisonSlide = z.infer<typeof ComparisonSlideSchema>;
 export type Slide = z.infer<typeof SlideSchema>;
 export type WrapProject = z.infer<typeof WrapProjectSchema>;

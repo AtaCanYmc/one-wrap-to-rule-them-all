@@ -4,16 +4,18 @@ import type { ThemeConfig } from '../schema/themes';
 interface BackgroundMeshProps {
   theme: ThemeConfig;
   slideIndex: number;
+  beatPulse?: number;
 }
 
-export function BackgroundMesh({ theme, slideIndex }: BackgroundMeshProps) {
+export function BackgroundMesh({ theme, slideIndex, beatPulse = 0 }: BackgroundMeshProps) {
   const [c1, c2, c3] = theme.meshColors;
   const shift = (slideIndex % 3) * 12;
+  const pulseScale = beatPulse > 0 ? 1 + (beatPulse % 2) * 0.04 : 1;
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-      style={{ backgroundColor: theme.bgBase }}
+      className="pointer-events-none absolute inset-0 overflow-hidden transition-transform duration-200"
+      style={{ backgroundColor: theme.bgBase, transform: `scale(${pulseScale})` }}
     >
       <motion.div
         animate={{

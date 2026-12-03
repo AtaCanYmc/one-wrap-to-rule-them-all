@@ -9,6 +9,7 @@ interface WrapState {
   isPlaying: boolean;
   progress: number;
   isEditorOpen: boolean;
+  soundEnabled: boolean;
 
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   selectSample: (sampleId: string) => void;
@@ -18,6 +19,7 @@ interface WrapState {
   prevSlide: () => void;
   setIsPlaying: (playing: boolean) => void;
   togglePlay: () => void;
+  toggleSound: () => void;
   setProgress: (progress: number) => void;
   setEditorOpen: (open: boolean) => void;
   addSlide: (slide: Slide) => void;
@@ -45,6 +47,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   isPlaying: true,
   progress: 0,
   isEditorOpen: false,
+  soundEnabled: false,
 
   setProject: (project, syncHash = true) => {
     if (syncHash) syncUrlHash(project);
@@ -100,6 +103,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
 
   setIsPlaying: (isPlaying) => set({ isPlaying }),
   togglePlay: () => set((s) => ({ isPlaying: !s.isPlaying })),
+  toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
   setProgress: (progress) => set({ progress }),
   setEditorOpen: (isEditorOpen) => set({ isEditorOpen }),
 

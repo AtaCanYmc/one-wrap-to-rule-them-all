@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { THEMES } from '../../schema/themes';
 import { useWrapStore } from '../../store/useWrapStore';
 import { BackgroundMesh } from '../../engine/BackgroundMesh';
 import { SlideRenderer } from '../../engine/scenes/SlideRenderer';
+import { playTransitionSfx, useBeatSync } from '../../engine/audio';
 
 export function StoryPlayer() {
   const {
@@ -11,16 +12,30 @@ export function StoryPlayer() {
     activeSlideIndex,
     isPlaying,
     progress,
+    soundEnabled,
     setActiveSlideIndex,
     setProgress,
     nextSlide,
     prevSlide,
     setIsPlaying,
     togglePlay,
+    toggleSound,
   } = useWrapStore();
 
   const theme = THEMES[project.themeId];
   const activeSlide = project.slides[activeSlideIndex] ?? project.slides[0];
+  const beatPulse = useBeatSync(116, soundEnabled && isPlaying);
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    if (soundEnabled && activeSlide) {
+      playTransitionSfx(activeSlide.type);
+    }
+  }, [activeSlideIndex, soundEnabled, activeSlide]);
 
   const holdTimerRef = useRef<number | null>(null);
   const wasHoldRef = useRef(false);
@@ -129,7 +144,7 @@ export function StoryPlayer() {
         onPointerLeave={handlePointerLeave}
         className="relative aspect-[9/16] h-full max-h-[80dvh] w-auto min-w-0 max-w-full cursor-pointer select-none overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl"
       >
-        <BackgroundMesh theme={theme} slideIndex={activeSlideIndex} />
+        <BackgroundMesh theme={theme} slideIndex={activeSlideIndex} beatPulse={beatPulse} />
 
         {/* Top progress bars */}
         <div className="absolute inset-x-4 top-4 z-20 flex gap-1.5">
@@ -176,19 +191,33 @@ export function StoryPlayer() {
           )}
         </div>
 
-        {/* Play/Pause indicator */}
-        <button
-          type="button"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            togglePlay();
-          }}
-          aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
-          className="absolute right-4 top-8 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50 sm:h-9 sm:w-9"
-        >
-          {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-        </button>
+        {/* Sound + Play/Pause controls */}
+        <div className="absolute right-4 top-8 z-20 flex items-center gap-2">
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleSound();
+            }}
+            aria-label={soundEnabled ? 'Sesi kapat' : 'Sesi aç'}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50 sm:h-9 sm:w-9"
+          >
+            {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              togglePlay();
+            }}
+            aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50 sm:h-9 sm:w-9"
+          >
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+          </button>
+        </div>
 
         <SlideRenderer slide={activeSlide} theme={theme} />
       </div>
