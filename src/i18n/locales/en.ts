@@ -48,6 +48,11 @@ const en: Messages = {
   bgLabel: 'Background',
   accentLabel: 'Accent',
   resetTheme: 'Reset',
+  brandKitLabel: 'Brand / Team Kit',
+  brandNamePlaceholder: 'Brand or team name',
+  brandLogoButton: 'Upload Logo',
+  ogCardButton: 'Download OG Card (1200×630 PNG)',
+  ogCardError: 'Could not generate OG card.',
 };
 
 export default en;

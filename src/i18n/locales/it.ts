@@ -48,6 +48,11 @@ const it: Messages = {
   bgLabel: 'Sfondo',
   accentLabel: 'Accento',
   resetTheme: 'Ripristina',
+  brandKitLabel: 'Kit Brand / Team',
+  brandNamePlaceholder: 'Nome brand o team',
+  brandLogoButton: 'Carica logo',
+  ogCardButton: 'Scarica scheda OG (1200×630 PNG)',
+  ogCardError: 'Impossibile generare la scheda OG.',
 };
 
 export default it;

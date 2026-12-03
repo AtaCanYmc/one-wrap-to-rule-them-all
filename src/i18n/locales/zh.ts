@@ -47,6 +47,11 @@ const zh: Messages = {
   bgLabel: '背景',
   accentLabel: '强调色',
   resetTheme: '重置',
+  brandKitLabel: '品牌 / 团队套件',
+  brandNamePlaceholder: '品牌或团队名称',
+  brandLogoButton: '上传 Logo',
+  ogCardButton: '下载 OG 卡片 (1200×630 PNG)',
+  ogCardError: '无法生成 OG 卡片。',
 };
 
 export default zh;

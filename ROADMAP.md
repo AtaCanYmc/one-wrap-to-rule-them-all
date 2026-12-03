@@ -25,8 +25,8 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Chat Export Parser**: Extract message counts, active hours, and top words from WhatsApp `.txt` exports
 - [x] **Custom Theme Builder**: Allow users to customize background, accent, and typography tokens
 
-## v0.4.0 — Sharing and Team Kits
+## v0.4.0 — Sharing and Team Kits (Completed)
 
-- [ ] **Dynamic OG Cards**: Generate shareable preview images for links
-- [ ] **Brand / Team Kits**: Custom logos and corporate palettes for team recaps
-- [ ] **Runtime UI Locale Switcher**: Toggle player and editor chrome between English and Turkish
+- [x] **Dynamic OG Cards**: Generate shareable preview images (`1200x630 PNG`) for links
+- [x] **Brand / Team Kits**: Custom logos and corporate palettes for team recaps
+- [x] **Runtime UI Locale Switcher**: Toggle player and editor chrome across 9 languages (`tr`, `en`, `de`, `fr`, `es`, `it`, `ru`, `zh`, `ja`)

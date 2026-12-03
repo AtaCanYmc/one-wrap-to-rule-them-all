@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
+import { Image as ImageIcon, Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { SAMPLE_WRAPS } from '../../data/sampleWraps';
-import { resolveTheme, THEME_LIST } from '../../schema/themes';
+import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
@@ -18,6 +18,7 @@ export function QuickEditorDrawer() {
     selectSample,
     setTheme,
     setCustomTheme,
+    setBrandKit,
     addSlide,
     removeSlide,
     setActiveSlideIndex,
@@ -29,6 +30,7 @@ export function QuickEditorDrawer() {
   const [jsonText, setJsonText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [promptText, setPromptText] = useState('');
   const [promptLoading, setPromptLoading] = useState(false);
   const [promptStatus, setPromptStatus] = useState<string | null>(null);
@@ -132,6 +134,53 @@ export function QuickEditorDrawer() {
       setImportStatus(t.importSuccess);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.importError);
+    }
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = url;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const dataUrl = canvas.toDataURL('image/png');
+        setBrandKit({
+          name: project.brandKit?.name || project.title.slice(0, 30) || 'Team',
+          logoUrl: dataUrl,
+        });
+      }
+      URL.revokeObjectURL(url);
+    } catch {
+      setError(t.importError);
+    }
+  };
+
+  const handleDownloadOgCard = async () => {
+    setError(null);
+    try {
+      const { exportProjectToOgPng } = await import('../../engine/exportOgCard');
+      const blob = await exportProjectToOgPng(project);
+      const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `onewrap-og-${safeId}.png`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.ogCardError);
     }
   };
 
@@ -322,6 +371,79 @@ export function QuickEditorDrawer() {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                {t.brandKitLabel}
+              </label>
+              {project.brandKit && (
+                <button
+                  type="button"
+                  onClick={() => setBrandKit(undefined)}
+                  className="text-[11px] font-medium text-zinc-400 hover:text-white"
+                >
+                  {t.resetTheme}
+                </button>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                maxLength={60}
+                value={project.brandKit?.name ?? ''}
+                placeholder={t.brandNamePlaceholder}
+                onChange={(e) => {
+                  const name = e.target.value;
+                  if (!name.trim() && !project.brandKit?.logoUrl) {
+                    setBrandKit(undefined);
+                  } else {
+                    setBrandKit({ name: name || 'Team', logoUrl: project.brandKit?.logoUrl });
+                  }
+                }}
+                className="min-h-11 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9"
+              />
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                onChange={handleLogoUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-zinc-200 hover:bg-white/10 sm:min-h-9"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>{t.brandLogoButton}</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {BRAND_PALETTES.map((palette) => (
+                <button
+                  key={palette.id}
+                  type="button"
+                  onClick={() => setCustomTheme(palette.customTheme)}
+                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-zinc-300 hover:bg-white/10 sm:min-h-9"
+                >
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-full"
+                    style={{ backgroundColor: palette.customTheme.accent }}
+                  />
+                  <span className="truncate">{palette.name}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadOgCard}
+              className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-9"
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              <span>{t.ogCardButton}</span>
+            </button>
           </div>
 
           <div className="space-y-2">

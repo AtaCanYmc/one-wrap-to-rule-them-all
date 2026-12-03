@@ -6,3 +6,4 @@
 - Security hardening: `#wrap=` hash and JSON size caps, Zod field length and `.finite()` bounds, sanitized PNG download filenames, and `no-referrer` policy.
 - Player and PWA upgrades: clickable progress bar segments, slide counter HUD, `R` restart and `Escape` drawer shortcuts, `hashchange` live sync, opaque PNG summary cards, and `/icon.svg` PWA manifest icon.
 - v0.2.0–v0.3.0: `comparison` slide archetype, Web Audio transition SFX & beat-sync, Prompt-to-Wrap endpoint, lazy 1080x1920 60fps MP4 export (`WebCodecs` + `mp4-muxer`), 9-language UI i18n, local CSV/JSON & WhatsApp `.txt` importers, and Custom Theme Builder.
+- v0.4.0: Dynamic 1200x630 OG Card PNG generator (`exportOgCard.ts`), Brand / Team Kits (`brandKit` logo + corporate palettes), and full 9-language runtime UI locale switcher.

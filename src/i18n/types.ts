@@ -59,4 +59,9 @@ export interface Messages {
   bgLabel: string;
   accentLabel: string;
   resetTheme: string;
+  brandKitLabel: string;
+  brandNamePlaceholder: string;
+  brandLogoButton: string;
+  ogCardButton: string;
+  ogCardError: string;
 }

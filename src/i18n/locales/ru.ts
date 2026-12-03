@@ -48,6 +48,11 @@ const ru: Messages = {
   bgLabel: 'Фон',
   accentLabel: 'Акцент',
   resetTheme: 'Сброс',
+  brandKitLabel: 'Бренд / Команда',
+  brandNamePlaceholder: 'Название бренда или команды',
+  brandLogoButton: 'Загрузить логотип',
+  ogCardButton: 'Скачать OG-карту (1200×630 PNG)',
+  ogCardError: 'Не удалось создать OG-карту.',
 };
 
 export default ru;

@@ -86,6 +86,24 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
 
 export const THEME_LIST = Object.values(THEMES);
 
+export const BRAND_PALETTES: Array<{ id: string; name: string; customTheme: CustomTheme }> = [
+  {
+    id: 'obsidian-slate',
+    name: 'Obsidian Slate',
+    customTheme: { bgBase: '#0b0f19', accent: '#38bdf8', fontStyle: 'sans' },
+  },
+  {
+    id: 'emerald-fintech',
+    name: 'Emerald Fintech',
+    customTheme: { bgBase: '#071510', accent: '#34d399', fontStyle: 'sans' },
+  },
+  {
+    id: 'editorial-ivory',
+    name: 'Editorial Ivory',
+    customTheme: { bgBase: '#141210', accent: '#f59e0b', fontStyle: 'serif' },
+  },
+];
+
 const FONT_PRESETS: Record<CustomTheme['fontStyle'], { display: string; body: string }> = {
   sans: { display: 'font-sans tracking-tight font-black', body: 'font-sans' },
   serif: { display: 'font-serif tracking-tight font-bold', body: 'font-sans' },

@@ -47,6 +47,11 @@ const es: Messages = {
   bgLabel: 'Fondo',
   accentLabel: 'Acento',
   resetTheme: 'Restablecer',
+  brandKitLabel: 'Kit de Marca / Equipo',
+  brandNamePlaceholder: 'Nombre de marca o equipo',
+  brandLogoButton: 'Subir logo',
+  ogCardButton: 'Descargar tarjeta OG (1200×630 PNG)',
+  ogCardError: 'No se pudo generar la tarjeta OG.',
 };
 
 export default es;

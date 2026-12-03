@@ -453,6 +453,14 @@ export async function exportProjectToMp4(
       drawProgressBars(ctx, project.slides.length, sIdx, t, theme.accent);
       drawSlide(ctx, slide, theme, t);
 
+      if (project.brandKit?.name) {
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = '700 24px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(project.brandKit.name, WIDTH - 56, HEIGHT - 48);
+        ctx.textAlign = 'left';
+      }
+
       const timestampUs = globalFrame * FRAME_DURATION_US;
       const frame = new VideoFrame(canvas, {
         timestamp: timestampUs,

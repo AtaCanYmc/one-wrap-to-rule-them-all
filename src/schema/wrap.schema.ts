@@ -19,6 +19,23 @@ export const CustomThemeSchema = z.object({
 
 export type CustomTheme = z.infer<typeof CustomThemeSchema>;
 
+export const BrandKitSchema = z.object({
+  name: z.string().min(1).max(60),
+  logoUrl: z
+    .string()
+    .max(12_000)
+    .refine(
+      (val) =>
+        val === '' ||
+        /^https:\/\//i.test(val) ||
+        /^data:image\/(png|jpeg|webp|svg\+xml);base64,/i.test(val),
+      'Logo must be an https:// URL or base64 image'
+    )
+    .optional(),
+});
+
+export type BrandKit = z.infer<typeof BrandKitSchema>;
+
 const BaseSlideSchema = z.object({
   id: z.string().min(1).max(64),
   durationMs: z.number().int().min(1500).max(30000).default(5500),
@@ -101,6 +118,7 @@ export const WrapProjectSchema = z.object({
   title: z.string().min(1).max(120),
   themeId: ThemeIdSchema,
   customTheme: CustomThemeSchema.optional(),
+  brandKit: BrandKitSchema.optional(),
   slides: z.array(SlideSchema).min(1).max(20),
 });
 

@@ -47,6 +47,11 @@ const ja: Messages = {
   bgLabel: '背景',
   accentLabel: 'アクセント',
   resetTheme: 'リセット',
+  brandKitLabel: 'ブランド / チームキット',
+  brandNamePlaceholder: 'ブランドまたはチーム名',
+  brandLogoButton: 'ロゴをアップロード',
+  ogCardButton: 'OGカードを保存 (1200×630 PNG)',
+  ogCardError: 'OGカードを生成できませんでした。',
 };
 
 export default ja;

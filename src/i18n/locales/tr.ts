@@ -48,6 +48,11 @@ const tr: Messages = {
   bgLabel: 'Arka Plan',
   accentLabel: 'Vurgu',
   resetTheme: 'Sıfırla',
+  brandKitLabel: 'Marka / Ekip Kiti',
+  brandNamePlaceholder: 'Marka veya ekip adı',
+  brandLogoButton: 'Logo Yükle',
+  ogCardButton: 'OG Kartı İndir (1200×630 PNG)',
+  ogCardError: 'OG kartı oluşturulamadı.',
 };
 
 export default tr;

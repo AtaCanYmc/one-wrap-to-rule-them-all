@@ -48,6 +48,11 @@ const de: Messages = {
   bgLabel: 'Hintergrund',
   accentLabel: 'Akzent',
   resetTheme: 'Zurücksetzen',
+  brandKitLabel: 'Marken- / Team-Kit',
+  brandNamePlaceholder: 'Marken- oder Teamname',
+  brandLogoButton: 'Logo hochladen',
+  ogCardButton: 'OG-Karte laden (1200×630 PNG)',
+  ogCardError: 'OG-Karte konnte nicht erstellt werden.',
 };
 
 export default de;

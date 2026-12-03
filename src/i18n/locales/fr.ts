@@ -47,6 +47,11 @@ const fr: Messages = {
   bgLabel: 'Fond',
   accentLabel: 'Accent',
   resetTheme: 'Réinitialiser',
+  brandKitLabel: 'Kit Marque / Équipe',
+  brandNamePlaceholder: 'Nom de marque ou équipe',
+  brandLogoButton: 'Importer logo',
+  ogCardButton: 'Télécharger carte OG (1200×630 PNG)',
+  ogCardError: 'Impossible de générer la carte OG.',
 };
 
 export default fr;
