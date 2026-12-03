@@ -328,7 +328,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       {...({ closedby: 'any' } as Record<string, string>)}
       className="center-modal-dialog"
     >
-      <div className="rounded-3xl border border-white/15 bg-[#12121c] p-5 text-white shadow-2xl">
+      <div className="source-modal-content max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl border border-white/15 bg-[#12121c] p-4 text-white shadow-2xl sm:p-5">
         <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <div className="flex items-center gap-2">
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}

@@ -196,7 +196,7 @@ export function StoryPlayer() {
         <BackgroundMesh theme={theme} slideIndex={activeSlideIndex} beatPulse={beatPulse} />
 
         {/* Top progress bars */}
-        <div className="absolute inset-x-4 top-4 z-20 flex gap-1.5">
+        <div className="absolute inset-x-4 top-2 z-20 flex gap-1.5">
           {project.slides.map((slide, idx) => {
             let fill = 0;
             if (idx < activeSlideIndex) fill = 1;
@@ -212,7 +212,7 @@ export function StoryPlayer() {
                   e.stopPropagation();
                   setActiveSlideIndex(idx);
                 }}
-                className="group flex min-h-8 flex-1 items-center py-1"
+                className="group flex min-h-11 flex-1 items-center py-1"
               >
                 <span className="block h-1 w-full overflow-hidden rounded-full bg-white/20 transition-all group-hover:h-1.5">
                   <span
@@ -229,7 +229,7 @@ export function StoryPlayer() {
         </div>
 
         {/* Top HUD: slide counter + paused badge */}
-        <div className="pointer-events-none absolute left-4 top-8 z-20 flex items-center gap-2">
+        <div className="pointer-events-none absolute left-4 top-14 z-20 flex items-center gap-2">
           <span className="whitespace-nowrap rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-white/80 backdrop-blur-md">
             {activeSlideIndex + 1} / {project.slides.length}
           </span>
@@ -241,7 +241,7 @@ export function StoryPlayer() {
         </div>
 
         {/* Sound + Play/Pause controls */}
-        <div className="absolute right-4 top-8 z-20 flex items-center gap-2">
+        <div className="absolute right-4 top-14 z-20 flex items-center gap-2">
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}

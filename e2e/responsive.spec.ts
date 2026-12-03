@@ -202,6 +202,74 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+test('mobile and tablet controls reflow without horizontal overflow', async ({ page }) => {
+  const widths = [320, 375, 640, 768, 1023, 1024, 1280];
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+  await page.goto('/');
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 812 });
+    const pageSize = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(pageSize.scrollWidth, `page overflow at ${width}px`).toBeLessThanOrEqual(pageSize.innerWidth);
+
+    const actions = page.getByTestId('mobile-actions');
+    if (width < 1024) {
+      await expect(actions).toBeVisible();
+      const buttons = actions.getByRole('button');
+      await expect(buttons).toHaveCount(4);
+      for (const button of await buttons.all()) {
+        const bounds = await button.boundingBox();
+        expect(bounds, `mobile action missing at ${width}px`).not.toBeNull();
+        expect(bounds?.width).toBeGreaterThanOrEqual(44);
+        expect(bounds?.height).toBeGreaterThanOrEqual(44);
+        expect(bounds?.x + (bounds?.width ?? 0)).toBeLessThanOrEqual(width);
+      }
+    } else {
+      await expect(actions).toBeHidden();
+    }
+  }
+});
+
+test('mobile editor targets and source dialog stay usable at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+  await page.goto('/');
+  await page.getByTestId('mobile-actions').getByRole('button', { name: 'Edit' }).click();
+
+  const drawer = page.locator('dialog.quick-editor-dialog');
+  await expect(drawer).toBeVisible();
+  for (const button of await drawer.locator('nav button').all()) {
+    const bounds = await button.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await drawer.locator('nav button').nth(3).click();
+  const safeZoneButtons = drawer.getByRole('button', {
+    name: /^(Off|Universal|Reels|TikTok|Shorts)$/,
+  });
+  await expect(safeZoneButtons).toHaveCount(5);
+  for (const button of await safeZoneButtons.all()) {
+    const bounds = await button.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await page.getByTestId('mobile-actions').getByRole('button', { name: 'Edit' }).click();
+  await page.locator('dialog.quick-editor-dialog').getByRole('button', { name: 'Discogs Wrapped' }).click();
+
+  const modal = page.locator('dialog.center-modal-dialog');
+  const modalBounds = await modal.boundingBox();
+  expect(modalBounds?.y).toBeGreaterThanOrEqual(0);
+  expect((modalBounds?.y ?? 0) + (modalBounds?.height ?? 0)).toBeLessThanOrEqual(568);
+  await expect(modal.locator('.source-modal-content')).toHaveCSS('overflow-y', 'auto');
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveAttribute('open', '');
+});
+
 test('AI Chat export upload imports locally and closes the source dialog', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));

@@ -305,7 +305,7 @@ export function QuickEditorDrawer() {
       {...({ closedby: 'any' } as Record<string, string>)}
       className="quick-editor-dialog"
     >
-      <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#101018] p-5 text-white shadow-2xl">
+      <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#101018] p-4 text-white shadow-2xl sm:p-5">
         <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <h2 id="quick-editor-title" className="text-base font-bold">
             {t.editorTitle}
@@ -316,7 +316,7 @@ export function QuickEditorDrawer() {
               aria-label={t.undoLabel}
               disabled={past.length === 0}
               onClick={undo}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-30 sm:h-8 sm:w-8"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 lg:h-8 lg:w-8"
             >
               <Undo2 className="h-4 w-4" />
             </button>
@@ -325,7 +325,7 @@ export function QuickEditorDrawer() {
               aria-label={t.redoLabel}
               disabled={future.length === 0}
               onClick={redo}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-30 sm:h-8 sm:w-8"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 lg:h-8 lg:w-8"
             >
               <Redo2 className="h-4 w-4" />
             </button>
@@ -333,7 +333,7 @@ export function QuickEditorDrawer() {
               type="button"
               aria-label={t.closeEditor}
               onClick={() => setEditorOpen(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white lg:h-8 lg:w-8"
             >
               <X className="h-4 w-4" />
             </button>
@@ -347,7 +347,7 @@ export function QuickEditorDrawer() {
               type="button"
               aria-current={step === s.id ? 'step' : undefined}
               onClick={() => setStep(s.id)}
-              className={`min-h-10 truncate rounded-xl border px-2 text-[11px] font-semibold transition sm:min-h-8 ${
+              className={`min-h-11 truncate rounded-xl border px-1.5 text-[11px] font-semibold transition lg:min-h-8 lg:px-2 ${
                 step === s.id
                   ? 'border-lime-300 bg-lime-300/15 text-lime-200'
                   : 'border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200'
@@ -387,7 +387,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('github')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-2.5 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-2.5 text-xs font-bold text-black transition hover:bg-lime-200 lg:min-h-10"
                 >
                   <Github className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.githubButton}</span>
@@ -395,7 +395,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('npm')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-300/40 bg-rose-300/10 px-2.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-300/20 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-300/40 bg-rose-300/10 px-2.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-300/20 lg:min-h-10"
                 >
                   <Package className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.npm.title}</span>
@@ -403,7 +403,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('pypi')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/35 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-300/20 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/35 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-300/20 lg:min-h-10"
                 >
                   <Package className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.pypi.title}</span>
@@ -411,7 +411,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('discogs')}
-                  className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-200/35 bg-amber-200/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 sm:min-h-10 motion-reduce:transition-none"
+                  className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-200/35 bg-amber-200/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 lg:min-h-10 motion-reduce:transition-none"
                 >
                   <Disc3 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.discogs.title}</span>
@@ -419,7 +419,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('whatsapp')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 lg:min-h-10"
                 >
                   <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.whatsappButton}</span>
@@ -427,7 +427,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('prompt')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-lime-300/40 bg-lime-300/15 px-2.5 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-lime-300/40 bg-lime-300/15 px-2.5 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 lg:min-h-10"
                 >
                   <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.aiSection}</span>
@@ -435,7 +435,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('ai-chat')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 lg:min-h-10"
                 >
                   <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.aiChat.title}</span>
@@ -443,7 +443,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('spotify')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20 lg:min-h-10"
                 >
                   <Music className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.sourceSpotify}</span>
@@ -451,7 +451,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('reading')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-300/20 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-300/20 lg:min-h-10"
                 >
                   <BookOpen className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.sourceReading}</span>
@@ -459,7 +459,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('fitness')}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 lg:min-h-10"
                 >
                   <Activity className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.sourceFitness}</span>
@@ -467,7 +467,7 @@ export function QuickEditorDrawer() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('import')}
-                  className="col-span-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-10"
+                  className="col-span-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 lg:min-h-10"
                 >
                   <Upload className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.importModalTitle}</span>
@@ -484,7 +484,7 @@ export function QuickEditorDrawer() {
                       key={s.id}
                       type="button"
                       onClick={() => selectSample(s.id)}
-                      className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
+                      className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition lg:min-h-9 ${
                         project.id === s.id
                           ? 'border-lime-300 bg-lime-300/10 text-lime-200'
                           : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
@@ -510,7 +510,7 @@ export function QuickEditorDrawer() {
                       key={themeItem.id}
                       type="button"
                       onClick={() => setTheme(themeItem.id)}
-                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
+                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition lg:min-h-9 ${
                         project.themeId === themeItem.id && !project.customTheme
                           ? 'border-lime-300 bg-lime-300/10 text-lime-200'
                           : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
@@ -569,7 +569,7 @@ export function QuickEditorDrawer() {
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
+                  <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 lg:min-h-9">
                     <span>{t.bgLabel}</span>
                     <input
                       type="color"
@@ -584,7 +584,7 @@ export function QuickEditorDrawer() {
                       className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
                     />
                   </label>
-                  <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
+                  <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 lg:min-h-9">
                     <span>{t.accentLabel}</span>
                     <input
                       type="color"
@@ -612,7 +612,7 @@ export function QuickEditorDrawer() {
                           fontStyle: font,
                         })
                       }
-                      className={`min-h-11 rounded-xl border text-xs font-semibold uppercase transition sm:min-h-9 ${
+                      className={`min-h-11 rounded-xl border text-xs font-semibold uppercase transition lg:min-h-9 ${
                         activeFont === font
                           ? 'border-lime-300 bg-lime-300/10 text-lime-200'
                           : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
@@ -653,7 +653,7 @@ export function QuickEditorDrawer() {
                         setBrandKit({ name: name || 'Team', logoUrl: project.brandKit?.logoUrl });
                       }
                     }}
-                    className="min-h-11 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9"
+                    className="min-h-11 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60 lg:min-h-9"
                   />
                   <input
                     ref={logoInputRef}
@@ -665,7 +665,7 @@ export function QuickEditorDrawer() {
                   <button
                     type="button"
                     onClick={() => logoInputRef.current?.click()}
-                    className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-zinc-200 hover:bg-white/10 sm:min-h-9"
+                    className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-zinc-200 hover:bg-white/10 lg:min-h-9"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>{t.brandLogoButton}</span>
@@ -677,7 +677,7 @@ export function QuickEditorDrawer() {
                       key={palette.id}
                       type="button"
                       onClick={() => setCustomTheme(palette.customTheme)}
-                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-zinc-300 hover:bg-white/10 sm:min-h-9"
+                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-zinc-300 hover:bg-white/10 lg:min-h-9"
                     >
                       <span
                         className="h-3 w-3 shrink-0 rounded-full"
@@ -694,26 +694,26 @@ export function QuickEditorDrawer() {
           {step === 2 && (
             <>
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                     {t.slidesLabel} ({project.slides.length})
                   </label>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
                     <button
                       type="button"
                       onClick={handleAddComparisonSlide}
-                      className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
+                      className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-center text-[11px] font-semibold text-white hover:bg-white/20 lg:flex-none lg:whitespace-nowrap lg:px-2.5 lg:min-h-8"
                     >
                       <Plus className="h-3 w-3" />
-                      <span>{t.addComparison}</span>
+                      <span className="truncate">{t.addComparison}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleAddStatSlide}
-                      className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
+                      className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-center text-[11px] font-semibold text-white hover:bg-white/20 lg:flex-none lg:whitespace-nowrap lg:px-2.5 lg:min-h-8"
                     >
                       <Plus className="h-3 w-3" />
-                      <span>{t.addStat}</span>
+                      <span className="truncate">{t.addStat}</span>
                     </button>
                   </div>
                 </div>
@@ -750,7 +750,7 @@ export function QuickEditorDrawer() {
                         aria-label={t.moveUpLabel}
                         disabled={idx === 0}
                         onClick={() => reorderSlides(idx, idx - 1)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white disabled:opacity-25"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 lg:h-8 lg:w-8"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -759,7 +759,7 @@ export function QuickEditorDrawer() {
                         aria-label={t.moveDownLabel}
                         disabled={idx === project.slides.length - 1}
                         onClick={() => reorderSlides(idx, idx + 1)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white disabled:opacity-25"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-25 lg:h-8 lg:w-8"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -767,7 +767,7 @@ export function QuickEditorDrawer() {
                         <button
                           type="button"
                           onClick={() => removeSlide(idx)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-red-400/10 hover:text-red-400 lg:h-8 lg:w-8"
                           aria-label={t.deleteSlide}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -806,7 +806,7 @@ export function QuickEditorDrawer() {
                   <button
                     type="button"
                     onClick={handleApplyJson}
-                    className="min-h-11 w-full whitespace-nowrap rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-9"
+                    className="min-h-11 w-full rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 lg:min-h-9"
                   >
                     {t.applyJson}
                   </button>
@@ -821,7 +821,7 @@ export function QuickEditorDrawer() {
                 <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   {t.safeZoneLabel}
                 </label>
-                <div className="grid grid-cols-5 gap-1">
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5 sm:gap-1">
                   {(
                     [
                       { id: 'off', label: t.safeZoneOff },
@@ -835,7 +835,7 @@ export function QuickEditorDrawer() {
                       key={opt.id}
                       type="button"
                       onClick={() => setSafeZoneMode(opt.id)}
-                      className={`min-h-8 truncate rounded-lg border px-1 text-[10px] font-semibold transition ${
+                      className={`min-h-11 truncate rounded-lg border px-2 text-[11px] font-semibold transition lg:min-h-8 lg:px-1 lg:text-[10px] ${
                         safeZoneMode === opt.id
                           ? 'border-lime-300 bg-lime-300/15 text-lime-200'
                           : 'border-white/10 bg-black/30 text-zinc-400 hover:text-zinc-200'
@@ -852,7 +852,7 @@ export function QuickEditorDrawer() {
                 <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   {t.exportAudioLabel}
                 </label>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                   {(
                     [
                       { id: 'none', label: t.exportAudioNone },
@@ -864,7 +864,7 @@ export function QuickEditorDrawer() {
                       key={opt.id}
                       type="button"
                       onClick={() => setAudioMode(opt.id)}
-                      className={`min-h-9 rounded-lg border px-2 text-[11px] font-semibold transition ${
+                      className={`min-h-11 rounded-lg border px-2 text-[11px] font-semibold transition lg:min-h-9 ${
                         audioMode === opt.id
                           ? 'border-lime-300 bg-lime-300/15 text-lime-200'
                           : 'border-white/10 bg-black/30 text-zinc-400 hover:text-zinc-200'
@@ -889,7 +889,7 @@ export function QuickEditorDrawer() {
                     <button
                       type="button"
                       onClick={() => audioInputRef.current?.click()}
-                      className="min-h-9 w-full truncate rounded-lg border border-dashed border-white/20 bg-black/30 px-2.5 text-[11px] text-zinc-300 hover:border-lime-300/60"
+                      className="min-h-11 w-full truncate rounded-lg border border-dashed border-white/20 bg-black/30 px-2.5 text-[11px] text-zinc-300 hover:border-lime-300/60 lg:min-h-9"
                     >
                       {audioFile ? audioFile.name : t.exportAudioPick}
                     </button>
@@ -976,7 +976,7 @@ export function QuickEditorDrawer() {
             type="button"
             disabled={step === 0}
             onClick={() => setStep((s) => Math.max(0, s - 1) as StepIndex)}
-            className="min-h-11 flex-1 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 disabled:opacity-40 sm:min-h-9"
+            className="min-h-11 flex-1 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-9"
           >
             {t.stepPrev}
           </button>
@@ -984,7 +984,7 @@ export function QuickEditorDrawer() {
             type="button"
             disabled={step === 3}
             onClick={() => setStep((s) => Math.min(3, s + 1) as StepIndex)}
-            className="min-h-11 flex-1 rounded-xl bg-white/15 text-xs font-semibold text-white transition hover:bg-white/25 disabled:opacity-40 sm:min-h-9"
+            className="min-h-11 flex-1 rounded-xl bg-white/15 text-xs font-semibold text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-9"
           >
             {t.stepNext}
           </button>
