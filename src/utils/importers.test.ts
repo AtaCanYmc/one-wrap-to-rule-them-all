@@ -73,12 +73,13 @@ describe('importers', () => {
       makeFile('expenses.csv', 'Category,Amount\nCoffee,420\nBooks,180'),
       'spotify-2027-acid'
     );
-    const pack = exportProjectToTemplatePack(sample);
+    const pack = exportProjectToTemplatePack({ ...sample, soundPreset: 'vapor-synth' });
     const reimported = await importFileToWrap(
       makeFile('my-theme.onewrap.json', JSON.stringify(pack)),
       'editorial-noir'
     );
     expect(WrapProjectSchema.safeParse(reimported).success).toBe(true);
     expect(reimported.themeId).toBe('spotify-2027-acid');
+    expect(reimported.soundPreset).toBe('vapor-synth');
   });
 });

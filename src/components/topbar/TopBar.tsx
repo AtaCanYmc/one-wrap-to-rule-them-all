@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Check, Film, Loader2, Scan, Share2, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, Film, Loader2, Scan, Share2, SlidersHorizontal, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { getSampleWraps } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { copyShareUrl } from '../../utils/shareUrl';
 import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
+import { unlockAudioContext } from '../../engine/audio';
 
 export function TopBar() {
   const {
@@ -13,6 +14,7 @@ export function TopBar() {
     locale,
     soundEnabled,
     safeZoneMode,
+    toggleSound,
     selectSample,
     setTheme,
     setLocale,
@@ -38,7 +40,7 @@ export function TopBar() {
     try {
       const { exportProjectToVideo } = await import('../../engine/exportMp4');
       const result = await exportProjectToVideo(project, {
-        audioMode: soundEnabled ? 'sfx' : 'none',
+        audioMode: project.soundPreset === 'off' ? 'none' : 'sfx',
         onProgress: setExportProgress,
       });
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
@@ -69,6 +71,18 @@ export function TopBar() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:hidden">
+          <button
+            type="button"
+            aria-label={soundEnabled ? t.mute : t.unmute}
+            aria-pressed={soundEnabled}
+            onClick={() => {
+              if (!soundEnabled) unlockAudioContext();
+              toggleSound();
+            }}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition hover:bg-white/10"
+          >
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
           <button
             type="button"
             onClick={handleExportMp4}
@@ -161,6 +175,24 @@ export function TopBar() {
             </option>
           ))}
         </select>
+
+        <button
+          type="button"
+          aria-label={soundEnabled ? t.mute : t.unmute}
+          aria-pressed={soundEnabled}
+          title={soundEnabled ? t.mute : t.unmute}
+          onClick={() => {
+            if (!soundEnabled) unlockAudioContext();
+            toggleSound();
+          }}
+          className={`hidden min-h-9 items-center justify-center rounded-xl border px-2.5 py-1.5 transition sm:flex ${
+            soundEnabled
+              ? 'border-lime-300 bg-lime-300/15 text-lime-200'
+              : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+          }`}
+        >
+          {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        </button>
 
         <button
           type="button"

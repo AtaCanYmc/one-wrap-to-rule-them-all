@@ -117,6 +117,9 @@ const en: Messages = {
   safeZoneOff: 'Off',
   safeZoneUniversal: 'Universal',
   safeZoneWarning: 'Preview only — never rendered in exported videos or PNGs.',
+  soundtrackLabel: 'Background rhythm',
+  soundtrackAuto: 'Auto (theme)',
+  soundtrackOff: 'Off',
 };
 
 export default en;

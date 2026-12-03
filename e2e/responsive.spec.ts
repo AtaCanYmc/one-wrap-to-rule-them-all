@@ -41,6 +41,37 @@ for (const vp of VIEWPORTS) {
     await page.keyboard.press('Escape');
     await expect(modal).not.toHaveAttribute('open', '');
   });
+
+  test(`soundtrack controls work without browser errors at ${vp.name}`, async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    page.on('pageerror', (error) => consoleErrors.push(error.message));
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+    await page.goto('/');
+
+    const soundToggle = page.locator('header').getByRole('button', { name: 'Unmute' });
+    await soundToggle.click();
+    await expect(page.locator('header').getByRole('button', { name: 'Mute' })).toBeVisible();
+    await page.locator('header button:visible').last().click();
+    const drawer = page.locator('dialog.quick-editor-dialog');
+    await drawer.locator('nav button').nth(1).click();
+    const soundtrack = drawer.getByLabel('Background rhythm');
+    await expect(soundtrack).toHaveValue('auto');
+    await soundtrack.selectOption('matcha-ambient');
+    await expect(soundtrack).toHaveValue('matcha-ambient');
+    await soundtrack.selectOption('off');
+    await expect(soundtrack).toHaveValue('off');
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+    expect(consoleErrors).toEqual([]);
+  });
 }
 
 test('smart fusion import can be applied and undone as one change', async ({ page }) => {

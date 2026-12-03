@@ -12,6 +12,16 @@ export const ThemeIdSchema = z.enum([
 ]);
 
 export type ThemeId = z.infer<typeof ThemeIdSchema>;
+export const SoundPresetSchema = z.enum([
+  'auto',
+  'off',
+  'acid-pulse',
+  'noir-lofi',
+  'vapor-synth',
+  'cyber-arp',
+  'matcha-ambient',
+]);
+export type SoundPreset = z.infer<typeof SoundPresetSchema>;
 
 const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -158,6 +168,7 @@ export const WrapProjectSchema = z.object({
   themeId: ThemeIdSchema,
   customTheme: CustomThemeSchema.optional(),
   brandKit: BrandKitSchema.optional(),
+  soundPreset: SoundPresetSchema.optional(),
   slides: z.array(SlideSchema).min(1).max(20),
 });
 
@@ -168,6 +179,7 @@ export const TemplatePackSchema = z.object({
   themeId: ThemeIdSchema,
   customTheme: CustomThemeSchema.optional(),
   brandKit: BrandKitSchema.optional(),
+  soundPreset: SoundPresetSchema.optional(),
   slides: z.array(SlideSchema).min(1).max(20),
 });
 

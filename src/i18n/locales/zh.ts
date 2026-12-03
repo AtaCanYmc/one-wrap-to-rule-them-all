@@ -116,6 +116,9 @@ const zh: Messages = {
   safeZoneOff: '关闭',
   safeZoneUniversal: '通用',
   safeZoneWarning: '仅限预览 — 不会出现在导出的视频或 PNG 中。',
+  soundtrackLabel: '背景节奏',
+  soundtrackAuto: '自动（主题）',
+  soundtrackOff: '关闭',
 };
 
 export default zh;

@@ -117,6 +117,9 @@ const ru: Messages = {
   safeZoneOff: 'Выкл',
   safeZoneUniversal: 'Универсал',
   safeZoneWarning: 'Только предпросмотр — не попадает в экспортируемые видео и PNG.',
+  soundtrackLabel: 'Фоновый ритм',
+  soundtrackAuto: 'Авто (тема)',
+  soundtrackOff: 'Выкл.',
 };
 
 export default ru;

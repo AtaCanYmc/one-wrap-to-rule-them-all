@@ -53,6 +53,27 @@ describe('useWrapStore source fusion', () => {
     });
   });
 
+  describe('useWrapStore soundtrack selection', () => {
+    beforeEach(() => {
+      useWrapStore.setState({
+        project: makeProject('Audio'),
+        past: [],
+        future: [],
+        soundEnabled: false,
+      });
+    });
+
+    it('stores explicit presets and removes the auto override', () => {
+      useWrapStore.getState().setSoundPreset('vapor-synth');
+      expect(useWrapStore.getState().project.soundPreset).toBe('vapor-synth');
+
+      useWrapStore.getState().setSoundPreset('auto');
+      expect(useWrapStore.getState().project.soundPreset).toBeUndefined();
+      useWrapStore.getState().undo();
+      expect(useWrapStore.getState().project.soundPreset).toBe('vapor-synth');
+    });
+  });
+
   it('records a merge as one undoable change and restores source labels on redo', () => {
     const initialProject = useWrapStore.getState().project;
     useWrapStore.getState().mergeIncomingProject(makeProject('Spotify'), 'Spotify');

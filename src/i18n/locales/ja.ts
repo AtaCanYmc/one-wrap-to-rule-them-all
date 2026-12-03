@@ -116,6 +116,9 @@ const ja: Messages = {
   safeZoneOff: 'オフ',
   safeZoneUniversal: 'ユニバーサル',
   safeZoneWarning: 'プレビュー専用 — 書き出し動画や PNG には含まれません。',
+  soundtrackLabel: '背景リズム',
+  soundtrackAuto: '自動（テーマ）',
+  soundtrackOff: 'オフ',
 };
 
 export default ja;

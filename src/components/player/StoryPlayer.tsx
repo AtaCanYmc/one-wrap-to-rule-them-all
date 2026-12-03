@@ -4,7 +4,14 @@ import { resolveTheme } from '../../schema/themes';
 import { useWrapStore } from '../../store/useWrapStore';
 import { BackgroundMesh } from '../../engine/BackgroundMesh';
 import { SlideRenderer } from '../../engine/scenes/SlideRenderer';
-import { playTransitionSfx, useBeatSync } from '../../engine/audio';
+import {
+  playTransitionSfx,
+  resolveAudioPreset,
+  startProceduralSoundtrack,
+  stopProceduralSoundtrack,
+  unlockAudioContext,
+} from '../../engine/audio';
+import { useBeatSync } from '../../hooks/useBeatSync';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { isEmbedMode } from '../../utils/shareUrl';
 import { SafeZoneOverlay } from './SafeZoneOverlay';
@@ -13,6 +20,7 @@ export function StoryPlayer() {
   const {
     project,
     activeSlideIndex,
+    timelineRevision,
     isPlaying,
     progress,
     soundEnabled,
@@ -31,8 +39,39 @@ export function StoryPlayer() {
   const theme = resolveTheme(project.themeId, project.customTheme);
   const t = TRANSLATIONS[locale];
   const activeSlide = project.slides[activeSlideIndex] ?? project.slides[0];
-  const beatPulse = useBeatSync(116, soundEnabled && isPlaying);
+  const soundtrackPreset = resolveAudioPreset(project.themeId, project.soundPreset);
+  const elapsedMs =
+    project.slides
+      .slice(0, activeSlideIndex)
+      .reduce((elapsed, slide) => elapsed + slide.durationMs, 0) +
+    (activeSlide?.durationMs ?? 0) * progress;
+  const totalDurationSec = project.slides.reduce((total, slide) => total + slide.durationMs, 0) / 1000;
+  const beatPulse = useBeatSync(
+    soundtrackPreset?.bpm ?? 0,
+    soundEnabled && isPlaying && soundtrackPreset !== null,
+    elapsedMs
+  );
   const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    if (soundEnabled && isPlaying && soundtrackPreset) {
+      startProceduralSoundtrack(project.themeId, project.soundPreset, totalDurationSec, elapsedMs / 1000);
+    } else {
+      stopProceduralSoundtrack();
+    }
+    return stopProceduralSoundtrack;
+  }, [
+    activeSlideIndex,
+    isPlaying,
+    project.id,
+    project.soundPreset,
+    project.slides,
+    project.themeId,
+    soundEnabled,
+    soundtrackPreset,
+    timelineRevision,
+    totalDurationSec,
+  ]);
 
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -208,6 +247,7 @@ export function StoryPlayer() {
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
+              if (!soundEnabled) unlockAudioContext();
               toggleSound();
             }}
             aria-label={soundEnabled ? t.mute : t.unmute}

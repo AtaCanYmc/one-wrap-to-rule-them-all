@@ -10,7 +10,7 @@ interface BackgroundMeshProps {
 export function BackgroundMesh({ theme, slideIndex, beatPulse = 0 }: BackgroundMeshProps) {
   const [c1, c2, c3] = theme.meshColors;
   const shift = (slideIndex % 3) * 12;
-  const pulseScale = beatPulse > 0 ? 1 + (beatPulse % 2) * 0.04 : 1;
+  const pulseScale = 1 + beatPulse * 0.018;
 
   return (
     <div

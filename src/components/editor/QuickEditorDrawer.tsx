@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { getSampleWraps } from '../../data/sampleWraps';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
-import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
+import { WrapProjectSchema, type CustomTheme, type Slide, type SoundPreset } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { copyEmbedCode, copyShareUrl } from '../../utils/shareUrl';
 import { createTemplatePackBlob } from '../../utils/templatePack';
@@ -56,6 +56,7 @@ export function QuickEditorDrawer() {
     setTheme,
     setCustomTheme,
     setBrandKit,
+    setSoundPreset,
     setSafeZoneMode,
     addSlide,
     updateSlide,
@@ -490,6 +491,33 @@ export function QuickEditorDrawer() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="soundtrack-preset"
+                  className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+                >
+                  {t.soundtrackLabel}
+                </label>
+                <select
+                  id="soundtrack-preset"
+                  value={project.soundPreset ?? 'auto'}
+                  onChange={(event) => setSoundPreset(event.target.value as SoundPreset)}
+                  className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60"
+                >
+                  <option value="auto" className="bg-zinc-900">
+                    {t.soundtrackAuto}
+                  </option>
+                  <option value="acid-pulse" className="bg-zinc-900">Acid Pulse</option>
+                  <option value="noir-lofi" className="bg-zinc-900">Noir Lo-Fi</option>
+                  <option value="vapor-synth" className="bg-zinc-900">Vapor Synth</option>
+                  <option value="cyber-arp" className="bg-zinc-900">Cyber Arp</option>
+                  <option value="matcha-ambient" className="bg-zinc-900">Matcha Ambient</option>
+                  <option value="off" className="bg-zinc-900">
+                    {t.soundtrackOff}
+                  </option>
+                </select>
               </div>
 
               <div className="space-y-2">

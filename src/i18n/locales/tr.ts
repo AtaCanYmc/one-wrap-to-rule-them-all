@@ -117,6 +117,9 @@ const tr: Messages = {
   safeZoneOff: 'Kapalı',
   safeZoneUniversal: 'Evrensel',
   safeZoneWarning: 'Yalnızca önizleme — indirilen video ve PNG’lerde görünmez.',
+  soundtrackLabel: 'Arka plan ritmi',
+  soundtrackAuto: 'Otomatik (temaya göre)',
+  soundtrackOff: 'Kapalı',
 };
 
 export default tr;

@@ -13,6 +13,7 @@ export function exportProjectToTemplatePack(project: WrapProject): TemplatePack 
     themeId: project.themeId,
     ...(project.customTheme ? { customTheme: project.customTheme } : {}),
     ...(project.brandKit ? { brandKit: project.brandKit } : {}),
+    ...(project.soundPreset ? { soundPreset: project.soundPreset } : {}),
     slides: project.slides,
   };
 }
@@ -33,6 +34,7 @@ export function parseTemplatePackToProject(raw: unknown): WrapProject | null {
     themeId: pack.themeId,
     ...(pack.customTheme ? { customTheme: pack.customTheme } : {}),
     ...(pack.brandKit ? { brandKit: pack.brandKit } : {}),
+    ...(pack.soundPreset ? { soundPreset: pack.soundPreset } : {}),
     slides: pack.slides,
   });
 }

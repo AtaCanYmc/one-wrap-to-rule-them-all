@@ -1,21 +1,46 @@
-import { useEffect, useState } from 'react';
-import type { Slide } from '../schema/wrap.schema';
+import type { SoundPreset, ThemeId, Slide } from '../schema/wrap.schema';
+import { resolveAudioPreset } from './audioPresets';
+import { scheduleProceduralLoop, type ProceduralLoopHandle } from './proceduralAudio';
 
 let audioCtx: AudioContext | null = null;
+let activeLoop: ProceduralLoopHandle | null = null;
+let masterInput: GainNode | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const Ctx =
+    const Context =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return null;
-    audioCtx = new Ctx();
-  }
-  if (audioCtx.state === 'suspended') {
-    void audioCtx.resume().catch(() => {});
+    if (!Context) return null;
+    try {
+      audioCtx = new Context();
+    } catch {
+      return null;
+    }
   }
   return audioCtx;
+}
+
+function getMasterInput(ctx: AudioContext): GainNode {
+  if (masterInput) return masterInput;
+  const gain = ctx.createGain();
+  const compressor = ctx.createDynamicsCompressor();
+  gain.gain.setValueAtTime(0.8, ctx.currentTime);
+  compressor.threshold.setValueAtTime(-10, ctx.currentTime);
+  compressor.knee.setValueAtTime(8, ctx.currentTime);
+  compressor.ratio.setValueAtTime(8, ctx.currentTime);
+  compressor.attack.setValueAtTime(0.04, ctx.currentTime);
+  compressor.release.setValueAtTime(0.05, ctx.currentTime);
+  gain.connect(compressor);
+  compressor.connect(ctx.destination);
+  masterInput = gain;
+  return gain;
+}
+
+export function unlockAudioContext(): void {
+  const ctx = getAudioContext();
+  if (ctx?.state === 'suspended') void ctx.resume().catch(() => undefined);
 }
 
 function playTone(
@@ -26,7 +51,7 @@ function playTone(
   type: OscillatorType,
   gainPeak: number,
   delaySec = 0
-) {
+): void {
   const start = ctx.currentTime + delaySec;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -36,20 +61,28 @@ function playTone(
   osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), start + durationSec);
 
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.linearRampToValueAtTime(gainPeak, start + 0.015);
+  const attackEnd = start + Math.min(0.03, durationSec * 0.3);
+  const releaseStart = Math.max(attackEnd, start + durationSec - Math.min(0.04, durationSec * 0.35));
+  gain.gain.linearRampToValueAtTime(gainPeak, attackEnd);
+  gain.gain.setValueAtTime(gainPeak, releaseStart);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
 
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(getMasterInput(ctx));
 
   osc.start(start);
   osc.stop(start + durationSec + 0.01);
+  osc.onended = () => {
+    osc.disconnect();
+    gain.disconnect();
+  };
 }
 
 export function playTransitionSfx(slideType: Slide['type']): void {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    unlockAudioContext();
 
     switch (slideType) {
       case 'hero':
@@ -71,32 +104,41 @@ export function playTransitionSfx(slideType: Slide['type']): void {
         break;
     }
   } catch {
-    // Ignore autoplay restrictions
+    // Audio support may be unavailable in the current browser context.
   }
 }
 
-export function useBeatSync(bpm: number, active: boolean): number {
-  const [beatCount, setBeatCount] = useState(0);
-
-  useEffect(() => {
-    if (!active || bpm <= 0) {
-      setBeatCount(0);
-      return;
-    }
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-
-    const intervalMs = Math.max(200, Math.round(60_000 / bpm));
-    const id = window.setInterval(() => {
-      setBeatCount((c) => c + 1);
-    }, intervalMs);
-
-    return () => window.clearInterval(id);
-  }, [bpm, active]);
-
-  return beatCount;
+export function startProceduralSoundtrack(
+  themeId: ThemeId,
+  soundPreset: SoundPreset | undefined,
+  durationSec: number,
+  elapsedSec: number
+): void {
+  stopProceduralSoundtrack();
+  const ctx = getAudioContext();
+  const preset = resolveAudioPreset(themeId, soundPreset);
+  if (!ctx || !preset || durationSec <= elapsedSec) return;
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+  activeLoop = scheduleProceduralLoop(ctx, getMasterInput(ctx), {
+    preset: preset.id,
+    startTimeSec: ctx.currentTime + 0.04,
+    durationSec,
+    offsetSec: elapsedSec,
+  });
 }
+
+export function stopProceduralSoundtrack(): void {
+  activeLoop?.stop();
+  activeLoop = null;
+}
+
+export function getBeatPulseAt(elapsedMs: number, bpm: number): number {
+  if (!Number.isFinite(elapsedMs) || !Number.isFinite(bpm) || elapsedMs < 0 || bpm <= 0) {
+    return 0;
+  }
+  const beatPosition = (elapsedMs * bpm) / 60_000;
+  const beatPhase = beatPosition - Math.floor(beatPosition);
+  return Math.max(0, Math.min(1, Math.exp(-beatPhase * 12)));
+}
+
+export { resolveAudioPreset } from './audioPresets';

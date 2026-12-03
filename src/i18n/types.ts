@@ -127,4 +127,7 @@ export interface Messages {
   safeZoneOff: string;
   safeZoneUniversal: string;
   safeZoneWarning: string;
+  soundtrackLabel: string;
+  soundtrackAuto: string;
+  soundtrackOff: string;
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { getSampleWraps, loadSamplePack, SAMPLE_IDS } from '../data/sampleWraps';
-import { SlideSchema, type BrandKit, type CustomTheme, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
+import { SlideSchema, type BrandKit, type CustomTheme, type Slide, type SoundPreset, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import { decodeWrapFromHash, encodeWrapToHash, fetchWrapFromShortId, MAX_HASH_LENGTH } from '../utils/shareUrl';
 import { detectInitialLocale, loadLocaleMessages, type Locale } from '../i18n/translations';
 import { fuseWraps, inferFusionSources, type FusionMode } from '../utils/fuseWraps';
@@ -31,6 +31,7 @@ interface WrapState {
   futureFusionSources: string[][];
   importTarget: FusionMode;
   activeSlideIndex: number;
+  timelineRevision: number;
   isPlaying: boolean;
   progress: number;
   isEditorOpen: boolean;
@@ -45,6 +46,7 @@ interface WrapState {
   setTheme: (themeId: ThemeId) => void;
   setCustomTheme: (customTheme?: CustomTheme) => void;
   setBrandKit: (brandKit?: BrandKit) => void;
+  setSoundPreset: (soundPreset: SoundPreset) => void;
   setLocale: (locale: Locale) => void;
   setSafeZoneMode: (mode: SafeZoneMode) => void;
   toggleSafeZone: () => void;
@@ -103,6 +105,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   futureFusionSources: [],
   importTarget: 'replace',
   activeSlideIndex: 0,
+  timelineRevision: 0,
   isPlaying: true,
   progress: 0,
   isEditorOpen: false,
@@ -222,6 +225,20 @@ export const useWrapStore = create<WrapState>((set, get) => ({
     });
   },
 
+  setSoundPreset: (soundPreset) => {
+    const { project: current, past, fusionSources, pastFusionSources } = get();
+    const updated: WrapProject = { ...current, soundPreset };
+    if (soundPreset === 'auto') delete updated.soundPreset;
+    syncUrlHash(updated);
+    set({
+      project: updated,
+      past: pushHistory(past, current),
+      future: [],
+      pastFusionSources: pushFusionSourceHistory(pastFusionSources, fusionSources),
+      futureFusionSources: [],
+    });
+  },
+
   setLocale: (locale) => {
     try {
       window.localStorage.setItem('onewrap.locale', locale);
@@ -238,6 +255,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
             themeId: project.themeId,
             customTheme: project.customTheme,
             brandKit: project.brandKit,
+            soundPreset: project.soundPreset,
           };
           set({
             locale,
@@ -268,24 +286,36 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   setActiveSlideIndex: (index) => {
     const max = get().project.slides.length - 1;
     const clamped = Math.max(0, Math.min(index, max));
-    set({ activeSlideIndex: clamped, progress: 0 });
+    set((state) => ({
+      activeSlideIndex: clamped,
+      progress: 0,
+      timelineRevision: state.timelineRevision + 1,
+    }));
   },
 
   nextSlide: () => {
-    const { activeSlideIndex, project } = get();
+    const { activeSlideIndex, project, timelineRevision } = get();
     if (activeSlideIndex < project.slides.length - 1) {
-      set({ activeSlideIndex: activeSlideIndex + 1, progress: 0 });
+      set({
+        activeSlideIndex: activeSlideIndex + 1,
+        progress: 0,
+        timelineRevision: timelineRevision + 1,
+      });
     } else {
-      set({ activeSlideIndex: 0, progress: 0 });
+      set({ activeSlideIndex: 0, progress: 0, timelineRevision: timelineRevision + 1 });
     }
   },
 
   prevSlide: () => {
-    const { activeSlideIndex } = get();
+    const { activeSlideIndex, timelineRevision } = get();
     if (activeSlideIndex > 0) {
-      set({ activeSlideIndex: activeSlideIndex - 1, progress: 0 });
+      set({
+        activeSlideIndex: activeSlideIndex - 1,
+        progress: 0,
+        timelineRevision: timelineRevision + 1,
+      });
     } else {
-      set({ activeSlideIndex: 0, progress: 0 });
+      set({ activeSlideIndex: 0, progress: 0, timelineRevision: timelineRevision + 1 });
     }
   },
 
