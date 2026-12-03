@@ -1,0 +1,87 @@
+import type { ThemeId } from './wrap.schema';
+
+export interface ThemeConfig {
+  id: ThemeId;
+  name: string;
+  description: string;
+  bgBase: string;
+  meshColors: [string, string, string];
+  accent: string;
+  accentText: string;
+  textPrimary: string;
+  textMuted: string;
+  cardBg: string;
+  cardBorder: string;
+  fontDisplay: string;
+  fontBody: string;
+  badgeStyle: string;
+}
+
+export const THEMES: Record<ThemeId, ThemeConfig> = {
+  'spotify-2027-acid': {
+    id: 'spotify-2027-acid',
+    name: 'Acid 2027',
+    description: 'Yüksek kontrastlı neon lime ve derin gece moru',
+    bgBase: '#090910',
+    meshColors: ['#c4ff3d', '#6d28d9', '#0ea5e9'],
+    accent: '#c4ff3d',
+    accentText: '#090910',
+    textPrimary: '#f8fafc',
+    textMuted: '#a1a1aa',
+    cardBg: 'rgba(18, 18, 28, 0.72)',
+    cardBorder: 'rgba(196, 255, 61, 0.28)',
+    fontDisplay: 'font-sans tracking-tight font-black',
+    fontBody: 'font-sans',
+    badgeStyle: 'bg-[#c4ff3d] text-[#090910]',
+  },
+  'editorial-noir': {
+    id: 'editorial-noir',
+    name: 'Editorial Noir',
+    description: 'Sade, keskin tipografi ve sıcak kemik tonları',
+    bgBase: '#0c0c0c',
+    meshColors: ['#e5e5e5', '#737373', '#262626'],
+    accent: '#f5f5f4',
+    accentText: '#0c0c0c',
+    textPrimary: '#fafaf9',
+    textMuted: '#a8a29e',
+    cardBg: 'rgba(24, 24, 24, 0.78)',
+    cardBorder: 'rgba(245, 245, 244, 0.18)',
+    fontDisplay: 'font-serif tracking-tight font-bold',
+    fontBody: 'font-sans',
+    badgeStyle: 'bg-[#f5f5f4] text-[#0c0c0c]',
+  },
+  'vapor-sunset': {
+    id: 'vapor-sunset',
+    name: 'Vapor Sunset',
+    description: 'Akışkan mercan, kehribar ve derin okyanus geçişleri',
+    bgBase: '#120818',
+    meshColors: ['#ff6b6b', '#f59e0b', '#7c3aed'],
+    accent: '#ff8e53',
+    accentText: '#120818',
+    textPrimary: '#fff7ed',
+    textMuted: '#fdba74',
+    cardBg: 'rgba(28, 12, 36, 0.72)',
+    cardBorder: 'rgba(255, 142, 83, 0.32)',
+    fontDisplay: 'font-sans tracking-tight font-extrabold',
+    fontBody: 'font-sans',
+    badgeStyle: 'bg-[#ff8e53] text-[#120818]',
+  },
+  'cyber-brutalism': {
+    id: 'cyber-brutalism',
+    name: 'Cyber Brutalism',
+    description: 'Ham ızgara estetiği, elektrik mavisi ve keskin hatlar',
+    bgBase: '#050814',
+    meshColors: ['#00f0ff', '#ff0055', '#1e293b'],
+    accent: '#00f0ff',
+    accentText: '#050814',
+    textPrimary: '#f0f9ff',
+    textMuted: '#7dd3fc',
+    cardBg: 'rgba(8, 14, 32, 0.85)',
+    cardBorder: 'rgba(0, 240, 255, 0.45)',
+    fontDisplay: 'font-mono tracking-tighter font-black uppercase',
+    fontBody: 'font-mono',
+    badgeStyle: 'bg-[#00f0ff] text-[#050814]',
+  },
+};
+
+export const THEME_LIST = Object.values(THEMES);
