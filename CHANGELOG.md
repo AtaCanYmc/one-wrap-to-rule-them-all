@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.2.0...one-wrap-to-rule-them-all-v0.3.0) (2026-12-03)
+
+
+### Features
+
+* add audio export options and batch slide export functionality ([8acf59a](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/8acf59a3958787b6d7decfce06fb5966fb53d207))
+* add embed mode support and template pack export functionality ([4d4b16d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/4d4b16da76d23ca057381a46881e2616b1766d26))
+* add support for GitHub GraphQL PAT mode and extend file import capabilities for Spotify, Goodreads, Letterboxd, Strava, and Apple Health ([41fbcef](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/41fbcefab7d8e8bce41fc5799e12ebecaf81c9de))
+* add support for Spotify, Goodreads, Letterboxd, Strava, and Apple Health import options with corresponding hints in multiple languages ([0fc276c](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/0fc276ca1b1f231ba32d4128aba1dea531f7fe78))
+* implement lazy loading for QuickEditorDrawer and enhance locale/sample pack loading ([b28b38b](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/b28b38b8eab96ce7659fd103e8c0598975c1b206))
+
+
+### Bug Fixes
+
+* **security:** upgrade zod to v4 and patch minimatch/glob advisories ([b69b3c1](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/b69b3c1e6fc127c3ef42d6fb059c48bde460ad9b))
+* **security:** validate LLM endpoint hostname with URL parser and upgrade docs SVG diagrams ([d183c8d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/d183c8d3dc403d3f206263433f6fb50281bc8708))
+
 ## [0.2.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.1.0...one-wrap-to-rule-them-all-v0.2.0) (2026-12-03)
 
 
