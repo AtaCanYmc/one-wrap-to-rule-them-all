@@ -55,3 +55,16 @@ test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async
   await page.keyboard.press('Escape');
   await expect(drawer).not.toHaveAttribute('open', '');
 });
+
+test('embed mode (?embed=1) hides TopBar and has zero horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?embed=1');
+  await expect(page.locator('header')).toHaveCount(0);
+  await expect(page.locator('main')).toBeVisible();
+
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+});

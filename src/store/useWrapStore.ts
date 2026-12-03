@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { getSampleWraps, loadSamplePack, SAMPLE_IDS } from '../data/sampleWraps';
 import { SlideSchema, type BrandKit, type CustomTheme, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
-import { decodeWrapFromHash, encodeWrapToHash } from '../utils/shareUrl';
+import { decodeWrapFromHash, encodeWrapToHash, fetchWrapFromShortId } from '../utils/shareUrl';
 import { detectInitialLocale, loadLocaleMessages, type Locale } from '../i18n/translations';
 
 const MAX_HISTORY = 20;
@@ -299,4 +299,12 @@ export const useWrapStore = create<WrapState>((set, get) => ({
 
 if (typeof window !== 'undefined' && initialLocale !== 'tr') {
   void useWrapStore.getState().setLocale(initialLocale);
+}
+
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('s')) {
+  void fetchWrapFromShortId(window.location.search).then((wrap) => {
+    if (wrap) {
+      useWrapStore.getState().setProject(wrap, false);
+    }
+  });
 }

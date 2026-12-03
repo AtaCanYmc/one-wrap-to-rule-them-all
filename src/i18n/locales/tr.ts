@@ -99,6 +99,8 @@ const tr: Messages = {
   exportAudioSfx: 'Geçiş Sesleri',
   exportAudioFile: 'Ses Dosyası',
   exportAudioPick: 'Ses dosyası seç (.mp3, .wav, .m4a)',
+  copyEmbedButton: 'Embed Kodu (iframe)',
+  exportPackButton: 'Şablon Paketi (.onewrap.json)',
 };
 
 export default tr;

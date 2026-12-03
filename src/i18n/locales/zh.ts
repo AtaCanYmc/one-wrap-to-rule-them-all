@@ -98,6 +98,8 @@ const zh: Messages = {
   exportAudioSfx: '转场音效',
   exportAudioFile: '音频文件',
   exportAudioPick: '选择音频文件 (.mp3, .wav, .m4a)',
+  copyEmbedButton: '嵌入代码 (iframe)',
+  exportPackButton: '模板包 (.onewrap.json)',
 };
 
 export default zh;

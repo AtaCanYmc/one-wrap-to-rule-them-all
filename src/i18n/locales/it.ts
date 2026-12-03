@@ -99,6 +99,8 @@ const it: Messages = {
   exportAudioSfx: 'Effetti transizione',
   exportAudioFile: 'File audio',
   exportAudioPick: 'Scegli file audio (.mp3, .wav)',
+  copyEmbedButton: 'Codice embed (iframe)',
+  exportPackButton: 'Pacchetto modello (.onewrap.json)',
 };
 
 export default it;

@@ -66,8 +66,8 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Unit Test Suite (Vitest)**: Cover `shareUrl.ts`, `importers.ts`, `githubWrap.ts`, `promptToWrap.ts`, and `wrap.schema.ts` edge cases
 - [x] **Visual & Responsive E2E (Playwright)**: Automated checks at `320px`, `375px`, and `1280px` verifying zero horizontal overflow, dialog focus/dismiss, and PNG/OG export
 
-## v1.0.0 — Embeddable Player and Template Packs
+## v1.0.0 — Embeddable Player and Template Packs (Completed)
 
-- [ ] **Embed Mode (`?embed=1`)**: Chromeless 9:16 `StoryPlayer` for blogs, portfolios, and Notion/iframe embeds
-- [ ] **Portable Theme & Template Packs**: Import/export standalone `.onewrap.json` theme and slide presets
-- [ ] **Optional Short-Link Backend**: Edge-function URL shortener for wraps that exceed comfortable URL hash lengths
+- [x] **Embed Mode (`?embed=1`)**: Chromeless 9:16 `StoryPlayer` for blogs, portfolios, and Notion/iframe embeds
+- [x] **Portable Theme & Template Packs**: Import/export standalone `.onewrap.json` theme and slide presets
+- [x] **Optional Short-Link Backend**: Edge-function URL shortener (`edge/shortlink/worker.ts`) for wraps that exceed comfortable URL hash lengths

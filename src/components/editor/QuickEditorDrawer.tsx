@@ -6,6 +6,7 @@ import {
   ArrowUp,
   BookOpen,
   Check,
+  Code2,
   Film,
   Github,
   GripVertical,
@@ -13,6 +14,7 @@ import {
   Loader2,
   MessageCircle,
   Music,
+  Package,
   Plus,
   Redo2,
   Share2,
@@ -26,7 +28,8 @@ import { getSampleWraps } from '../../data/sampleWraps';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
-import { copyShareUrl } from '../../utils/shareUrl';
+import { copyEmbedCode, copyShareUrl } from '../../utils/shareUrl';
+import { createTemplatePackBlob } from '../../utils/templatePack';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceModal';
 import { SlideFormEditor } from './SlideFormEditor';
@@ -244,6 +247,25 @@ export function QuickEditorDrawer() {
     } finally {
       setZipLoading(false);
     }
+  };
+
+  const handleCopyEmbed = async () => {
+    const ok = await copyEmbedCode(project);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleExportPack = () => {
+    const blob = createTemplatePackBlob(project);
+    const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${safeId}.onewrap.json`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleCopyLink = async () => {
@@ -754,6 +776,24 @@ export function QuickEditorDrawer() {
                   </div>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={handleExportPack}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-white/10"
+              >
+                <Package className="h-4 w-4" />
+                <span>{t.exportPackButton}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyEmbed}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-white/10"
+              >
+                <Code2 className="h-4 w-4" />
+                <span>{t.copyEmbedButton}</span>
+              </button>
 
               <button
                 type="button"

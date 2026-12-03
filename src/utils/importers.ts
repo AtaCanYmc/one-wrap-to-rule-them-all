@@ -1,4 +1,5 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
+import { parseTemplatePackToProject } from './templatePack';
 import {
   parseAppleHealthXml,
   tryParseGoodreadsOrLetterboxd,
@@ -236,6 +237,10 @@ export function parseTabularImport(
     if (direct.success) {
       return direct.data;
     }
+    const pack = parseTemplatePackToProject(parsed);
+    if (pack) {
+      return pack;
+    }
     if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
       const spotify = tryParseSpotifyHistory(parsed, themeId);
       if (spotify) return spotify;
@@ -282,7 +287,7 @@ export function parseWhatsAppExport(
   themeId: ThemeId
 ): WrapProject {
   const lines = text.split(/\r?\n/);
-  const patternBracket = /^\[?\d{1,2}[./-]\d{1,2}[./-]\d{2,4},?\s+(\d{1,2}):\d{2}(?::\d{2})?(?:\s?[AP]M)?\]?\s*(?:-\s*)?([^:]+):\s*(.+)$/i;
+  const patternBracket = /^\[?\d{1,2}[./-]\d{1,2}[./-]\d{2,4},?\s+(\d{1,2}):\d{2}(?::\d{2})?(?:\s?[AP]M)?]?\s*(?:-\s*)?([^:]+):\s*(.+)$/i;
 
   let totalMessages = 0;
   const senderCounts = new Map<string, number>();

@@ -98,6 +98,8 @@ const ja: Messages = {
   exportAudioSfx: 'トランジション効果音',
   exportAudioFile: '音声ファイル',
   exportAudioPick: '音声ファイルを選択 (.mp3, .wav)',
+  copyEmbedButton: '埋め込みコード (iframe)',
+  exportPackButton: 'テンプレート (.onewrap.json)',
 };
 
 export default ja;

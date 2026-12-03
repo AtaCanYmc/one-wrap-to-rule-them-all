@@ -126,6 +126,16 @@ export const WrapProjectSchema = z.object({
   slides: z.array(SlideSchema).min(1).max(20),
 });
 
+export const TemplatePackSchema = z.object({
+  format: z.literal('onewrap-pack'),
+  version: z.literal(1),
+  name: z.string().min(1).max(80),
+  themeId: ThemeIdSchema,
+  customTheme: CustomThemeSchema.optional(),
+  brandKit: BrandKitSchema.optional(),
+  slides: z.array(SlideSchema).min(1).max(20),
+});
+
 export type HeroSlide = z.infer<typeof HeroSlideSchema>;
 export type BigStatSlide = z.infer<typeof BigStatSlideSchema>;
 export type TopListSlide = z.infer<typeof TopListSlideSchema>;
@@ -134,3 +144,4 @@ export type SummarySlide = z.infer<typeof SummarySlideSchema>;
 export type ComparisonSlide = z.infer<typeof ComparisonSlideSchema>;
 export type Slide = z.infer<typeof SlideSchema>;
 export type WrapProject = z.infer<typeof WrapProjectSchema>;
+export type TemplatePack = z.infer<typeof TemplatePackSchema>;

@@ -109,4 +109,6 @@ export interface Messages {
   exportAudioSfx: string;
   exportAudioFile: string;
   exportAudioPick: string;
+  copyEmbedButton: string;
+  exportPackButton: string;
 }

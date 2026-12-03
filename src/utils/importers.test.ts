@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WrapProjectSchema } from '../schema/wrap.schema';
 import { importFileToWrap } from './importers';
+import { exportProjectToTemplatePack } from './templatePack';
 
 function makeFile(name: string, content: string): File {
   return new File([content], name, { type: 'text/plain' });
@@ -65,5 +66,19 @@ describe('importers', () => {
 
   it('rejects unsupported file extensions', async () => {
     await expect(importFileToWrap(makeFile('notes.md', '# hi'), 'editorial-noir')).rejects.toThrow();
+  });
+
+  it('round-trips .onewrap.json template packs', async () => {
+    const sample = await importFileToWrap(
+      makeFile('expenses.csv', 'Category,Amount\nCoffee,420\nBooks,180'),
+      'spotify-2027-acid'
+    );
+    const pack = exportProjectToTemplatePack(sample);
+    const reimported = await importFileToWrap(
+      makeFile('my-theme.onewrap.json', JSON.stringify(pack)),
+      'editorial-noir'
+    );
+    expect(WrapProjectSchema.safeParse(reimported).success).toBe(true);
+    expect(reimported.themeId).toBe('spotify-2027-acid');
   });
 });
