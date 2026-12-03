@@ -74,12 +74,12 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 
 ## Planned
 
-| Geliştirme | Kategori | Kullanıcı Etkisi | Uygulama Eforu |
+| Feature | Category | User Impact | Implementation Effort |
 | --- | --- | --- | --- |
-| Share-Safe Gizlilik Modu (isim/tutar maskeleme) | Gizlilik & Paylaşım | Çok Yüksek | Düşük |
-| Social Safe-Zone Önizleme Maskesi (Reels/TikTok) | Video Kalitesi | Yüksek | Düşük |
-| QR Kod + 4:5 LinkedIn PDF Carousel Export | Dağıtım & Büyüme | Yüksek | Orta |
-| heatmap & sparkline Slayt Arketipleri | Görsel Kalite | Çok Yüksek | Orta |
-| Multi-Source Fusion (birden fazla kaynağı birleştirme) | Veri & Hikaye | Yüksek | Orta |
-| IndexedDB Taslaklar + Inline Tıkla-Düzenle | Editör UX | Yüksek | Yüksek |
-| Web Audio Prosedürel Arka Plan Ritimleri | Ses & Atmosfer | Orta-Yüksek | Orta-Yüksek |
+| Share-Safe Privacy Mode (name and amount masking) | Privacy & Sharing | Very High | Low |
+| Social Safe-Zone Preview Mask (Reels / TikTok) | Video Quality | High | Low |
+| QR Code + 4:5 LinkedIn PDF Carousel Export | Distribution & Growth | High | Medium |
+| Heatmap & Sparkline Slide Archetypes | Visual Quality | Very High | Medium |
+| Multi-Source Fusion (combine multiple data sources) | Data & Storytelling | High | Medium |
+| IndexedDB Drafts + Inline Click-to-Edit | Editor UX | High | High |
+| Web Audio Procedural Background Rhythms | Audio & Atmosphere | Medium-High | Medium-High |
