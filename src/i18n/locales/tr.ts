@@ -93,6 +93,12 @@ const tr: Messages = {
   spotifyHint: 'Spotify Gizlilik Ayarları’ndan indirdiğin StreamingHistory*.json veya Streaming_History_Audio_*.json dosyasını yükle.',
   readingHint: 'Goodreads (goodreads_library_export.csv) veya Letterboxd (diary.csv / watched.csv) dışa aktarımını yükle.',
   fitnessHint: 'Strava (activities.csv) veya Apple Health (export.xml) aktivite dışa aktarımını yükle.',
+  exportZipButton: 'Tüm Slaytlar (PNG ZIP)',
+  exportAudioLabel: 'Video Ses Kanalı',
+  exportAudioNone: 'Sessiz',
+  exportAudioSfx: 'Geçiş Sesleri',
+  exportAudioFile: 'Ses Dosyası',
+  exportAudioPick: 'Ses dosyası seç (.mp3, .wav, .m4a)',
 };
 
 export default tr;

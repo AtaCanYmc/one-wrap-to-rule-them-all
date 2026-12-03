@@ -103,4 +103,10 @@ export interface Messages {
   spotifyHint: string;
   readingHint: string;
   fitnessHint: string;
+  exportZipButton: string;
+  exportAudioLabel: string;
+  exportAudioNone: string;
+  exportAudioSfx: string;
+  exportAudioFile: string;
+  exportAudioPick: string;
 }

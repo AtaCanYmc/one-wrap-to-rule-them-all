@@ -1,0 +1,109 @@
+import type { Slide, WrapProject } from '../schema/wrap.schema';
+
+export type ExportAudioMode = 'none' | 'sfx' | 'file';
+
+export interface PreparedAudioPcm {
+  left: Float32Array;
+  right: Float32Array;
+  sampleRate: number;
+}
+
+const SAMPLE_RATE = 48_000;
+
+function scheduleTone(
+  ctx: OfflineAudioContext,
+  startSec: number,
+  freqStart: number,
+  freqEnd: number,
+  durationSec: number,
+  type: OscillatorType,
+  gainPeak: number
+): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, startSec);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startSec + durationSec);
+
+  gain.gain.setValueAtTime(0.0001, startSec);
+  gain.gain.linearRampToValueAtTime(gainPeak, startSec + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startSec + durationSec);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(startSec);
+  osc.stop(startSec + durationSec + 0.01);
+}
+
+function scheduleSlideSfx(ctx: OfflineAudioContext, slideType: Slide['type'], offsetSec: number): void {
+  switch (slideType) {
+    case 'hero':
+      scheduleTone(ctx, offsetSec, 220, 440, 0.14, 'sine', 0.12);
+      break;
+    case 'big-stat':
+      scheduleTone(ctx, offsetSec, 130, 65, 0.16, 'triangle', 0.14);
+      break;
+    case 'comparison':
+      scheduleTone(ctx, offsetSec, 320, 480, 0.09, 'sine', 0.1);
+      scheduleTone(ctx, offsetSec + 0.07, 480, 640, 0.1, 'sine', 0.1);
+      break;
+    case 'summary':
+      scheduleTone(ctx, offsetSec, 440, 554, 0.14, 'triangle', 0.1);
+      scheduleTone(ctx, offsetSec + 0.05, 554, 659, 0.16, 'triangle', 0.1);
+      break;
+    default:
+      scheduleTone(ctx, offsetSec, 360, 520, 0.1, 'sine', 0.09);
+      break;
+  }
+}
+
+export async function renderExportAudioPcm(
+  project: WrapProject,
+  mode: ExportAudioMode,
+  audioFile?: File | null
+): Promise<PreparedAudioPcm | null> {
+  if (mode === 'none' || typeof OfflineAudioContext === 'undefined') {
+    return null;
+  }
+
+  const totalSec = project.slides.reduce((acc, s) => acc + s.durationMs, 0) / 1000;
+  if (totalSec <= 0) return null;
+
+  const totalSamples = Math.max(1, Math.ceil(totalSec * SAMPLE_RATE));
+  const offlineCtx = new OfflineAudioContext(2, totalSamples, SAMPLE_RATE);
+
+  if (mode === 'sfx') {
+    let offsetSec = 0;
+    for (const slide of project.slides) {
+      scheduleSlideSfx(offlineCtx, slide.type, offsetSec);
+      offsetSec += slide.durationMs / 1000;
+    }
+  } else if (mode === 'file') {
+    if (!audioFile) return null;
+    const decoded = await offlineCtx.decodeAudioData(await audioFile.arrayBuffer());
+    const source = offlineCtx.createBufferSource();
+    source.buffer = decoded;
+    source.loop = true;
+
+    const gain = offlineCtx.createGain();
+    const fadeStart = Math.max(0, totalSec - 0.5);
+    gain.gain.setValueAtTime(0.85, 0);
+    gain.gain.setValueAtTime(0.85, fadeStart);
+    gain.gain.linearRampToValueAtTime(0.0001, totalSec);
+
+    source.connect(gain);
+    gain.connect(offlineCtx.destination);
+    source.start(0);
+    source.stop(totalSec);
+  }
+
+  const rendered = await offlineCtx.startRendering();
+  const left = new Float32Array(rendered.getChannelData(0));
+  const right = new Float32Array(
+    rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : rendered.getChannelData(0)
+  );
+
+  return { left, right, sampleRate: SAMPLE_RATE };
+}

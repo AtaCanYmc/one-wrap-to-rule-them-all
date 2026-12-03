@@ -92,6 +92,12 @@ const zh: Messages = {
   spotifyHint: '上传从 Spotify 隐私设置导出的 StreamingHistory*.json 或 Streaming_History_Audio_*.json。',
   readingHint: '上传 Goodreads (goodreads_library_export.csv) 或 Letterboxd (diary.csv / watched.csv) CSV 导出文件。',
   fitnessHint: '上传 Strava (activities.csv) 或 Apple Health (export.xml) 运动导出文件。',
+  exportZipButton: '全部幻灯片 (PNG ZIP)',
+  exportAudioLabel: '视频音轨',
+  exportAudioNone: '静音',
+  exportAudioSfx: '转场音效',
+  exportAudioFile: '音频文件',
+  exportAudioPick: '选择音频文件 (.mp3, .wav, .m4a)',
 };
 
 export default zh;

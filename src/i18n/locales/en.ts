@@ -93,6 +93,12 @@ const en: Messages = {
   spotifyHint: 'Upload StreamingHistory*.json or Streaming_History_Audio_*.json from Spotify Privacy Settings.',
   readingHint: 'Upload a Goodreads (goodreads_library_export.csv) or Letterboxd (diary.csv / watched.csv) CSV export.',
   fitnessHint: 'Upload a Strava (activities.csv) or Apple Health (export.xml) activity export.',
+  exportZipButton: 'All Slides (PNG ZIP)',
+  exportAudioLabel: 'Video Audio Track',
+  exportAudioNone: 'Silent',
+  exportAudioSfx: 'Transition SFX',
+  exportAudioFile: 'Audio File',
+  exportAudioPick: 'Choose audio file (.mp3, .wav, .m4a)',
 };
 
 export default en;

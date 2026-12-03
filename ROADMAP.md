@@ -53,12 +53,12 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Fitness Activity Parser**: Parse Strava / Apple Health CSV/XML exports for distance, elevation, and active streak slides
 - [x] **GitHub GraphQL PAT Mode**: Optional in-memory personal access token for 365-day contribution heatmaps and private repo totals
 
-## v0.8.0 — Audio-Muxed Video and Batch Export
+## v0.8.0 — Audio-Muxed Video and Batch Export (Completed)
 
-- [ ] **Audio Track in MP4 Export**: Mux synthesized Web Audio transitions or a user-selected local audio track into `mp4-muxer` (`aac` / `opus`)
-- [ ] **OffscreenCanvas Worker Export**: Move 1080x1920 60fps Canvas rendering and `VideoEncoder` into a Web Worker to keep the main thread responsive
-- [ ] **WebM / GIF Fallback**: Provide MediaRecorder WebM or quantized GIF export for browsers without WebCodecs H.264 support
-- [ ] **Batch Slide PNG ZIP**: Export every slide as an individual 1080x1920 PNG in a single `.zip` archive
+- [x] **Audio Track in MP4 Export**: Mux synthesized Web Audio transitions or a user-selected local audio track into `mp4-muxer` (`aac` / `opus`)
+- [x] **OffscreenCanvas Worker Export**: Move 1080x1920 60fps Canvas rendering and `VideoEncoder` into a Web Worker to keep the main thread responsive
+- [x] **WebM / GIF Fallback**: Provide MediaRecorder WebM export for browsers without WebCodecs H.264 support
+- [x] **Batch Slide PNG ZIP**: Export every slide as an individual 1080x1920 PNG in a single `.zip` archive
 
 ## v0.9.0 — Bundle Optimization and Automated Testing
 

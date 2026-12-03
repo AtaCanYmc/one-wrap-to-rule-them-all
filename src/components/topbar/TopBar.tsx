@@ -8,7 +8,8 @@ import { copyShareUrl } from '../../utils/shareUrl';
 import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
 
 export function TopBar() {
-  const { project, locale, selectSample, setTheme, setLocale, setEditorOpen } = useWrapStore();
+  const { project, locale, soundEnabled, selectSample, setTheme, setLocale, setEditorOpen } =
+    useWrapStore();
   const t = TRANSLATIONS[locale];
   const samples = getSampleWraps(locale);
   const [copied, setCopied] = useState(false);
@@ -26,13 +27,16 @@ export function TopBar() {
     if (exportProgress !== null) return;
     setExportProgress(0);
     try {
-      const { exportProjectToMp4 } = await import('../../engine/exportMp4');
-      const blob = await exportProjectToMp4(project, setExportProgress);
+      const { exportProjectToVideo } = await import('../../engine/exportMp4');
+      const result = await exportProjectToVideo(project, {
+        audioMode: soundEnabled ? 'sfx' : 'none',
+        onProgress: setExportProgress,
+      });
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(result.blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `onewrap-${safeId}.mp4`;
+      link.download = `onewrap-${safeId}.${result.extension}`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {

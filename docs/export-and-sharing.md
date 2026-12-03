@@ -20,9 +20,15 @@ OneWrap keeps all sharing and media generation client-side.
 - Loaded via dynamic `import()` from Step 4 (`Export`) in `QuickEditorDrawer.tsx` (`exportOgCard` lazy chunk).
 - Renders a `1200x630` Canvas 2D PNG using `resolveTheme(project.themeId, project.customTheme)`, `project.title`, optional `project.brandKit` name and logo, and up to 3 highlight stats.
 
-## 4. Client-Side MP4 Export (`src/engine/exportMp4.ts`)
+## 4. Client-Side Video Export (`src/engine/exportMp4.ts`, `src/engine/exportWorker.ts`, `src/engine/exportWebm.ts`)
 
 - Loaded via dynamic `import()` from `TopBar.tsx` and `QuickEditorDrawer.tsx` (`exportMp4` lazy chunk, keeping `mp4-muxer` out of the main bundle).
-- Renders every slide at `1080x1920` and `60` fps on Canvas 2D, including `BackgroundMesh`, top progress bars, all 6 slide archetypes, and optional `brandKit.name` watermark.
-- Encodes H.264 via WebCodecs `VideoEncoder` (`avc1.640028` with `avc1.420028` fallback, `6_000_000` bps) into `mp4-muxer` (`ArrayBufferTarget`, `fastStart: 'in-memory'`).
-- Closes each `VideoFrame` immediately after `encoder.encode(...)` and yields when `encoder.encodeQueueSize > 8`.
+- **OffscreenCanvas Web Worker**: `exportWorker.ts` renders every slide at `1080x1920` and `60` fps on `OffscreenCanvas` via `slideCanvas.ts`, keeping the main UI thread responsive.
+- **Video Encoding**: Encodes H.264 via WebCodecs `VideoEncoder` (`avc1.640028` with `avc1.420028` fallback, `6_000_000` bps) into `mp4-muxer` (`ArrayBufferTarget`, `fastStart: 'in-memory'`).
+- **Audio Track Muxing (`src/engine/exportAudio.ts`)**: Optionally renders synthesized Web Audio transition SFX or a user-selected local audio file (`.mp3`, `.wav`, `.m4a`, `.ogg` with 0.5s fade-out) via `OfflineAudioContext` (48 kHz stereo), transfers PCM buffers to the Worker, and muxes AAC-LC (`mp4a.40.2`) or Opus via `AudioEncoder`.
+- **WebM Fallback (`src/engine/exportWebm.ts`)**: Automatically falls back to `MediaRecorder` (`captureStream(30)` + `video/webm;codecs=vp9,opus` / `vp8,opus` / `video/webm`) on browsers without WebCodecs H.264 support.
+
+## 5. Batch Slide PNG ZIP (`src/engine/exportSlidesZip.ts`, `src/engine/zip.ts`)
+
+- Renders every slide in `project.slides` at its settled final frame (`1080x1920` PNG) using `slideCanvas.ts`.
+- Packs `01-hero.png`, `02-big-stat.png`, ... into a standard `STORE` `.zip` archive with CRC-32 using a zero-dependency writer (`src/engine/zip.ts`).

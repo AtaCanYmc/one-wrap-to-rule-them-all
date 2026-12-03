@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Archive,
   ArrowDown,
   ArrowUp,
   BookOpen,
@@ -29,6 +30,7 @@ import { copyShareUrl } from '../../utils/shareUrl';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceModal';
 import { SlideFormEditor } from './SlideFormEditor';
+import type { ExportAudioMode } from '../../engine/exportAudio';
 
 type StepIndex = 0 | 1 | 2 | 3;
 
@@ -59,6 +61,7 @@ export function QuickEditorDrawer() {
   const samples = getSampleWraps(locale);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<StepIndex>(0);
   const [jsonText, setJsonText] = useState('');
@@ -67,6 +70,9 @@ export function QuickEditorDrawer() {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [mp4Progress, setMp4Progress] = useState<number | null>(null);
+  const [zipLoading, setZipLoading] = useState(false);
+  const [audioMode, setAudioMode] = useState<ExportAudioMode>('sfx');
+  const [audioFile, setAudioFile] = useState<File | null>(null);
 
   const activeTheme = resolveTheme(project.themeId, project.customTheme);
   const activeFont: CustomTheme['fontStyle'] =
@@ -199,19 +205,44 @@ export function QuickEditorDrawer() {
     setError(null);
     setMp4Progress(0);
     try {
-      const { exportProjectToMp4 } = await import('../../engine/exportMp4');
-      const blob = await exportProjectToMp4(project, setMp4Progress);
+      const { exportProjectToVideo } = await import('../../engine/exportMp4');
+      const result = await exportProjectToVideo(project, {
+        audioMode,
+        audioFile,
+        onProgress: setMp4Progress,
+      });
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(result.blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `onewrap-${safeId}.mp4`;
+      link.download = `onewrap-${safeId}.${result.extension}`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.mp4Error);
     } finally {
       setMp4Progress(null);
+    }
+  };
+
+  const handleExportZip = async () => {
+    if (zipLoading) return;
+    setError(null);
+    setZipLoading(true);
+    try {
+      const { exportSlidesToZip } = await import('../../engine/exportSlidesZip');
+      const blob = await exportSlidesToZip(project);
+      const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `onewrap-${safeId}-slides.zip`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.ogCardError);
+    } finally {
+      setZipLoading(false);
     }
   };
 
@@ -674,7 +705,56 @@ export function QuickEditorDrawer() {
           )}
 
           {step === 3 && (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
+              <div className="space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.exportAudioLabel}
+                </label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'none', label: t.exportAudioNone },
+                      { id: 'sfx', label: t.exportAudioSfx },
+                      { id: 'file', label: t.exportAudioFile },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setAudioMode(opt.id)}
+                      className={`min-h-9 rounded-lg border px-2 text-[11px] font-semibold transition ${
+                        audioMode === opt.id
+                          ? 'border-lime-300 bg-lime-300/15 text-lime-200'
+                          : 'border-white/10 bg-black/30 text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {audioMode === 'file' && (
+                  <div className="pt-1">
+                    <input
+                      ref={audioInputRef}
+                      type="file"
+                      accept="audio/*"
+                      onChange={(e) => {
+                        setAudioFile(e.target.files?.[0] ?? null);
+                        e.target.value = '';
+                      }}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => audioInputRef.current?.click()}
+                      className="min-h-9 w-full truncate rounded-lg border border-dashed border-white/20 bg-black/30 px-2.5 text-[11px] text-zinc-300 hover:border-lime-300/60"
+                    >
+                      {audioFile ? audioFile.name : t.exportAudioPick}
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={handleDownloadOgCard}
@@ -682,6 +762,20 @@ export function QuickEditorDrawer() {
               >
                 <ImageIcon className="h-4 w-4" />
                 <span>{t.ogCardButton}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportZip}
+                disabled={zipLoading}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-white/10 disabled:opacity-60"
+              >
+                {zipLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Archive className="h-4 w-4" />
+                )}
+                <span>{t.exportZipButton}</span>
               </button>
 
               <button

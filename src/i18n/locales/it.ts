@@ -93,6 +93,12 @@ const it: Messages = {
   spotifyHint: 'Carica StreamingHistory*.json o Streaming_History_Audio_*.json dalle impostazioni sulla privacy di Spotify.',
   readingHint: 'Carica un export CSV di Goodreads (goodreads_library_export.csv) o Letterboxd (diary.csv / watched.csv).',
   fitnessHint: 'Carica un export attività di Strava (activities.csv) o Apple Health (export.xml).',
+  exportZipButton: 'Tutte le slide (PNG ZIP)',
+  exportAudioLabel: 'Traccia audio video',
+  exportAudioNone: 'Muto',
+  exportAudioSfx: 'Effetti transizione',
+  exportAudioFile: 'File audio',
+  exportAudioPick: 'Scegli file audio (.mp3, .wav)',
 };
 
 export default it;

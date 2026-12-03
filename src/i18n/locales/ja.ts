@@ -92,6 +92,12 @@ const ja: Messages = {
   spotifyHint: 'Spotify のプライバシー設定から取得した StreamingHistory*.json または Streaming_History_Audio_*.json をアップロードしてください。',
   readingHint: 'Goodreads (goodreads_library_export.csv) または Letterboxd (diary.csv / watched.csv) の CSV をアップロードしてください。',
   fitnessHint: 'Strava (activities.csv) または Apple Health (export.xml) のエクスポートをアップロードしてください。',
+  exportZipButton: '全スライド (PNG ZIP)',
+  exportAudioLabel: '動画オーディオトラック',
+  exportAudioNone: '無音',
+  exportAudioSfx: 'トランジション効果音',
+  exportAudioFile: '音声ファイル',
+  exportAudioPick: '音声ファイルを選択 (.mp3, .wav)',
 };
 
 export default ja;
