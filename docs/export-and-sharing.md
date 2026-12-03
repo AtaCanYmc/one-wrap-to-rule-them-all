@@ -34,3 +34,10 @@ OneWrap keeps all sharing and media generation client-side.
 
 - Renders every slide in `project.slides` at its settled final frame (`1080x1920` PNG) using `slideCanvas.ts`.
 - Packs `01-hero.png`, `02-big-stat.png`, ... into a standard `STORE` `.zip` archive with CRC-32 using a zero-dependency writer (`src/engine/zip.ts`).
+
+## 6. Embed Mode (`?embed=1`), Template Packs & Short-Link Backend
+
+- **Embed Mode (`src/utils/shareUrl.ts`, `src/App.tsx`)**: Visiting `/?embed=1#wrap=...` hides `TopBar`, `QuickEditorDrawer`, and `SafeZoneOverlay`, rendering only the chromeless 9:16 `StoryPlayer`. `copyEmbedCode()` generates a ready-to-paste `<iframe>` snippet.
+- **Portable Template Packs (`src/utils/templatePack.ts`)**: Exports and imports standalone `.onewrap.json` files validated against `TemplatePackSchema`.
+- **Optional Short-Link Backend (`edge/shortlink/worker.ts`)**: When `VITE_SHORTLINK_API_URL` is configured and a `#wrap=` hash exceeds `2,000` characters, `copyShareUrl()` posts the project to `/shorten` and shares `?s=<id>`; `useWrapStore.ts` hydrates `?s=` on load.
+- **Social Safe-Zone Preview Mask (`src/components/player/SafeZoneOverlay.tsx`)**: Toggleable via `TopBar`, Step 4 (`Export`), or `G` key (`universal`, `reels`, `tiktok`, `shorts`). Strictly isolated to `src/components/player/` and never rendered in exported videos or PNGs.

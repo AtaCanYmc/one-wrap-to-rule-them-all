@@ -95,3 +95,45 @@ Every slide shares these base fields:
 | `handle` | `string` | `1..80` chars |
 | `stats` | `array` | `2..6` items of `{ label: 1..40, value: 1..40 }` |
 | `footerNote` | `string` | Optional, max `120` chars |
+
+### `heatmap`
+
+| Field | Type | Constraints |
+| :--- | :--- | :--- |
+| `title` | `string` | `1..120` chars |
+| `subtitle` | `string` | Optional, max `180` chars |
+| `variant` | `enum` | `'calendar' \| 'weekly-hours' \| 'monthly'` (default `'calendar'`) |
+| `columns` | `number` | Integer `4..53` |
+| `rows` | `number` | Integer `1..31` |
+| `levels` | `number[]` | `4..371` quantized integers `0..4` |
+| `peakCell` | `object` | Optional `{ index: 0..370, label: 1..80 }` |
+| `legendLow` | `string` | Max `24` chars (default `'Az'`) |
+| `legendHigh` | `string` | Max `24` chars (default `'Çok'`) |
+| `footnote` | `string` | Optional, max `140` chars |
+
+### `sparkline`
+
+| Field | Type | Constraints |
+| :--- | :--- | :--- |
+| `title` | `string` | `1..120` chars |
+| `headlineValue` | `string` | `1..32` chars |
+| `unit` | `string` | Optional, max `24` chars |
+| `points` | `number[]` | `3..90` `.finite()` values |
+| `startLabel` | `string` | Max `24` chars |
+| `endLabel` | `string` | Max `24` chars |
+| `peakLabel` | `string` | Optional, max `64` chars |
+| `deltaBadge` | `string` | Optional, max `24` chars |
+| `fillArea` | `boolean` | Default `true` |
+| `smooth` | `boolean` | Default `true` |
+
+## TemplatePackSchema (`.onewrap.json`)
+
+| Field | Type | Constraints |
+| :--- | :--- | :--- |
+| `format` | `literal` | `'onewrap-pack'` |
+| `version` | `literal` | `1` |
+| `name` | `string` | `1..80` chars |
+| `themeId` | `ThemeIdSchema` | One of the 8 preset theme IDs |
+| `customTheme` | `CustomThemeSchema` | Optional |
+| `brandKit` | `BrandKitSchema` | Optional |
+| `slides` | `SlideSchema[]` | `1..20` slides |

@@ -1,6 +1,6 @@
 # Importers and Data Sources
 
-Step 1 (`Data`) in `QuickEditorDrawer.tsx` opens `QuickSourceModal.tsx` for four client-side input pipelines.
+Step 1 (`Data`) in `QuickEditorDrawer.tsx` provides a compact 2-column grid of source buttons (`GitHub`, `WhatsApp`, `Metin (AI)`, `Spotify`, `Kitap / Film`, `Strava / Health`, and `CSV / JSON`) backed by `QuickSourceModal.tsx`.
 
 ## 1. GitHub Wrapped (`src/utils/githubWrap.ts`)
 
@@ -13,17 +13,17 @@ Step 1 (`Data`) in `QuickEditorDrawer.tsx` opens `QuickSourceModal.tsx` for four
 Limits and behavior:
 
 - Unauthenticated GitHub REST API requests are limited to `60` requests per hour per IP (`403` surfaces a rate-limit message; `404` surfaces a user-not-found message).
-- Optional **GitHub GraphQL PAT Mode**: When an in-memory Personal Access Token (`pat`) is provided, `fetchGithubWrap` queries `https://api.github.com/graphql` for 365-day contribution totals, longest streak, and public vs private repo counts. The PAT is cleared when the modal closes.
+- Optional **GitHub GraphQL PAT Mode**: When an in-memory Personal Access Token (`pat`) is provided, `fetchGithubWrap` queries `https://api.github.com/graphql` for 365-day contribution totals, a quantized 53×7 `heatmap` slide, longest streak, and public vs private repo counts. The PAT is cleared when the modal closes.
 - Generates a 6-slide `WrapProject` (`hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`) and populates `brandKit` with `@login` and `avatar_url`.
 
 ## 2. WhatsApp `.txt` Parser (`src/utils/importers.ts`)
 
 `parseWhatsAppExport(text, filename, themeId)` processes exported `.txt` chat logs locally in the browser:
 
-- Enforces `MAX_IMPORT_BYTES = 5 MB`.
+- Enforces `MAX_IMPORT_BYTES = 20 MB`.
 - Matches both `[date, HH:MM(:SS) AM/PM] Sender: message` and `date, HH:MM - Sender: message` formats.
 - Skips media/deleted placeholder lines (`omitted`, `medya dahil edilmedi`, `silindi`, `deleted`).
-- Builds a 24-hour activity histogram, calculates daytime (`06:00-18:00`) vs nighttime (`18:00-06:00`) percentages, and extracts the top 5 words (`>= 4` Unicode letters, excluding Turkish and English stopwords).
+- Builds a 24-hour activity histogram (`sparkline` slide), calculates daytime (`06:00-18:00`) vs nighttime (`18:00-06:00`) percentages, and extracts the top 5 words (`>= 4` Unicode letters, excluding Turkish and English stopwords).
 
 ## 3. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
 
