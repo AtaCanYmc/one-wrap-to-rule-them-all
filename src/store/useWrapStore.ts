@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { SAMPLE_WRAPS } from '../data/sampleWraps';
-import type { Slide, ThemeId, WrapProject } from '../schema/wrap.schema';
+import type { CustomTheme, Slide, ThemeId, WrapProject } from '../schema/wrap.schema';
 import { decodeWrapFromHash, encodeWrapToHash } from '../utils/shareUrl';
 import { detectInitialLocale, type Locale } from '../i18n/translations';
 
@@ -16,6 +16,7 @@ interface WrapState {
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   selectSample: (sampleId: string) => void;
   setTheme: (themeId: ThemeId) => void;
+  setCustomTheme: (customTheme?: CustomTheme) => void;
   setLocale: (locale: Locale) => void;
   setActiveSlideIndex: (index: number) => void;
   nextSlide: () => void;
@@ -76,7 +77,13 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   },
 
   setTheme: (themeId) => {
-    const updated: WrapProject = { ...get().project, themeId };
+    const updated: WrapProject = { ...get().project, themeId, customTheme: undefined };
+    syncUrlHash(updated);
+    set({ project: updated });
+  },
+
+  setCustomTheme: (customTheme) => {
+    const updated: WrapProject = { ...get().project, customTheme };
     syncUrlHash(updated);
     set({ project: updated });
   },

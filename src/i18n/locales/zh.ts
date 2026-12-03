@@ -39,6 +39,14 @@ const zh: Messages = {
   downloadPng: '下载 PNG',
   preparing: '准备中...',
   downloaded: '已下载',
+  importLabel: '导入文件 (CSV / JSON / WhatsApp .txt)',
+  importButton: '选择文件',
+  importSuccess: '已在浏览器本地解析文件。',
+  importError: '无法导入文件。',
+  customThemeLabel: '自定义主题',
+  bgLabel: '背景',
+  accentLabel: '强调色',
+  resetTheme: '重置',
 };
 
 export default zh;

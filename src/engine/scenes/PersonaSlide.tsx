@@ -28,7 +28,8 @@ export function PersonaSlide({ slide, theme }: Props) {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45 }}
-          className={`inline-block rounded-xl px-3.5 py-1.5 text-xs font-black uppercase tracking-widest ${theme.badgeStyle}`}
+          className="inline-block rounded-xl px-3.5 py-1.5 text-xs font-black uppercase tracking-widest"
+          style={{ backgroundColor: theme.accent, color: theme.accentText }}
         >
           {slide.archetype}
         </motion.div>

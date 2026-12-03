@@ -1,4 +1,4 @@
-import type { ThemeId } from './wrap.schema';
+import type { CustomTheme, ThemeId } from './wrap.schema';
 
 export interface ThemeConfig {
   id: ThemeId;
@@ -85,3 +85,34 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
 };
 
 export const THEME_LIST = Object.values(THEMES);
+
+const FONT_PRESETS: Record<CustomTheme['fontStyle'], { display: string; body: string }> = {
+  sans: { display: 'font-sans tracking-tight font-black', body: 'font-sans' },
+  serif: { display: 'font-serif tracking-tight font-bold', body: 'font-sans' },
+  mono: { display: 'font-mono tracking-tighter font-black uppercase', body: 'font-mono' },
+};
+
+function getContrastText(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.6 ? '#090910' : '#f8fafc';
+}
+
+export function resolveTheme(themeId: ThemeId, custom?: CustomTheme): ThemeConfig {
+  const base = THEMES[themeId];
+  if (!custom) return base;
+
+  const fonts = FONT_PRESETS[custom.fontStyle];
+  return {
+    ...base,
+    bgBase: custom.bgBase,
+    accent: custom.accent,
+    accentText: getContrastText(custom.accent),
+    meshColors: [custom.accent, base.meshColors[1], base.meshColors[2]],
+    cardBorder: `${custom.accent}4d`,
+    fontDisplay: fonts.display,
+    fontBody: fonts.body,
+  };
+}

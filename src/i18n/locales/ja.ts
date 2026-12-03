@@ -39,6 +39,14 @@ const ja: Messages = {
   downloadPng: 'PNGで保存',
   preparing: '準備中...',
   downloaded: '保存完了',
+  importLabel: 'ファイル読込 (CSV / JSON / WhatsApp .txt)',
+  importButton: 'ファイルを選択',
+  importSuccess: 'ブラウザ内で解析しました。',
+  importError: 'ファイルを読み込めませんでした。',
+  customThemeLabel: 'カスタムテーマ',
+  bgLabel: '背景',
+  accentLabel: 'アクセント',
+  resetTheme: 'リセット',
 };
 
 export default ja;

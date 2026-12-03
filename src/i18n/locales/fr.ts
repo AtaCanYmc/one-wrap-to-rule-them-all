@@ -39,6 +39,14 @@ const fr: Messages = {
   downloadPng: 'Télécharger PNG',
   preparing: 'Préparation...',
   downloaded: 'Téléchargé',
+  importLabel: 'Importer un fichier (CSV / JSON / WhatsApp .txt)',
+  importButton: 'Choisir un fichier',
+  importSuccess: 'Fichier analysé localement.',
+  importError: "Impossible d'importer le fichier.",
+  customThemeLabel: 'Thème personnalisé',
+  bgLabel: 'Fond',
+  accentLabel: 'Accent',
+  resetTheme: 'Réinitialiser',
 };
 
 export default fr;

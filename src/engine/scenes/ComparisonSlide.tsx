@@ -40,7 +40,8 @@ export function ComparisonSlide({ slide, theme }: Props) {
           <motion.span
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-black ${theme.badgeStyle}`}
+            className="whitespace-nowrap rounded-full px-3 py-1 text-xs font-black"
+            style={{ backgroundColor: theme.accent, color: theme.accentText }}
           >
             {slide.deltaLabel}
           </motion.span>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { THEMES } from '../../schema/themes';
+import { resolveTheme } from '../../schema/themes';
 import { useWrapStore } from '../../store/useWrapStore';
 import { BackgroundMesh } from '../../engine/BackgroundMesh';
 import { SlideRenderer } from '../../engine/scenes/SlideRenderer';
@@ -24,7 +24,7 @@ export function StoryPlayer() {
     toggleSound,
   } = useWrapStore();
 
-  const theme = THEMES[project.themeId];
+  const theme = resolveTheme(project.themeId, project.customTheme);
   const t = TRANSLATIONS[locale];
   const activeSlide = project.slides[activeSlideIndex] ?? project.slides[0];
   const beatPulse = useBeatSync(116, soundEnabled && isPlaying);

@@ -39,6 +39,14 @@ const es: Messages = {
   downloadPng: 'Descargar PNG',
   preparing: 'Preparando...',
   downloaded: 'Descargado',
+  importLabel: 'Importar archivo (CSV / JSON / WhatsApp .txt)',
+  importButton: 'Elegir archivo',
+  importSuccess: 'Archivo procesado localmente.',
+  importError: 'No se pudo importar el archivo.',
+  customThemeLabel: 'Tema personalizado',
+  bgLabel: 'Fondo',
+  accentLabel: 'Acento',
+  resetTheme: 'Restablecer',
 };
 
 export default es;

@@ -1,5 +1,5 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import { THEMES, type ThemeConfig } from '../schema/themes';
+import { resolveTheme, type ThemeConfig } from '../schema/themes';
 import type { Slide, WrapProject } from '../schema/wrap.schema';
 
 const WIDTH = 1080;
@@ -434,7 +434,7 @@ export async function exportProjectToMp4(
     throw new Error('Canvas 2D bağlamı oluşturulamadı.');
   }
 
-  const theme = THEMES[project.themeId];
+  const theme = resolveTheme(project.themeId, project.customTheme);
   const slideFrameCounts = project.slides.map((s) =>
     Math.max(1, Math.round((s.durationMs / 1000) * FPS))
   );

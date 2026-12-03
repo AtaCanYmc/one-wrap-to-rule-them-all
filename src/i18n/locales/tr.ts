@@ -40,6 +40,14 @@ const tr: Messages = {
   downloadPng: 'PNG Olarak İndir',
   preparing: 'Hazırlanıyor...',
   downloaded: 'İndirildi',
+  importLabel: 'Dosyadan İçe Aktar (CSV / JSON / WhatsApp .txt)',
+  importButton: 'Dosya Seç',
+  importSuccess: 'Dosya tarayıcıda işlendi.',
+  importError: 'Dosya içe aktarılamadı.',
+  customThemeLabel: 'Özel Tema',
+  bgLabel: 'Arka Plan',
+  accentLabel: 'Vurgu',
+  resetTheme: 'Sıfırla',
 };
 
 export default tr;

@@ -40,6 +40,14 @@ const ru: Messages = {
   downloadPng: 'Скачать PNG',
   preparing: 'Подготовка...',
   downloaded: 'Скачано',
+  importLabel: 'Импорт файла (CSV / JSON / WhatsApp .txt)',
+  importButton: 'Выбрать файл',
+  importSuccess: 'Файл обработан локально.',
+  importError: 'Не удалось импортировать файл.',
+  customThemeLabel: 'Своя тема',
+  bgLabel: 'Фон',
+  accentLabel: 'Акцент',
+  resetTheme: 'Сброс',
 };
 
 export default ru;

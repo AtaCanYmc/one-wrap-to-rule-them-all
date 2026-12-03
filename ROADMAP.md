@@ -19,11 +19,11 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Web Audio Layer**: Optional transition sound effects and beat-synced timing hooks
 - [x] **Comparison Slide**: Add a `comparison` slide archetype for percentage and before/after metrics
 
-## v0.3.0 — Client-Side Data Parsers
+## v0.3.0 — Client-Side Data Parsers (Completed)
 
-- [ ] **CSV / JSON Importer**: Parse bank statements or tabular exports locally in the browser without server uploads
-- [ ] **Chat Export Parser**: Extract message counts, active hours, and top words from WhatsApp `.txt` exports
-- [ ] **Custom Theme Builder**: Allow users to customize background, accent, and typography tokens
+- [x] **CSV / JSON Importer**: Parse bank statements or tabular exports locally in the browser without server uploads
+- [x] **Chat Export Parser**: Extract message counts, active hours, and top words from WhatsApp `.txt` exports
+- [x] **Custom Theme Builder**: Allow users to customize background, accent, and typography tokens
 
 ## v0.4.0 — Sharing and Team Kits
 

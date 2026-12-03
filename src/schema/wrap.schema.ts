@@ -9,6 +9,16 @@ export const ThemeIdSchema = z.enum([
 
 export type ThemeId = z.infer<typeof ThemeIdSchema>;
 
+const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+export const CustomThemeSchema = z.object({
+  bgBase: HexColorSchema,
+  accent: HexColorSchema,
+  fontStyle: z.enum(['sans', 'serif', 'mono']),
+});
+
+export type CustomTheme = z.infer<typeof CustomThemeSchema>;
+
 const BaseSlideSchema = z.object({
   id: z.string().min(1).max(64),
   durationMs: z.number().int().min(1500).max(30000).default(5500),
@@ -90,6 +100,7 @@ export const WrapProjectSchema = z.object({
   id: z.string().min(1).max(64),
   title: z.string().min(1).max(120),
   themeId: ThemeIdSchema,
+  customTheme: CustomThemeSchema.optional(),
   slides: z.array(SlideSchema).min(1).max(20),
 });
 

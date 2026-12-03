@@ -51,4 +51,12 @@ export interface Messages {
   downloadPng: string;
   preparing: string;
   downloaded: string;
+  importLabel: string;
+  importButton: string;
+  importSuccess: string;
+  importError: string;
+  customThemeLabel: string;
+  bgLabel: string;
+  accentLabel: string;
+  resetTheme: string;
 }

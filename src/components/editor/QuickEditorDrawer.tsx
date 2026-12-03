@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { SAMPLE_WRAPS } from '../../data/sampleWraps';
-import { THEME_LIST } from '../../schema/themes';
-import { WrapProjectSchema, type Slide } from '../../schema/wrap.schema';
+import { resolveTheme, THEME_LIST } from '../../schema/themes';
+import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
+import { importFileToWrap } from '../../utils/importers';
 import { TRANSLATIONS } from '../../i18n/translations';
 
 export function QuickEditorDrawer() {
@@ -16,6 +17,7 @@ export function QuickEditorDrawer() {
     setProject,
     selectSample,
     setTheme,
+    setCustomTheme,
     addSlide,
     removeSlide,
     setActiveSlideIndex,
@@ -26,9 +28,20 @@ export function QuickEditorDrawer() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [jsonText, setJsonText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [promptText, setPromptText] = useState('');
   const [promptLoading, setPromptLoading] = useState(false);
   const [promptStatus, setPromptStatus] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+
+  const activeTheme = resolveTheme(project.themeId, project.customTheme);
+  const activeFont: CustomTheme['fontStyle'] =
+    project.customTheme?.fontStyle ??
+    (project.themeId === 'editorial-noir'
+      ? 'serif'
+      : project.themeId === 'cyber-brutalism'
+        ? 'mono'
+        : 'sans');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -107,6 +120,21 @@ export function QuickEditorDrawer() {
     }
   };
 
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportStatus(null);
+    setError(null);
+    try {
+      const imported = await importFileToWrap(file, project.themeId);
+      setProject(imported);
+      setImportStatus(t.importSuccess);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.importError);
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -161,6 +189,28 @@ export function QuickEditorDrawer() {
 
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              {t.importLabel}
+            </label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,.json,.txt"
+              onChange={handleFileImport}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-9"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>{t.importButton}</span>
+            </button>
+            {importStatus && <p className="text-[11px] text-lime-300">{importStatus}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
               {t.samplesLabel}
             </label>
             <div className="grid grid-cols-1 gap-2">
@@ -198,6 +248,77 @@ export function QuickEditorDrawer() {
                   }`}
                 >
                   {t.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                {t.customThemeLabel}
+              </label>
+              {project.customTheme && (
+                <button
+                  type="button"
+                  onClick={() => setCustomTheme(undefined)}
+                  className="text-[11px] font-medium text-zinc-400 hover:text-white"
+                >
+                  {t.resetTheme}
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
+                <span>{t.bgLabel}</span>
+                <input
+                  type="color"
+                  value={activeTheme.bgBase}
+                  onChange={(e) =>
+                    setCustomTheme({
+                      bgBase: e.target.value,
+                      accent: activeTheme.accent,
+                      fontStyle: activeFont,
+                    })
+                  }
+                  className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+              </label>
+              <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
+                <span>{t.accentLabel}</span>
+                <input
+                  type="color"
+                  value={activeTheme.accent}
+                  onChange={(e) =>
+                    setCustomTheme({
+                      bgBase: activeTheme.bgBase,
+                      accent: e.target.value,
+                      fontStyle: activeFont,
+                    })
+                  }
+                  className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(['sans', 'serif', 'mono'] as const).map((font) => (
+                <button
+                  key={font}
+                  type="button"
+                  onClick={() =>
+                    setCustomTheme({
+                      bgBase: activeTheme.bgBase,
+                      accent: activeTheme.accent,
+                      fontStyle: font,
+                    })
+                  }
+                  className={`min-h-11 rounded-xl border text-xs font-semibold uppercase transition sm:min-h-9 ${
+                    activeFont === font
+                      ? 'border-lime-300 bg-lime-300/10 text-lime-200'
+                      : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                  }`}
+                >
+                  {font}
                 </button>
               ))}
             </div>

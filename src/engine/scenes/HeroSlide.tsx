@@ -27,7 +27,8 @@ export function HeroSlide({ slide, theme, locale = 'tr' }: Props) {
           </span>
         )}
         <span
-          className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${theme.badgeStyle}`}
+          className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
+          style={{ backgroundColor: theme.accent, color: theme.accentText }}
         >
           {slide.badge}
         </span>
