@@ -13,6 +13,7 @@ export const LOCALES: Array<{ id: Locale; label: string }> = [
 ];
 
 export interface Messages {
+  aiChat: AiChatMessages;
   npm: NpmMessages;
   pypi: PypiMessages;
   selectSample: string;
@@ -57,6 +58,7 @@ export interface Messages {
   importButton: string;
   importSuccess: string;
   importError: string;
+  importTooLarge: string;
   customThemeLabel: string;
   bgLabel: string;
   accentLabel: string;
@@ -132,6 +134,65 @@ export interface Messages {
   soundtrackLabel: string;
   soundtrackAuto: string;
   soundtrackOff: string;
+}
+
+export interface AiChatMessages {
+  title: string;
+  uploadTab: string;
+  askTab: string;
+  uploadSummary: string;
+  chatgptInstructions: string;
+  claudeInstructions: string;
+  geminiInstructions: string;
+  uploadLabel: string;
+  uploadButton: string;
+  fileTooLarge: string;
+  clipboardError: string;
+  unsupportedExport: string;
+  malformedExport: string;
+  noMessages: string;
+  promptCopy: string;
+  promptCopied: string;
+  responseLabel: string;
+  responsePlaceholder: string;
+  buildWrap: string;
+  buildLoading: string;
+  privacyNote: string;
+  emptyResponse: string;
+  invalidJson: string;
+  privateContent: string;
+  heroKicker: string;
+  projectTitle: string;
+  heroSubtitle: string;
+  promptKicker: string;
+  promptUnit: string;
+  promptLabel: string;
+  wordRatio: string;
+  activityKicker: string;
+  activityTitle: string;
+  daytime: string;
+  nighttime: string;
+  peakHour: string;
+  topicKicker: string;
+  topicTitle: string;
+  topicMentions: string;
+  noTopic: string;
+  personaKicker: string;
+  midnightArchitect: string;
+  relentlessDebugger: string;
+  promptPolymath: string;
+  personaDescription: string;
+  traitCurious: string;
+  traitConsistent: string;
+  traitAnalytical: string;
+  summaryKicker: string;
+  summaryTitle: string;
+  conversationsLabel: string;
+  promptsLabel: string;
+  peakHourLabel: string;
+  topTopicLabel: string;
+  longestThreadLabel: string;
+  privacyFooter: string;
 }
 
 export interface NpmMessages {

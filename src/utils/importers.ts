@@ -1,5 +1,8 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
+import type { Locale } from '../i18n/types';
+import { loadLocaleMessages } from '../i18n/translations';
 import { parseTemplatePackToProject } from './templatePack';
+import { tryParseAiChatExport } from './aiChatImporters';
 import {
   parseAppleHealthXml,
   tryParseGoodreadsOrLetterboxd,
@@ -423,13 +426,25 @@ export function parseWhatsAppExport(
   });
 }
 
-export async function importFileToWrap(file: File, themeId: ThemeId): Promise<WrapProject> {
-  if (file.size > MAX_IMPORT_BYTES) {
-    throw new Error('Dosya boyutu 20 MB sınırını aşıyor.');
-  }
-
-  const text = await file.text();
+export async function importFileToWrap(
+  file: File,
+  themeId: ThemeId,
+  locale: Locale = 'tr'
+): Promise<WrapProject> {
   const lower = file.name.toLowerCase();
+  const messages = await loadLocaleMessages(locale);
+  if (lower.endsWith('.json')) {
+    if (file.size > 25 * 1024 * 1024) throw new Error(messages.aiChat.fileTooLarge);
+    const text = await file.text();
+    const aiChatProject = await tryParseAiChatExport(text, themeId, locale);
+    if (aiChatProject) return aiChatProject;
+    if (file.size > MAX_IMPORT_BYTES) throw new Error(messages.importTooLarge);
+    return parseTabularImport(text, file.name, themeId);
+  }
+  if (file.size > MAX_IMPORT_BYTES) {
+    throw new Error(messages.importTooLarge);
+  }
+  const text = await file.text();
   if (lower.endsWith('.txt')) {
     return parseWhatsAppExport(text, file.name, themeId);
   }

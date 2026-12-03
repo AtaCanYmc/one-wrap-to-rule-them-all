@@ -4,14 +4,32 @@
 
 ## Core Capabilities
 
-- **6 Validated Slide Types**: `hero`, `big-stat`, `comparison`, `top-list`, `persona`, and `summary`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
-- **4 Theme Presets + Custom Theme Builder**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, plus custom background, accent, and typography tokens (`src/schema/themes.ts`).
+- **8 Validated Slide Types**: `hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`, `heatmap`, and `sparkline`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
+- **8 Theme Presets + Custom Theme Builder**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, `swiss-crimson`, `matcha-studio`, `terracotta-warm`, and `cobalt-gold`, plus custom background, accent, and typography tokens (`src/schema/themes.ts`).
 - **Brand / Team Kits**: Custom team name, 64x64 downscaled logo upload, and 3 corporate palettes rendered in both the player and MP4 exports.
 - **Zero-Server URL Sharing & Importers**: Projects compress into `#wrap=` URL fragments via `lz-string`; CSV/JSON and WhatsApp `.txt` files parse locally in the browser (`src/utils/importers.ts`).
 - **Prompt-to-Wrap**: Converts free-form text into a validated `WrapProject` via `VITE_LLM_API_URL` or a deterministic local fallback (`src/utils/promptToWrap.ts`).
 - **Client-Side Exports**: 2x PNG summary cards (`html-to-image`), 1200x630 PNG OG cards (`src/engine/exportOgCard.ts`), and 1080x1920 60fps MP4 videos (`src/engine/exportMp4.ts` via WebCodecs + `mp4-muxer`).
 - **9-Language UI**: Runtime locale switcher for `tr`, `en`, `de`, `fr`, `es`, `it`, `ru`, `zh`, and `ja` (`src/i18n/`).
 - **Offline PWA**: Built with `vite-plugin-pwa` (Workbox) for offline playback and editing.
+- **AI Chat Wrapped**: ChatGPT, Claude, and Gemini JSON exports are parsed locally. The generated recap contains aggregate metrics and allow-listed topic labels, not message excerpts.
+
+## WrapProject JSON Format
+
+Projects are validated by `WrapProjectSchema` in `src/schema/wrap.schema.ts`.
+
+- Top-level fields: `id` (1-64 characters), `title` (1-120), `themeId`, and `slides` (1-20 entries).
+- Optional project fields: `customTheme` (`bgBase`, `accent`, `fontStyle`), `brandKit` (`name`, optional `logoUrl`), and `soundPreset` (`auto`, `off`, `acid-pulse`, `noir-lofi`, `vapor-synth`, `cyber-arp`, or `matcha-ambient`).
+- Valid `themeId` values: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, `swiss-crimson`, `matcha-studio`, `terracotta-warm`, `cobalt-gold`.
+- Every slide has an `id` (1-64 characters), a `type`, optional `kicker` (up to 80), and optional `durationMs` integer from 1500 to 30000.
+- `hero`: `badge`, `title`, `subtitle`.
+- `big-stat`: finite numeric `value`, `unit`, `label`, and optional `comparison`.
+- `comparison`: `title`, `beforeLabel`, `beforeValue`, `afterLabel`, `afterValue`, `deltaLabel`, and finite `beforePercent`/`afterPercent` from 0 to 100.
+- `top-list`: `title` and 1-5 `items`, each with integer `rank`, `title`, `metric`, and optional `subtext`.
+- `persona`: `archetype`, `title`, `description`, and 1-6 `traits`.
+- `summary`: `title`, `handle`, and 2-6 `stats`, each with `label` and `value`.
+
+All strings must satisfy the field limits in `WrapProjectSchema`; numbers must be finite. AI Chat Wrapped uses the six recap types `hero`, `big-stat`, `comparison`, `top-list`, `persona`, and `summary`. Other valid project slides can also include `heatmap` and `sparkline`.
 
 ## Documentation
 

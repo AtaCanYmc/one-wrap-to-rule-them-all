@@ -19,6 +19,7 @@ import { fetchPyPIWrap } from '../../utils/pypiWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { fuseWraps } from '../../utils/fuseWraps';
+import { buildAskAiWrappedPrompt, parseAiJsonResponse } from '../../utils/aiPromptTemplate';
 import type { WrapProject } from '../../schema/wrap.schema';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { ImportTargetControl } from './ImportTargetControl';
@@ -27,6 +28,7 @@ export type QuickSourceMode =
   | 'github'
   | 'npm'
   | 'pypi'
+  | 'ai-chat'
   | 'whatsapp'
   | 'prompt'
   | 'import'
@@ -56,6 +58,9 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const [username, setUsername] = useState('');
   const [npmInput, setNpmInput] = useState('');
   const [pypiInput, setPypiInput] = useState('');
+  const [aiChatTab, setAiChatTab] = useState<'upload' | 'ask'>('upload');
+  const [aiChatResponse, setAiChatResponse] = useState('');
+  const [promptCopied, setPromptCopied] = useState(false);
   const [npmMode, setNpmMode] = useState<'maintainer' | 'package'>('maintainer');
   const [githubPat, setGithubPat] = useState('');
   const [promptText, setPromptText] = useState('');
@@ -89,7 +94,9 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
         ? 'npm'
         : mode === 'pypi'
           ? 'PyPI'
-        : mode === 'whatsapp'
+          : mode === 'ai-chat'
+            ? t.aiChat.title
+          : mode === 'whatsapp'
           ? 'WhatsApp'
           : mode === 'spotify'
             ? 'Spotify'
@@ -111,6 +118,11 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     });
   }, [importTarget, locale, pendingIncoming, project]);
 
+  const finishImport = () => {
+    if (dialogRef.current?.open) dialogRef.current.close();
+    onComplete();
+  };
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -121,6 +133,11 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       setDragging(false);
       setPendingIncoming(null);
       if (mode === 'npm') setNpmMode('maintainer');
+      if (mode === 'ai-chat') {
+        setAiChatTab('upload');
+        setAiChatResponse('');
+        setPromptCopied(false);
+      }
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -135,7 +152,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const receiveProject = (incoming: WrapProject, label: string) => {
     if (importTarget === 'replace') {
       mergeIncomingProject(incoming, label, 'replace');
-      onComplete();
+      finishImport();
       return;
     }
     setPendingIncoming({ project: incoming, sourceLabel: label });
@@ -146,7 +163,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     mergeIncomingProject(pendingIncoming.project, pendingIncoming.sourceLabel, importTarget);
     setGithubPat('');
     setApiKey('');
-    onComplete();
+    finishImport();
   };
 
   const handleGithubSubmit = async (e: React.FormEvent) => {
@@ -198,13 +215,45 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     setLoading(true);
     setError(null);
     try {
-      const wrap = await importFileToWrap(file, project.themeId);
+      const wrap = await importFileToWrap(file, project.themeId, locale);
       receiveProject(wrap, sourceLabel);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.importError);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAiPromptCopy = async () => {
+    setError(null);
+    try {
+      await navigator.clipboard.writeText(buildAskAiWrappedPrompt(locale, project.themeId));
+      setPromptCopied(true);
+    } catch {
+      setPromptCopied(false);
+      setError(t.aiChat.clipboardError);
+    }
+  };
+
+  const handleAiChatBuild = (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    if (!aiChatResponse.trim()) {
+      setError(t.aiChat.emptyResponse);
+      return;
+    }
+    const result = parseAiJsonResponse(aiChatResponse);
+    if (!result.success) {
+      setError(
+        result.error.includes('Privacy check failed')
+          ? t.aiChat.privateContent
+          : result.error.includes('WrapProject schema')
+          ? `${t.schemaError}\n${result.error.split('\n').slice(1).join('\n')}`
+          : t.aiChat.invalidJson
+      );
+      return;
+    }
+    receiveProject(result.project, sourceLabel);
   };
 
   const handlePromptSubmit = async (e: React.FormEvent) => {
@@ -249,6 +298,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
             {mode === 'npm' && <Package className="h-4 w-4 text-rose-300" />}
             {mode === 'pypi' && <Package className="h-4 w-4 text-amber-300" />}
+            {mode === 'ai-chat' && <MessageCircle className="h-4 w-4 text-lime-300" />}
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
             {mode === 'spotify' && <Music className="h-4 w-4 text-emerald-400" />}
@@ -262,6 +312,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                   ? t.npm.title
                   : mode === 'pypi'
                     ? t.pypi.title
+                  : mode === 'ai-chat'
+                    ? t.aiChat.title
                   : mode === 'whatsapp'
                     ? t.whatsappModalTitle
                     : mode === 'spotify'
@@ -448,6 +500,145 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               <span>{loading ? t.pypi.loading : t.pypi.button}</span>
             </button>
           </form>
+        )}
+
+        {mode === 'ai-chat' && (
+          <div className="mt-4 space-y-3">
+            <div role="tablist" aria-label={t.aiChat.title} className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                role="tab"
+                id="ai-chat-upload-tab"
+                aria-controls="ai-chat-upload-panel"
+                aria-selected={aiChatTab === 'upload'}
+                autoFocus
+                onClick={() => {
+                  setAiChatTab('upload');
+                  setError(null);
+                }}
+                className={`min-h-11 rounded-lg border px-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-200 ${
+                  aiChatTab === 'upload'
+                    ? 'border-lime-300 bg-lime-300/15 text-lime-100'
+                    : 'border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10'
+                }`}
+              >
+                {t.aiChat.uploadTab}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="ai-chat-ask-tab"
+                aria-controls="ai-chat-ask-panel"
+                aria-selected={aiChatTab === 'ask'}
+                onClick={() => {
+                  setAiChatTab('ask');
+                  setError(null);
+                }}
+                className={`min-h-11 rounded-lg border px-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-200 ${
+                  aiChatTab === 'ask'
+                    ? 'border-lime-300 bg-lime-300/15 text-lime-100'
+                    : 'border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10'
+                }`}
+              >
+                {t.aiChat.askTab}
+              </button>
+            </div>
+
+            {aiChatTab === 'upload' ? (
+              <section
+                role="tabpanel"
+                id="ai-chat-upload-panel"
+                aria-labelledby="ai-chat-upload-tab"
+                className="space-y-3"
+              >
+                <p className="text-xs leading-relaxed text-zinc-300">{t.aiChat.uploadSummary}</p>
+                <ul className="space-y-1.5 rounded-xl border border-white/10 bg-black/30 p-3 text-xs leading-relaxed text-zinc-400">
+                  <li>{t.aiChat.chatgptInstructions}</li>
+                  <li>{t.aiChat.claudeInstructions}</li>
+                  <li>{t.aiChat.geminiInstructions}</li>
+                </ul>
+                <label htmlFor="ai-chat-upload-input" className="sr-only">
+                  {t.aiChat.uploadLabel}
+                </label>
+                <input
+                  ref={fileInputRef}
+                  id="ai-chat-upload-input"
+                  type="file"
+                  accept=".json,application/json"
+                  aria-label={t.aiChat.uploadLabel}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) void processWhatsAppFile(file);
+                  }}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setDragging(false);
+                    const file = event.dataTransfer.files?.[0];
+                    if (file) void processWhatsAppFile(file);
+                  }}
+                  disabled={loading}
+                  className={`flex min-h-20 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-200 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    dragging
+                      ? 'border-lime-300 bg-lime-300/10 text-lime-100'
+                      : 'border-white/20 bg-white/5 text-zinc-200 hover:bg-white/10'
+                  }`}
+                >
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />}
+                  <span>{loading ? t.aiChat.buildLoading : t.aiChat.uploadButton}</span>
+                </button>
+                <p className="text-[11px] leading-relaxed text-zinc-400">{t.aiChat.privacyNote}</p>
+                {error && <p role="alert" className="break-words text-xs text-red-300">{error}</p>}
+              </section>
+            ) : (
+              <section
+                role="tabpanel"
+                id="ai-chat-ask-panel"
+                aria-labelledby="ai-chat-ask-tab"
+                className="space-y-3"
+              >
+                <p className="text-xs leading-relaxed text-zinc-300">{t.aiChat.privacyNote}</p>
+                <button
+                  type="button"
+                  onClick={() => void handleAiPromptCopy()}
+                  className="min-h-11 w-full rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-semibold text-zinc-100 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-200"
+                >
+                  {promptCopied ? t.aiChat.promptCopied : t.aiChat.promptCopy}
+                </button>
+                <form onSubmit={handleAiChatBuild} className="space-y-3">
+                  <label htmlFor="ai-chat-response" className="block text-xs font-semibold text-zinc-300">
+                    {t.aiChat.responseLabel}
+                  </label>
+                  <textarea
+                    id="ai-chat-response"
+                    autoFocus
+                    rows={6}
+                    value={aiChatResponse}
+                    onChange={(event) => setAiChatResponse(event.target.value)}
+                    placeholder={t.aiChat.responsePlaceholder}
+                    className="w-full min-w-0 resize-y rounded-xl border border-white/15 bg-black/50 p-3 text-xs text-white outline-none focus:border-lime-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-200"
+                  />
+                  {error && <p role="alert" className="max-h-28 overflow-auto whitespace-pre-wrap break-words text-xs text-red-300">{error}</p>}
+                  <button
+                    type="submit"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-lime-300 px-3 text-xs font-bold text-black transition hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-200"
+                  >
+                    {t.aiChat.buildWrap}
+                  </button>
+                </form>
+              </section>
+            )}
+          </div>
         )}
 
         {mode === 'whatsapp' && (

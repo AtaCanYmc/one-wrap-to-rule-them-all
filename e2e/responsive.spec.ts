@@ -104,6 +104,41 @@ for (const vp of VIEWPORTS) {
     expect(consoleErrors).toEqual([]);
   });
 
+  test(`AI Chat tabs and paste validation fit at ${vp.name}`, async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    page.on('pageerror', (error) => consoleErrors.push(error.message));
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+    await page.goto('/');
+    await page.locator('header button:visible').last().click();
+
+    const drawer = page.locator('dialog.quick-editor-dialog');
+    await drawer.getByRole('button', { name: 'AI Chat Wrapped' }).click();
+    const modal = page.locator('dialog.center-modal-dialog');
+    await expect(modal.getByRole('heading', { name: 'AI Chat Wrapped' })).toBeVisible();
+    await expect(modal.getByRole('tab', { name: 'Upload export' })).toBeVisible();
+    await modal.getByRole('tab', { name: 'Ask your AI' }).click();
+    await modal.getByRole('button', { name: 'Copy prompt' }).click();
+    await expect(modal.getByRole('button', { name: 'Prompt copied.' })).toBeVisible();
+    await modal.getByLabel('Paste the JSON response').fill('{ invalid json }');
+    await modal.getByRole('button', { name: 'Build Wrap' }).click();
+    await expect(modal.getByRole('alert')).toHaveText('The response is not valid WrapProject JSON.');
+
+    const overflow = await modal.evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveAttribute('open', '');
+    expect(consoleErrors).toEqual([]);
+  });
+
   test(`soundtrack controls work without browser errors at ${vp.name}`, async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (message) => {
@@ -135,6 +170,43 @@ for (const vp of VIEWPORTS) {
     expect(consoleErrors).toEqual([]);
   });
 }
+
+test('AI Chat export upload imports locally and closes the source dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+  await page.goto('/');
+  await page.locator('header button:visible').last().click();
+
+  const drawer = page.locator('dialog.quick-editor-dialog');
+  await drawer.getByRole('button', { name: 'AI Chat Wrapped' }).click();
+  const modal = page.locator('dialog.center-modal-dialog');
+  await modal.locator('input[type="radio"]').first().check();
+  await modal.getByLabel('Select a chat export JSON file').setInputFiles({
+    name: 'conversations.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify([{
+      mapping: {
+        user: {
+          message: {
+            author: { role: 'user' },
+            create_time: 1_735_725_600,
+            content: { parts: ['Python question'] },
+          },
+        },
+        assistant: {
+          message: {
+            author: { role: 'assistant' },
+            create_time: 1_735_725_660,
+            content: { parts: ['A private response'] },
+          },
+        },
+      },
+    }])),
+  });
+  await expect(page.locator('header')).toContainText('ChatGPT Wrapped');
+  await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
+  await expect(drawer).toBeHidden();
+});
 
 test('smart fusion import can be applied and undone as one change', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
