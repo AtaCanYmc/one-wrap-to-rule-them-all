@@ -5,10 +5,12 @@ import { THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
+import { TRANSLATIONS } from '../../i18n/translations';
 
 export function QuickEditorDrawer() {
   const {
     project,
+    locale,
     isEditorOpen,
     setEditorOpen,
     setProject,
@@ -18,6 +20,8 @@ export function QuickEditorDrawer() {
     removeSlide,
     setActiveSlideIndex,
   } = useWrapStore();
+
+  const t = TRANSLATIONS[locale];
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [jsonText, setJsonText] = useState('');
@@ -46,13 +50,13 @@ export function QuickEditorDrawer() {
       const parsed = JSON.parse(jsonText);
       const result = WrapProjectSchema.safeParse(parsed);
       if (!result.success) {
-        setError(result.error.issues[0]?.message ?? 'Şema doğrulama hatası');
+        setError(result.error.issues[0]?.message ?? t.schemaError);
         return;
       }
       setProject(result.data);
       setError(null);
     } catch {
-      setError('Geçersiz JSON sözdizimi');
+      setError(t.jsonSyntaxError);
     }
   };
 
@@ -95,13 +99,9 @@ export function QuickEditorDrawer() {
     try {
       const res = await generateWrapFromPrompt(promptText, project.themeId);
       setProject(res.project);
-      setPromptStatus(
-        res.source === 'remote'
-          ? 'LLM endpoint üzerinden oluşturuldu.'
-          : 'Yerel ayrıştırıcı ile oluşturuldu.'
-      );
+      setPromptStatus(res.source === 'remote' ? t.aiRemoteSuccess : t.aiLocalSuccess);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Metin dönüştürülemedi.');
+      setError(err instanceof Error ? err.message : t.aiError);
     } finally {
       setPromptLoading(false);
     }
@@ -123,11 +123,11 @@ export function QuickEditorDrawer() {
       <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#101018] p-5 text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <h2 id="quick-editor-title" className="text-base font-bold">
-            Hızlı Düzenleyici
+            {t.editorTitle}
           </h2>
           <button
             type="button"
-            aria-label="Düzenleyiciyi kapat"
+            aria-label={t.closeEditor}
             onClick={() => setEditorOpen(false)}
             className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white sm:h-9 sm:w-9"
           >
@@ -138,13 +138,13 @@ export function QuickEditorDrawer() {
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Metinden Oluştur (AI)
+              {t.aiSection}
             </label>
             <textarea
               value={promptText}
               onChange={(e) => setPromptText(e.target.value)}
               rows={3}
-              placeholder="Örn: 2026'da 420 bardak kahve içtim, geçen yıla göre %35 daha fazla kod yazdım, 3 şehir gezdim."
+              placeholder={t.aiPlaceholder}
               className="w-full rounded-xl border border-white/10 bg-black/50 p-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
             />
             <button
@@ -154,14 +154,14 @@ export function QuickEditorDrawer() {
               className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-lime-300/40 bg-lime-300/15 py-2 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 disabled:opacity-60 sm:min-h-9"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>{promptLoading ? 'Oluşturuluyor...' : 'Metinden Wrap Üret'}</span>
+              <span>{promptLoading ? t.aiGenerating : t.aiGenerate}</span>
             </button>
             {promptStatus && <p className="text-[11px] text-lime-300">{promptStatus}</p>}
           </div>
 
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Hazır Şablonlar
+              {t.samplesLabel}
             </label>
             <div className="grid grid-cols-1 gap-2">
               {SAMPLE_WRAPS.map((s) => (
@@ -183,7 +183,7 @@ export function QuickEditorDrawer() {
 
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Tema
+              {t.themeLabel}
             </label>
             <div className="grid grid-cols-2 gap-2">
               {THEME_LIST.map((t) => (
@@ -206,7 +206,7 @@ export function QuickEditorDrawer() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Slaytlar ({project.slides.length})
+                {t.slidesLabel} ({project.slides.length})
               </label>
               <div className="flex items-center gap-1.5">
                 <button
@@ -215,7 +215,7 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
                 >
                   <Plus className="h-3 w-3" />
-                  <span>Kıyas Ekle</span>
+                  <span>{t.addComparison}</span>
                 </button>
                 <button
                   type="button"
@@ -223,7 +223,7 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
                 >
                   <Plus className="h-3 w-3" />
-                  <span>İstatistik Ekle</span>
+                  <span>{t.addStat}</span>
                 </button>
               </div>
             </div>
@@ -245,7 +245,7 @@ export function QuickEditorDrawer() {
                       type="button"
                       onClick={() => removeSlide(idx)}
                       className="ml-2 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
-                      aria-label="Slaytı sil"
+                      aria-label={t.deleteSlide}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -257,7 +257,7 @@ export function QuickEditorDrawer() {
 
           <div className="space-y-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Proje JSON
+              {t.jsonLabel}
             </label>
             <textarea
               value={jsonText}
@@ -272,7 +272,7 @@ export function QuickEditorDrawer() {
               onClick={handleApplyJson}
               className="min-h-11 w-full whitespace-nowrap rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-9"
             >
-              JSON Değişikliklerini Uygula
+              {t.applyJson}
             </button>
           </div>
         </div>

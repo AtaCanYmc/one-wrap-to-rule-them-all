@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Slide } from '../../schema/wrap.schema';
 import type { ThemeConfig } from '../../schema/themes';
+import type { Locale } from '../../i18n/translations';
 import { HeroSlide } from './HeroSlide';
 import { BigStatSlide } from './BigStatSlide';
 import { TopListSlide } from './TopListSlide';
@@ -11,26 +12,27 @@ import { ComparisonSlide } from './ComparisonSlide';
 interface SlideRendererProps {
   slide: Slide;
   theme: ThemeConfig;
+  locale?: Locale;
 }
 
-function renderScene(slide: Slide, theme: ThemeConfig) {
+function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale) {
   switch (slide.type) {
     case 'hero':
-      return <HeroSlide slide={slide} theme={theme} />;
+      return <HeroSlide slide={slide} theme={theme} locale={locale} />;
     case 'big-stat':
-      return <BigStatSlide slide={slide} theme={theme} />;
+      return <BigStatSlide slide={slide} theme={theme} locale={locale} />;
     case 'top-list':
       return <TopListSlide slide={slide} theme={theme} />;
     case 'persona':
       return <PersonaSlide slide={slide} theme={theme} />;
     case 'summary':
-      return <SummarySlide slide={slide} theme={theme} />;
+      return <SummarySlide slide={slide} theme={theme} locale={locale} />;
     case 'comparison':
       return <ComparisonSlide slide={slide} theme={theme} />;
   }
 }
 
-export function SlideRenderer({ slide, theme }: SlideRendererProps) {
+export function SlideRenderer({ slide, theme, locale = 'tr' }: SlideRendererProps) {
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -41,7 +43,7 @@ export function SlideRenderer({ slide, theme }: SlideRendererProps) {
         transition={{ duration: 0.28, ease: 'easeOut' }}
         className="relative z-10 h-full w-full"
       >
-        {renderScene(slide, theme)}
+        {renderScene(slide, theme, locale)}
       </motion.div>
     </AnimatePresence>
   );

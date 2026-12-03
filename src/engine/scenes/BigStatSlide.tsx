@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { BigStatSlide as BigStatSlideType } from '../../schema/wrap.schema';
 import type { ThemeConfig } from '../../schema/themes';
+import type { Locale } from '../../i18n/translations';
 
 interface Props {
   slide: BigStatSlideType;
   theme: ThemeConfig;
+  locale?: Locale;
 }
 
-export function BigStatSlide({ slide, theme }: Props) {
+export function BigStatSlide({ slide, theme, locale = 'tr' }: Props) {
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export function BigStatSlide({ slide, theme }: Props) {
             className={`text-[clamp(3rem,14vw,4.5rem)] leading-none [overflow-wrap:anywhere] ${theme.fontDisplay}`}
             style={{ color: theme.accent }}
           >
-            {displayValue.toLocaleString('tr-TR')}
+            {displayValue.toLocaleString(locale)}
           </span>
           <span
             className={`text-2xl font-bold uppercase tracking-wide ${theme.fontBody}`}

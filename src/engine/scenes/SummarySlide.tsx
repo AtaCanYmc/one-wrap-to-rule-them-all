@@ -4,13 +4,16 @@ import { toPng } from 'html-to-image';
 import { Download, Check } from 'lucide-react';
 import type { SummarySlide as SummarySlideType } from '../../schema/wrap.schema';
 import type { ThemeConfig } from '../../schema/themes';
+import { TRANSLATIONS, type Locale } from '../../i18n/translations';
 
 interface Props {
   slide: SummarySlideType;
   theme: ThemeConfig;
+  locale?: Locale;
 }
 
-export function SummarySlide({ slide, theme }: Props) {
+export function SummarySlide({ slide, theme, locale = 'tr' }: Props) {
+  const t = TRANSLATIONS[locale];
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -120,12 +123,12 @@ export function SummarySlide({ slide, theme }: Props) {
         {downloaded ? (
           <>
             <Check className="h-4 w-4" />
-            <span>İndirildi</span>
+            <span>{t.downloaded}</span>
           </>
         ) : (
           <>
             <Download className="h-4 w-4" />
-            <span>{downloading ? 'Hazırlanıyor...' : 'PNG Olarak İndir'}</span>
+            <span>{downloading ? t.preparing : t.downloadPng}</span>
           </>
         )}
       </button>

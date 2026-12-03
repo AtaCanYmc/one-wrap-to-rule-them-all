@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { SAMPLE_WRAPS } from '../data/sampleWraps';
 import type { Slide, ThemeId, WrapProject } from '../schema/wrap.schema';
 import { decodeWrapFromHash, encodeWrapToHash } from '../utils/shareUrl';
+import { detectInitialLocale, type Locale } from '../i18n/translations';
 
 interface WrapState {
   project: WrapProject;
@@ -10,10 +11,12 @@ interface WrapState {
   progress: number;
   isEditorOpen: boolean;
   soundEnabled: boolean;
+  locale: Locale;
 
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   selectSample: (sampleId: string) => void;
   setTheme: (themeId: ThemeId) => void;
+  setLocale: (locale: Locale) => void;
   setActiveSlideIndex: (index: number) => void;
   nextSlide: () => void;
   prevSlide: () => void;
@@ -48,6 +51,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   progress: 0,
   isEditorOpen: false,
   soundEnabled: false,
+  locale: detectInitialLocale(),
 
   setProject: (project, syncHash = true) => {
     if (syncHash) syncUrlHash(project);
@@ -75,6 +79,15 @@ export const useWrapStore = create<WrapState>((set, get) => ({
     const updated: WrapProject = { ...get().project, themeId };
     syncUrlHash(updated);
     set({ project: updated });
+  },
+
+  setLocale: (locale) => {
+    try {
+      window.localStorage.setItem('onewrap.locale', locale);
+    } catch {
+      // Ignore storage errors
+    }
+    set({ locale });
   },
 
   setActiveSlideIndex: (index) => {

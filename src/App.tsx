@@ -8,6 +8,7 @@ import { useWrapStore } from './store/useWrapStore';
 export function App() {
   const syncFromHash = useWrapStore((s) => s.syncFromHash);
   const projectTitle = useWrapStore((s) => s.project.title);
+  const locale = useWrapStore((s) => s.locale);
 
   useEffect(() => {
     window.addEventListener('hashchange', syncFromHash);
@@ -17,6 +18,10 @@ export function App() {
   useEffect(() => {
     document.title = `${projectTitle} | OneWrap`;
   }, [projectTitle]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <MotionConfig reducedMotion="user">

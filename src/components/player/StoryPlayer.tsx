@@ -5,6 +5,7 @@ import { useWrapStore } from '../../store/useWrapStore';
 import { BackgroundMesh } from '../../engine/BackgroundMesh';
 import { SlideRenderer } from '../../engine/scenes/SlideRenderer';
 import { playTransitionSfx, useBeatSync } from '../../engine/audio';
+import { TRANSLATIONS } from '../../i18n/translations';
 
 export function StoryPlayer() {
   const {
@@ -13,6 +14,7 @@ export function StoryPlayer() {
     isPlaying,
     progress,
     soundEnabled,
+    locale,
     setActiveSlideIndex,
     setProgress,
     nextSlide,
@@ -23,6 +25,7 @@ export function StoryPlayer() {
   } = useWrapStore();
 
   const theme = THEMES[project.themeId];
+  const t = TRANSLATIONS[locale];
   const activeSlide = project.slides[activeSlideIndex] ?? project.slides[0];
   const beatPulse = useBeatSync(116, soundEnabled && isPlaying);
   const hasMountedRef = useRef(false);
@@ -157,7 +160,7 @@ export function StoryPlayer() {
               <button
                 key={slide.id}
                 type="button"
-                aria-label={`${idx + 1}. slayta git`}
+                aria-label={`${t.goToSlide} ${idx + 1}`}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -186,7 +189,7 @@ export function StoryPlayer() {
           </span>
           {!isPlaying && (
             <span className="whitespace-nowrap rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-medium text-white/75 backdrop-blur-md">
-              Duraklatıldı
+              {t.paused}
             </span>
           )}
         </div>
@@ -200,7 +203,7 @@ export function StoryPlayer() {
               e.stopPropagation();
               toggleSound();
             }}
-            aria-label={soundEnabled ? 'Sesi kapat' : 'Sesi aç'}
+            aria-label={soundEnabled ? t.mute : t.unmute}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50 sm:h-9 sm:w-9"
           >
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
@@ -212,14 +215,14 @@ export function StoryPlayer() {
               e.stopPropagation();
               togglePlay();
             }}
-            aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
+            aria-label={isPlaying ? t.pause : t.play}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-md transition hover:bg-black/50 sm:h-9 sm:w-9"
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </button>
         </div>
 
-        <SlideRenderer slide={activeSlide} theme={theme} />
+        <SlideRenderer slide={activeSlide} theme={theme} locale={locale} />
       </div>
     </div>
   );

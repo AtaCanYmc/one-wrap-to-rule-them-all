@@ -1,13 +1,15 @@
 import { motion } from 'framer-motion';
 import type { HeroSlide as HeroSlideType } from '../../schema/wrap.schema';
 import type { ThemeConfig } from '../../schema/themes';
+import { TRANSLATIONS, type Locale } from '../../i18n/translations';
 
 interface Props {
   slide: HeroSlideType;
   theme: ThemeConfig;
+  locale?: Locale;
 }
 
-export function HeroSlide({ slide, theme }: Props) {
+export function HeroSlide({ slide, theme, locale = 'tr' }: Props) {
   return (
     <div className="flex h-full flex-col justify-between px-7 py-14">
       <motion.div
@@ -61,7 +63,7 @@ export function HeroSlide({ slide, theme }: Props) {
         style={{ color: theme.accent }}
       >
         <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: theme.accent }} />
-        <span>Devam etmek için dokun</span>
+        <span>{TRANSLATIONS[locale].tapToContinue}</span>
       </motion.div>
     </div>
   );

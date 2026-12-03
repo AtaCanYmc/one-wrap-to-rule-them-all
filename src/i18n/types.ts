@@ -1,0 +1,54 @@
+export type Locale = 'en' | 'tr' | 'de' | 'fr' | 'es' | 'it' | 'ru' | 'zh' | 'ja';
+
+export const LOCALES: Array<{ id: Locale; label: string }> = [
+  { id: 'tr', label: 'Türkçe' },
+  { id: 'en', label: 'English' },
+  { id: 'de', label: 'Deutsch' },
+  { id: 'fr', label: 'Français' },
+  { id: 'es', label: 'Español' },
+  { id: 'it', label: 'Italiano' },
+  { id: 'ru', label: 'Русский' },
+  { id: 'zh', label: '中文' },
+  { id: 'ja', label: '日本語' },
+];
+
+export interface Messages {
+  selectSample: string;
+  customProject: string;
+  selectTheme: string;
+  selectLanguage: string;
+  mp4: string;
+  mp4Error: string;
+  share: string;
+  copied: string;
+  edit: string;
+  paused: string;
+  pause: string;
+  play: string;
+  mute: string;
+  unmute: string;
+  goToSlide: string;
+  editorTitle: string;
+  closeEditor: string;
+  aiSection: string;
+  aiPlaceholder: string;
+  aiGenerate: string;
+  aiGenerating: string;
+  aiRemoteSuccess: string;
+  aiLocalSuccess: string;
+  aiError: string;
+  samplesLabel: string;
+  themeLabel: string;
+  slidesLabel: string;
+  addComparison: string;
+  addStat: string;
+  deleteSlide: string;
+  jsonLabel: string;
+  applyJson: string;
+  jsonSyntaxError: string;
+  schemaError: string;
+  tapToContinue: string;
+  downloadPng: string;
+  preparing: string;
+  downloaded: string;
+}

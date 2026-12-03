@@ -5,9 +5,11 @@ import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { copyShareUrl } from '../../utils/shareUrl';
+import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
 
 export function TopBar() {
-  const { project, selectSample, setTheme, setEditorOpen } = useWrapStore();
+  const { project, locale, selectSample, setTheme, setLocale, setEditorOpen } = useWrapStore();
+  const t = TRANSLATIONS[locale];
   const [copied, setCopied] = useState(false);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
 
@@ -33,7 +35,7 @@ export function TopBar() {
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : 'MP4 dışa aktarılamadı.');
+      window.alert(err instanceof Error ? err.message : t.mp4Error);
     } finally {
       setExportProgress(null);
     }
@@ -67,7 +69,7 @@ export function TopBar() {
             ) : (
               <>
                 <Film className="h-3.5 w-3.5" />
-                <span>MP4</span>
+                <span>{t.mp4}</span>
               </>
             )}
           </button>
@@ -80,12 +82,12 @@ export function TopBar() {
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-lime-300" />
-                <span>Kopyalandı</span>
+                <span>{t.copied}</span>
               </>
             ) : (
               <>
                 <Share2 className="h-3.5 w-3.5" />
-                <span>Paylaş</span>
+                <span>{t.share}</span>
               </>
             )}
           </button>
@@ -96,22 +98,22 @@ export function TopBar() {
             className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-lime-300 px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Düzenle</span>
+            <span>{t.edit}</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
         <select
-          aria-label="Hazır Konsept Seç"
+          aria-label={t.selectSample}
           value={SAMPLE_WRAPS.some((s) => s.id === project.id) ? project.id : ''}
           onChange={(e) => {
             if (e.target.value) selectSample(e.target.value);
           }}
-          className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9 sm:w-auto"
+          className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:h-9 sm:w-auto"
         >
           <option value="" disabled>
-            Özel Proje
+            {t.customProject}
           </option>
           {SAMPLE_WRAPS.map((sample) => (
             <option key={sample.id} value={sample.id} className="bg-zinc-900">
@@ -121,14 +123,27 @@ export function TopBar() {
         </select>
 
         <select
-          aria-label="Tema Seç"
+          aria-label={t.selectTheme}
           value={project.themeId}
           onChange={(e) => setTheme(e.target.value as ThemeId)}
-          className="min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9 sm:w-auto"
+          className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:h-9 sm:w-auto"
         >
-          {THEME_LIST.map((t) => (
-            <option key={t.id} value={t.id} className="bg-zinc-900">
-              {t.name}
+          {THEME_LIST.map((themeItem) => (
+            <option key={themeItem.id} value={themeItem.id} className="bg-zinc-900">
+              {themeItem.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label={t.selectLanguage}
+          value={locale}
+          onChange={(e) => setLocale(e.target.value as Locale)}
+          className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:h-9 sm:w-auto"
+        >
+          {LOCALES.map((loc) => (
+            <option key={loc.id} value={loc.id} className="bg-zinc-900">
+              {loc.label}
             </option>
           ))}
         </select>
@@ -147,7 +162,7 @@ export function TopBar() {
           ) : (
             <>
               <Film className="h-3.5 w-3.5" />
-              <span>MP4</span>
+              <span>{t.mp4}</span>
             </>
           )}
         </button>
@@ -160,12 +175,12 @@ export function TopBar() {
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5 text-lime-300" />
-              <span>Kopyalandı</span>
+              <span>{t.copied}</span>
             </>
           ) : (
             <>
               <Share2 className="h-3.5 w-3.5" />
-              <span>Paylaş</span>
+              <span>{t.share}</span>
             </>
           )}
         </button>
@@ -176,7 +191,7 @@ export function TopBar() {
           className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-lime-300 px-3 py-1.5 text-xs font-bold text-black transition hover:bg-lime-200 sm:flex"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>Düzenle</span>
+          <span>{t.edit}</span>
         </button>
       </div>
     </header>
