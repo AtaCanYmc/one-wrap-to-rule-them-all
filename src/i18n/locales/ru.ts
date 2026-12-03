@@ -53,6 +53,12 @@ const ru: Messages = {
   brandLogoButton: 'Загрузить логотип',
   ogCardButton: 'Скачать OG-карту (1200×630 PNG)',
   ogCardError: 'Не удалось создать OG-карту.',
+  stepSource: '1. Данные',
+  stepDesign: '2. Дизайн',
+  stepSlides: '3. Слайды',
+  stepExport: '4. Экспорт',
+  stepPrev: 'Назад',
+  stepNext: 'Далее',
 };
 
 export default ru;

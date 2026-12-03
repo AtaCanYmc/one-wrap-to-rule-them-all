@@ -52,6 +52,12 @@ const es: Messages = {
   brandLogoButton: 'Subir logo',
   ogCardButton: 'Descargar tarjeta OG (1200×630 PNG)',
   ogCardError: 'No se pudo generar la tarjeta OG.',
+  stepSource: '1. Datos',
+  stepDesign: '2. Diseño',
+  stepSlides: '3. Diapos',
+  stepExport: '4. Exportar',
+  stepPrev: 'Atrás',
+  stepNext: 'Siguiente',
 };
 
 export default es;

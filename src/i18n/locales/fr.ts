@@ -52,6 +52,12 @@ const fr: Messages = {
   brandLogoButton: 'Importer logo',
   ogCardButton: 'Télécharger carte OG (1200×630 PNG)',
   ogCardError: 'Impossible de générer la carte OG.',
+  stepSource: '1. Données',
+  stepDesign: '2. Design',
+  stepSlides: '3. Diapos',
+  stepExport: '4. Export',
+  stepPrev: 'Retour',
+  stepNext: 'Suivant',
 };
 
 export default fr;

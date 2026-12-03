@@ -52,6 +52,12 @@ const ja: Messages = {
   brandLogoButton: 'ロゴをアップロード',
   ogCardButton: 'OGカードを保存 (1200×630 PNG)',
   ogCardError: 'OGカードを生成できませんでした。',
+  stepSource: '1. データ',
+  stepDesign: '2. デザイン',
+  stepSlides: '3. スライド',
+  stepExport: '4. 書き出し',
+  stepPrev: '戻る',
+  stepNext: '次へ',
 };
 
 export default ja;

@@ -53,6 +53,12 @@ const it: Messages = {
   brandLogoButton: 'Carica logo',
   ogCardButton: 'Scarica scheda OG (1200×630 PNG)',
   ogCardError: 'Impossibile generare la scheda OG.',
+  stepSource: '1. Dati',
+  stepDesign: '2. Design',
+  stepSlides: '3. Slide',
+  stepExport: '4. Esporta',
+  stepPrev: 'Indietro',
+  stepNext: 'Avanti',
 };
 
 export default it;

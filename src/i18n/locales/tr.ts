@@ -53,6 +53,12 @@ const tr: Messages = {
   brandLogoButton: 'Logo Yükle',
   ogCardButton: 'OG Kartı İndir (1200×630 PNG)',
   ogCardError: 'OG kartı oluşturulamadı.',
+  stepSource: '1. Veri',
+  stepDesign: '2. Tasarım',
+  stepSlides: '3. Slaytlar',
+  stepExport: '4. Çıktı',
+  stepPrev: 'Geri',
+  stepNext: 'İleri',
 };
 
 export default tr;

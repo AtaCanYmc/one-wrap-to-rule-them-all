@@ -53,6 +53,12 @@ const en: Messages = {
   brandLogoButton: 'Upload Logo',
   ogCardButton: 'Download OG Card (1200×630 PNG)',
   ogCardError: 'Could not generate OG card.',
+  stepSource: '1. Data',
+  stepDesign: '2. Design',
+  stepSlides: '3. Slides',
+  stepExport: '4. Export',
+  stepPrev: 'Back',
+  stepNext: 'Next',
 };
 
 export default en;

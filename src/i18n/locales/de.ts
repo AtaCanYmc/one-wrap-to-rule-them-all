@@ -53,6 +53,12 @@ const de: Messages = {
   brandLogoButton: 'Logo hochladen',
   ogCardButton: 'OG-Karte laden (1200×630 PNG)',
   ogCardError: 'OG-Karte konnte nicht erstellt werden.',
+  stepSource: '1. Daten',
+  stepDesign: '2. Design',
+  stepSlides: '3. Folien',
+  stepExport: '4. Export',
+  stepPrev: 'Zurück',
+  stepNext: 'Weiter',
 };
 
 export default de;

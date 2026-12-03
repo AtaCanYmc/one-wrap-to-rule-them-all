@@ -52,6 +52,12 @@ const zh: Messages = {
   brandLogoButton: '上传 Logo',
   ogCardButton: '下载 OG 卡片 (1200×630 PNG)',
   ogCardError: '无法生成 OG 卡片。',
+  stepSource: '1. 数据',
+  stepDesign: '2. 设计',
+  stepSlides: '3. 幻灯片',
+  stepExport: '4. 导出',
+  stepPrev: '上一步',
+  stepNext: '下一步',
 };
 
 export default zh;

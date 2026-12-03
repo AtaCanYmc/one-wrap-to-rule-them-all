@@ -1,12 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image as ImageIcon, Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
+import {
+  Check,
+  Film,
+  Image as ImageIcon,
+  Loader2,
+  Plus,
+  Share2,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { SAMPLE_WRAPS } from '../../data/sampleWraps';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { importFileToWrap } from '../../utils/importers';
+import { copyShareUrl } from '../../utils/shareUrl';
 import { TRANSLATIONS } from '../../i18n/translations';
+
+type StepIndex = 0 | 1 | 2 | 3;
 
 export function QuickEditorDrawer() {
   const {
@@ -25,16 +39,19 @@ export function QuickEditorDrawer() {
   } = useWrapStore();
 
   const t = TRANSLATIONS[locale];
-
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [jsonText, setJsonText] = useState('');
-  const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const [step, setStep] = useState<StepIndex>(0);
+  const [jsonText, setJsonText] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [promptText, setPromptText] = useState('');
   const [promptLoading, setPromptLoading] = useState(false);
   const [promptStatus, setPromptStatus] = useState<string | null>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [mp4Progress, setMp4Progress] = useState<number | null>(null);
 
   const activeTheme = resolveTheme(project.themeId, project.customTheme);
   const activeFont: CustomTheme['fontStyle'] =
@@ -52,6 +69,7 @@ export function QuickEditorDrawer() {
     if (isEditorOpen) {
       setJsonText(JSON.stringify(project, null, 2));
       setError(null);
+      setStep(0);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -184,6 +202,42 @@ export function QuickEditorDrawer() {
     }
   };
 
+  const handleExportMp4 = async () => {
+    if (mp4Progress !== null) return;
+    setError(null);
+    setMp4Progress(0);
+    try {
+      const { exportProjectToMp4 } = await import('../../engine/exportMp4');
+      const blob = await exportProjectToMp4(project, setMp4Progress);
+      const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `onewrap-${safeId}.mp4`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.mp4Error);
+    } finally {
+      setMp4Progress(null);
+    }
+  };
+
+  const handleCopyLink = async () => {
+    const ok = await copyShareUrl(project);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const steps: Array<{ id: StepIndex; label: string }> = [
+    { id: 0, label: t.stepSource },
+    { id: 1, label: t.stepDesign },
+    { id: 2, label: t.stepSlides },
+    { id: 3, label: t.stepExport },
+  ];
+
   return (
     <dialog
       ref={dialogRef}
@@ -198,7 +252,7 @@ export function QuickEditorDrawer() {
       className="quick-editor-dialog"
     >
       <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#101018] p-5 text-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <h2 id="quick-editor-title" className="text-base font-bold">
             {t.editorTitle}
           </h2>
@@ -212,312 +266,395 @@ export function QuickEditorDrawer() {
           </button>
         </div>
 
+        <nav aria-label="Editor steps" className="mt-3 grid grid-cols-4 gap-1.5">
+          {steps.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-current={step === s.id ? 'step' : undefined}
+              onClick={() => setStep(s.id)}
+              className={`min-h-10 truncate rounded-xl border px-2 text-[11px] font-semibold transition sm:min-h-8 ${
+                step === s.id
+                  ? 'border-lime-300 bg-lime-300/15 text-lime-200'
+                  : 'border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </nav>
+
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              {t.aiSection}
-            </label>
-            <textarea
-              value={promptText}
-              onChange={(e) => setPromptText(e.target.value)}
-              rows={3}
-              placeholder={t.aiPlaceholder}
-              className="w-full rounded-xl border border-white/10 bg-black/50 p-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
-            />
-            <button
-              type="button"
-              onClick={handleGenerateFromPrompt}
-              disabled={promptLoading}
-              className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-lime-300/40 bg-lime-300/15 py-2 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 disabled:opacity-60 sm:min-h-9"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{promptLoading ? t.aiGenerating : t.aiGenerate}</span>
-            </button>
-            {promptStatus && <p className="text-[11px] text-lime-300">{promptStatus}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              {t.importLabel}
-            </label>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,.json,.txt"
-              onChange={handleFileImport}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-9"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>{t.importButton}</span>
-            </button>
-            {importStatus && <p className="text-[11px] text-lime-300">{importStatus}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              {t.samplesLabel}
-            </label>
-            <div className="grid grid-cols-1 gap-2">
-              {SAMPLE_WRAPS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => selectSample(s.id)}
-                  className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
-                    project.id === s.id
-                      ? 'border-lime-300 bg-lime-300/10 text-lime-200'
-                      : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
-                  }`}
-                >
-                  {s.title}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              {t.themeLabel}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {THEME_LIST.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTheme(t.id)}
-                  className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
-                    project.themeId === t.id
-                      ? 'border-lime-300 bg-lime-300/10 text-lime-200'
-                      : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
-                  }`}
-                >
-                  {t.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                {t.customThemeLabel}
-              </label>
-              {project.customTheme && (
-                <button
-                  type="button"
-                  onClick={() => setCustomTheme(undefined)}
-                  className="text-[11px] font-medium text-zinc-400 hover:text-white"
-                >
-                  {t.resetTheme}
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
-                <span>{t.bgLabel}</span>
-                <input
-                  type="color"
-                  value={activeTheme.bgBase}
-                  onChange={(e) =>
-                    setCustomTheme({
-                      bgBase: e.target.value,
-                      accent: activeTheme.accent,
-                      fontStyle: activeFont,
-                    })
-                  }
-                  className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
+          {step === 0 && (
+            <>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.aiSection}
+                </label>
+                <textarea
+                  value={promptText}
+                  onChange={(e) => setPromptText(e.target.value)}
+                  rows={3}
+                  placeholder={t.aiPlaceholder}
+                  className="w-full rounded-xl border border-white/10 bg-black/50 p-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
                 />
-              </label>
-              <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
-                <span>{t.accentLabel}</span>
-                <input
-                  type="color"
-                  value={activeTheme.accent}
-                  onChange={(e) =>
-                    setCustomTheme({
-                      bgBase: activeTheme.bgBase,
-                      accent: e.target.value,
-                      fontStyle: activeFont,
-                    })
-                  }
-                  className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
-                />
-              </label>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {(['sans', 'serif', 'mono'] as const).map((font) => (
-                <button
-                  key={font}
-                  type="button"
-                  onClick={() =>
-                    setCustomTheme({
-                      bgBase: activeTheme.bgBase,
-                      accent: activeTheme.accent,
-                      fontStyle: font,
-                    })
-                  }
-                  className={`min-h-11 rounded-xl border text-xs font-semibold uppercase transition sm:min-h-9 ${
-                    activeFont === font
-                      ? 'border-lime-300 bg-lime-300/10 text-lime-200'
-                      : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
-                  }`}
-                >
-                  {font}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                {t.brandKitLabel}
-              </label>
-              {project.brandKit && (
                 <button
                   type="button"
-                  onClick={() => setBrandKit(undefined)}
-                  className="text-[11px] font-medium text-zinc-400 hover:text-white"
+                  onClick={handleGenerateFromPrompt}
+                  disabled={promptLoading}
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-lime-300/40 bg-lime-300/15 py-2 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 disabled:opacity-60 sm:min-h-9"
                 >
-                  {t.resetTheme}
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{promptLoading ? t.aiGenerating : t.aiGenerate}</span>
                 </button>
-              )}
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                maxLength={60}
-                value={project.brandKit?.name ?? ''}
-                placeholder={t.brandNamePlaceholder}
-                onChange={(e) => {
-                  const name = e.target.value;
-                  if (!name.trim() && !project.brandKit?.logoUrl) {
-                    setBrandKit(undefined);
-                  } else {
-                    setBrandKit({ name: name || 'Team', logoUrl: project.brandKit?.logoUrl });
-                  }
-                }}
-                className="min-h-11 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9"
-              />
-              <input
-                ref={logoInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                onChange={handleLogoUpload}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => logoInputRef.current?.click()}
-                className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-zinc-200 hover:bg-white/10 sm:min-h-9"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span>{t.brandLogoButton}</span>
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {BRAND_PALETTES.map((palette) => (
-                <button
-                  key={palette.id}
-                  type="button"
-                  onClick={() => setCustomTheme(palette.customTheme)}
-                  className="flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-zinc-300 hover:bg-white/10 sm:min-h-9"
-                >
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-full"
-                    style={{ backgroundColor: palette.customTheme.accent }}
-                  />
-                  <span className="truncate">{palette.name}</span>
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={handleDownloadOgCard}
-              className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-9"
-            >
-              <ImageIcon className="h-3.5 w-3.5" />
-              <span>{t.ogCardButton}</span>
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                {t.slidesLabel} ({project.slides.length})
-              </label>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleAddComparisonSlide}
-                  className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
-                >
-                  <Plus className="h-3 w-3" />
-                  <span>{t.addComparison}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAddStatSlide}
-                  className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
-                >
-                  <Plus className="h-3 w-3" />
-                  <span>{t.addStat}</span>
-                </button>
+                {promptStatus && <p className="text-[11px] text-lime-300">{promptStatus}</p>}
               </div>
-            </div>
-            <div className="space-y-1.5">
-              {project.slides.map((slide, idx) => (
-                <div
-                  key={slide.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs"
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.importLabel}
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,.json,.txt"
+                  onChange={handleFileImport}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 sm:min-h-9"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setActiveSlideIndex(idx)}
-                    className="min-h-9 flex-1 truncate text-left font-medium text-zinc-200 hover:text-lime-300"
-                  >
-                    {idx + 1}. [{slide.type}] {slide.kicker ?? slide.id}
-                  </button>
-                  {project.slides.length > 1 && (
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{t.importButton}</span>
+                </button>
+                {importStatus && <p className="text-[11px] text-lime-300">{importStatus}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.samplesLabel}
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {SAMPLE_WRAPS.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => selectSample(s.id)}
+                      className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
+                        project.id === s.id
+                          ? 'border-lime-300 bg-lime-300/10 text-lime-200'
+                          : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                      }`}
+                    >
+                      {s.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 1 && (
+            <>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.themeLabel}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {THEME_LIST.map((themeItem) => (
+                    <button
+                      key={themeItem.id}
+                      type="button"
+                      onClick={() => setTheme(themeItem.id)}
+                      className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
+                        project.themeId === themeItem.id && !project.customTheme
+                          ? 'border-lime-300 bg-lime-300/10 text-lime-200'
+                          : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                      }`}
+                    >
+                      {themeItem.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    {t.customThemeLabel}
+                  </label>
+                  {project.customTheme && (
                     <button
                       type="button"
-                      onClick={() => removeSlide(idx)}
-                      className="ml-2 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
-                      aria-label={t.deleteSlide}
+                      onClick={() => setCustomTheme(undefined)}
+                      className="text-[11px] font-medium text-zinc-400 hover:text-white"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      {t.resetTheme}
                     </button>
                   )}
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
+                    <span>{t.bgLabel}</span>
+                    <input
+                      type="color"
+                      value={activeTheme.bgBase}
+                      onChange={(e) =>
+                        setCustomTheme({
+                          bgBase: e.target.value,
+                          accent: activeTheme.accent,
+                          fontStyle: activeFont,
+                        })
+                      }
+                      className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
+                    />
+                  </label>
+                  <label className="flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-zinc-300 sm:min-h-9">
+                    <span>{t.accentLabel}</span>
+                    <input
+                      type="color"
+                      value={activeTheme.accent}
+                      onChange={(e) =>
+                        setCustomTheme({
+                          bgBase: activeTheme.bgBase,
+                          accent: e.target.value,
+                          fontStyle: activeFont,
+                        })
+                      }
+                      className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
+                    />
+                  </label>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['sans', 'serif', 'mono'] as const).map((font) => (
+                    <button
+                      key={font}
+                      type="button"
+                      onClick={() =>
+                        setCustomTheme({
+                          bgBase: activeTheme.bgBase,
+                          accent: activeTheme.accent,
+                          fontStyle: font,
+                        })
+                      }
+                      className={`min-h-11 rounded-xl border text-xs font-semibold uppercase transition sm:min-h-9 ${
+                        activeFont === font
+                          ? 'border-lime-300 bg-lime-300/10 text-lime-200'
+                          : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                      }`}
+                    >
+                      {font}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              {t.jsonLabel}
-            </label>
-            <textarea
-              value={jsonText}
-              onChange={(e) => setJsonText(e.target.value)}
-              rows={12}
-              spellCheck={false}
-              className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-[11px] text-zinc-200 outline-none focus:border-lime-300/60"
-            />
-            {error && <p className="text-xs text-red-400">{error}</p>}
-            <button
-              type="button"
-              onClick={handleApplyJson}
-              className="min-h-11 w-full whitespace-nowrap rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-9"
-            >
-              {t.applyJson}
-            </button>
-          </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    {t.brandKitLabel}
+                  </label>
+                  {project.brandKit && (
+                    <button
+                      type="button"
+                      onClick={() => setBrandKit(undefined)}
+                      className="text-[11px] font-medium text-zinc-400 hover:text-white"
+                    >
+                      {t.resetTheme}
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={project.brandKit?.name ?? ''}
+                    placeholder={t.brandNamePlaceholder}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      if (!name.trim() && !project.brandKit?.logoUrl) {
+                        setBrandKit(undefined);
+                      } else {
+                        setBrandKit({ name: name || 'Team', logoUrl: project.brandKit?.logoUrl });
+                      }
+                    }}
+                    className="min-h-11 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60 sm:min-h-9"
+                  />
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-zinc-200 hover:bg-white/10 sm:min-h-9"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{t.brandLogoButton}</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {BRAND_PALETTES.map((palette) => (
+                    <button
+                      key={palette.id}
+                      type="button"
+                      onClick={() => setCustomTheme(palette.customTheme)}
+                      className="flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-zinc-300 hover:bg-white/10 sm:min-h-9"
+                    >
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full"
+                        style={{ backgroundColor: palette.customTheme.accent }}
+                      />
+                      <span className="truncate">{palette.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    {t.slidesLabel} ({project.slides.length})
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleAddComparisonSlide}
+                      className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
+                    >
+                      <Plus className="h-3 w-3" />
+                      <span>{t.addComparison}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddStatSlide}
+                      className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/20 sm:min-h-8"
+                    >
+                      <Plus className="h-3 w-3" />
+                      <span>{t.addStat}</span>
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  {project.slides.map((slide, idx) => (
+                    <div
+                      key={slide.id}
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setActiveSlideIndex(idx)}
+                        className="min-h-9 flex-1 truncate text-left font-medium text-zinc-200 hover:text-lime-300"
+                      >
+                        {idx + 1}. [{slide.type}] {slide.kicker ?? slide.id}
+                      </button>
+                      {project.slides.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeSlide(idx)}
+                          className="ml-2 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
+                          aria-label={t.deleteSlide}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.jsonLabel}
+                </label>
+                <textarea
+                  value={jsonText}
+                  onChange={(e) => setJsonText(e.target.value)}
+                  rows={10}
+                  spellCheck={false}
+                  className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-[11px] text-zinc-200 outline-none focus:border-lime-300/60"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyJson}
+                  className="min-h-11 w-full whitespace-nowrap rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-9"
+                >
+                  {t.applyJson}
+                </button>
+              </div>
+            </>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={handleDownloadOgCard}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-white/10"
+              >
+                <ImageIcon className="h-4 w-4" />
+                <span>{t.ogCardButton}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportMp4}
+                disabled={mp4Progress !== null}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-white/10 disabled:opacity-60"
+              >
+                {mp4Progress !== null ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>{t.mp4} %{mp4Progress}</span>
+                  </>
+                ) : (
+                  <>
+                    <Film className="h-4 w-4" />
+                    <span>{t.mp4} (1080×1920 60fps)</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-lime-300 py-2.5 text-xs font-bold text-black transition hover:bg-lime-200"
+              >
+                {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+                <span>{copied ? t.copied : t.share}</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+          <button
+            type="button"
+            disabled={step === 0}
+            onClick={() => setStep((s) => Math.max(0, s - 1) as StepIndex)}
+            className="min-h-11 flex-1 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 disabled:opacity-40 sm:min-h-9"
+          >
+            {t.stepPrev}
+          </button>
+          <button
+            type="button"
+            disabled={step === 3}
+            onClick={() => setStep((s) => Math.min(3, s + 1) as StepIndex)}
+            className="min-h-11 flex-1 rounded-xl bg-white/15 text-xs font-semibold text-white transition hover:bg-white/25 disabled:opacity-40 sm:min-h-9"
+          >
+            {t.stepNext}
+          </button>
         </div>
       </div>
     </dialog>

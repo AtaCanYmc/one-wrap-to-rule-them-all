@@ -64,4 +64,10 @@ export interface Messages {
   brandLogoButton: string;
   ogCardButton: string;
   ogCardError: string;
+  stepSource: string;
+  stepDesign: string;
+  stepSlides: string;
+  stepExport: string;
+  stepPrev: string;
+  stepNext: string;
 }
