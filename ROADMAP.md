@@ -1,32 +1,32 @@
 # Roadmap
 
-Bu yol haritası, OneWrap projesinin sürüm hedeflerini ve teknik kilometre taşlarını özetler.
+This roadmap tracks implemented milestones and planned technical work for OneWrap.
 
-## v0.1.0 — Çekirdek Motor ve MVP (Tamamlandı)
+## v0.1.0 — Core Engine and MVP (Completed)
 
-- [x] `src/schema/wrap.schema.ts` ile Zod tabanlı `WrapProject` ve 5 slayt arketipi (`hero`, `big-stat`, `top-list`, `persona`, `summary`)
-- [x] 4 görsel tema (`spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`) ve `BackgroundMesh`
-- [x] 9:16 `StoryPlayer` (ilerleme çubukları, sol/sağ dokunmatik geçiş, basılı tutunca duraklatma, klavye kısayolları)
-- [x] `lz-string` ile `#wrap=...` URL hash sıkıştırma ve paylaşım
-- [x] `SummarySlide` üzerinden `html-to-image` ile 2x PNG dışa aktarım
-- [x] `QuickEditorDrawer` ile canlı JSON düzenleme, slayt ekleme/silme ve şablon değiştirme
-- [x] `vite-plugin-pwa` ile offline manifest ve service worker kurulumu
+- [x] Zod schemas for `WrapProject` and 5 slide archetypes (`hero`, `big-stat`, `top-list`, `persona`, `summary`) in `src/schema/wrap.schema.ts`
+- [x] 4 theme presets (`spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`) and `BackgroundMesh`
+- [x] 9:16 `StoryPlayer` with clickable progress bars, left/right tap navigation, hold-to-pause, slide counter HUD, and keyboard shortcuts (`ArrowLeft`, `ArrowRight`, `Space`, `R`)
+- [x] `lz-string` URL hash compression (`#wrap=...`), `hashchange` live sync, and decompression size caps
+- [x] `SummarySlide` 2x PNG export via `html-to-image` with opaque theme background and sanitized download filenames
+- [x] `QuickEditorDrawer` with live JSON validation, sample switcher, theme picker, slide add/remove, and `Escape` close
+- [x] PWA manifest, `/icon.svg`, and Workbox service worker via `vite-plugin-pwa`
 
-## v0.2.0 — AI Veri Girişi ve Tarayıcıda Video Export
+## v0.2.0 — AI Input and Browser Video Export
 
-- [ ] **Serbest Metinden JSON Üretimi:** Kullanıcının yazdığı kısa özeti `WrapProject` şemasına dönüştüren istemci/edge entegrasyonu (`.env.example` değişkenleriyle)
-- [ ] **Tarayıcı Tabanlı MP4 Export:** `WebCodecs` + `mp4-muxer` kullanarak `src/engine/` sahnelerini 1080x1920 60fps MP4 olarak dışa aktarma
-- [ ] **Ses ve Ritim Katmanı:** Web Audio API ile slayt geçiş mikro sesleri ve isteğe bağlı arka plan ritmi
-- [ ] **Ek Slayt Arketipi:** Yüzdelik karşılaştırma (`comparison`) sahnesi
+- [ ] **Prompt-to-Wrap Endpoint**: Convert free-form user text into a validated `WrapProject` JSON payload using `.env.example` configuration (`VITE_LLM_API_URL`, `VITE_LLM_MODEL`)
+- [ ] **Client-Side MP4 Export**: Render `src/engine/` scenes at 1080x1920 60fps using `WebCodecs` and `mp4-muxer`
+- [ ] **Web Audio Layer**: Optional transition sound effects and beat-synced timing hooks
+- [ ] **Comparison Slide**: Add a `comparison` slide archetype for percentage and before/after metrics
 
-## v0.3.0 — İstemci Taraflı Veri Ayrıştırıcılar
+## v0.3.0 — Client-Side Data Parsers
 
-- [ ] **CSV / JSON İçe Aktarma:** Banka ekstresi veya genel tablo verilerini tarayıcı içinde (sunucuya göndermeden) özetleme
-- [ ] **Sohbet Yedeği Analizi:** WhatsApp `.txt` dışa aktarımlarından mesaj sayısı, aktif saatler ve kelime istatistikleri çıkarma
-- [ ] **Özel Tema Düzenleyici:** Kullanıcının kendi arka plan, vurgu rengi ve tipografi kombinasyonunu kaydetmesi
+- [ ] **CSV / JSON Importer**: Parse bank statements or tabular exports locally in the browser without server uploads
+- [ ] **Chat Export Parser**: Extract message counts, active hours, and top words from WhatsApp `.txt` exports
+- [ ] **Custom Theme Builder**: Allow users to customize background, accent, and typography tokens
 
-## v0.4.0 — Paylaşım ve Topluluk
+## v0.4.0 — Sharing and Team Kits
 
-- [ ] **Dinamik OG Kartları:** Paylaşılan linkler için özet önizleme görseli üretimi
-- [ ] **Kurumsal / Topluluk Kiti:** Logo ve marka renkleriyle ekip içi yıllık özet şablonları
-- [ ] **Çoklu Dil Desteği:** Arayüz ve hazır şablonlar için İngilizce / Türkçe dil seçici
+- [ ] **Dynamic OG Cards**: Generate shareable preview images for links
+- [ ] **Brand / Team Kits**: Custom logos and corporate palettes for team recaps
+- [ ] **Runtime UI Locale Switcher**: Toggle player and editor chrome between English and Turkish

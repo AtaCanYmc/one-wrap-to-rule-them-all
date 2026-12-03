@@ -10,58 +10,58 @@ export const ThemeIdSchema = z.enum([
 export type ThemeId = z.infer<typeof ThemeIdSchema>;
 
 const BaseSlideSchema = z.object({
-  id: z.string().min(1),
+  id: z.string().min(1).max(64),
   durationMs: z.number().int().min(1500).max(30000).default(5500),
-  kicker: z.string().optional(),
+  kicker: z.string().max(80).optional(),
 });
 
 export const HeroSlideSchema = BaseSlideSchema.extend({
   type: z.literal('hero'),
-  badge: z.string().min(1),
-  title: z.string().min(1),
-  subtitle: z.string().min(1),
+  badge: z.string().min(1).max(80),
+  title: z.string().min(1).max(160),
+  subtitle: z.string().min(1).max(400),
 });
 
 export const BigStatSlideSchema = BaseSlideSchema.extend({
   type: z.literal('big-stat'),
-  value: z.number(),
-  unit: z.string().min(1),
-  label: z.string().min(1),
-  comparison: z.string().optional(),
+  value: z.number().finite(),
+  unit: z.string().min(1).max(40),
+  label: z.string().min(1).max(160),
+  comparison: z.string().max(400).optional(),
 });
 
 export const TopListItemSchema = z.object({
   rank: z.number().int().min(1),
-  title: z.string().min(1),
-  metric: z.string().min(1),
-  subtext: z.string().optional(),
+  title: z.string().min(1).max(80),
+  metric: z.string().min(1).max(40),
+  subtext: z.string().max(120).optional(),
 });
 
 export const TopListSlideSchema = BaseSlideSchema.extend({
   type: z.literal('top-list'),
-  title: z.string().min(1),
+  title: z.string().min(1).max(160),
   items: z.array(TopListItemSchema).min(1).max(5),
 });
 
 export const PersonaSlideSchema = BaseSlideSchema.extend({
   type: z.literal('persona'),
-  archetype: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string().min(1),
-  traits: z.array(z.string().min(1)).min(1).max(6),
+  archetype: z.string().min(1).max(80),
+  title: z.string().min(1).max(160),
+  description: z.string().min(1).max(400),
+  traits: z.array(z.string().min(1).max(40)).min(1).max(6),
 });
 
 export const SummaryStatSchema = z.object({
-  label: z.string().min(1),
-  value: z.string().min(1),
+  label: z.string().min(1).max(40),
+  value: z.string().min(1).max(40),
 });
 
 export const SummarySlideSchema = BaseSlideSchema.extend({
   type: z.literal('summary'),
-  title: z.string().min(1),
-  handle: z.string().min(1),
+  title: z.string().min(1).max(160),
+  handle: z.string().min(1).max(80),
   stats: z.array(SummaryStatSchema).min(2).max(6),
-  footerNote: z.string().optional(),
+  footerNote: z.string().max(120).optional(),
 });
 
 export const SlideSchema = z.discriminatedUnion('type', [
@@ -73,10 +73,10 @@ export const SlideSchema = z.discriminatedUnion('type', [
 ]);
 
 export const WrapProjectSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
+  id: z.string().min(1).max(64),
+  title: z.string().min(1).max(120),
   themeId: ThemeIdSchema,
-  slides: z.array(SlideSchema).min(1),
+  slides: z.array(SlideSchema).min(1).max(20),
 });
 
 export type HeroSlide = z.infer<typeof HeroSlideSchema>;

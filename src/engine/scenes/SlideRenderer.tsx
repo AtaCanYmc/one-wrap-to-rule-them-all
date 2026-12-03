@@ -12,6 +12,21 @@ interface SlideRendererProps {
   theme: ThemeConfig;
 }
 
+function renderScene(slide: Slide, theme: ThemeConfig) {
+  switch (slide.type) {
+    case 'hero':
+      return <HeroSlide slide={slide} theme={theme} />;
+    case 'big-stat':
+      return <BigStatSlide slide={slide} theme={theme} />;
+    case 'top-list':
+      return <TopListSlide slide={slide} theme={theme} />;
+    case 'persona':
+      return <PersonaSlide slide={slide} theme={theme} />;
+    case 'summary':
+      return <SummarySlide slide={slide} theme={theme} />;
+  }
+}
+
 export function SlideRenderer({ slide, theme }: SlideRendererProps) {
   return (
     <AnimatePresence mode="wait">
@@ -23,11 +38,7 @@ export function SlideRenderer({ slide, theme }: SlideRendererProps) {
         transition={{ duration: 0.28, ease: 'easeOut' }}
         className="relative z-10 h-full w-full"
       >
-        {slide.type === 'hero' && <HeroSlide slide={slide} theme={theme} />}
-        {slide.type === 'big-stat' && <BigStatSlide slide={slide} theme={theme} />}
-        {slide.type === 'top-list' && <TopListSlide slide={slide} theme={theme} />}
-        {slide.type === 'persona' && <PersonaSlide slide={slide} theme={theme} />}
-        {slide.type === 'summary' && <SummarySlide slide={slide} theme={theme} />}
+        {renderScene(slide, theme)}
       </motion.div>
     </AnimatePresence>
   );

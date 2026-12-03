@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { SAMPLE_WRAPS } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
-import { WrapProjectSchema, type Slide, type ThemeId } from '../../schema/wrap.schema';
+import { WrapProjectSchema, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 
 export function QuickEditorDrawer() {
@@ -27,6 +27,15 @@ export function QuickEditorDrawer() {
       setError(null);
     }
   }, [isEditorOpen, project]);
+
+  useEffect(() => {
+    if (!isEditorOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEditorOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isEditorOpen, setEditorOpen]);
 
   if (!isEditorOpen) return null;
 
@@ -105,7 +114,7 @@ export function QuickEditorDrawer() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setTheme(t.id as ThemeId)}
+                  onClick={() => setTheme(t.id)}
                   className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
                     project.themeId === t.id
                       ? 'border-lime-300 bg-lime-300/10 text-lime-200'

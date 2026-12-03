@@ -18,9 +18,10 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           {
-            src: '/vite.svg',
-            sizes: '192x192',
+            src: '/icon.svg',
+            sizes: 'any',
             type: 'image/svg+xml',
+            purpose: 'any maskable',
           },
         ],
       },

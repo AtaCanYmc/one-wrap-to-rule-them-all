@@ -21,8 +21,8 @@ interface WrapState {
   setProgress: (progress: number) => void;
   setEditorOpen: (open: boolean) => void;
   addSlide: (slide: Slide) => void;
-  updateSlide: (index: number, slide: Slide) => void;
   removeSlide: (index: number) => void;
+  syncFromHash: () => void;
 }
 
 function getInitialProject(): WrapProject {
@@ -117,14 +117,6 @@ export const useWrapStore = create<WrapState>((set, get) => ({
     });
   },
 
-  updateSlide: (index, slide) => {
-    const { project } = get();
-    const slides = project.slides.map((s, i) => (i === index ? slide : s));
-    const updated: WrapProject = { ...project, slides };
-    syncUrlHash(updated);
-    set({ project: updated });
-  },
-
   removeSlide: (index) => {
     const { project, activeSlideIndex } = get();
     if (project.slides.length <= 1) return;
@@ -135,6 +127,18 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       project: updated,
       activeSlideIndex: Math.min(activeSlideIndex, slides.length - 1),
       progress: 0,
+    });
+  },
+
+  syncFromHash: () => {
+    if (typeof window === 'undefined') return;
+    const fromHash = decodeWrapFromHash(window.location.hash);
+    if (!fromHash) return;
+    set({
+      project: fromHash,
+      activeSlideIndex: 0,
+      progress: 0,
+      isPlaying: true,
     });
   },
 }));

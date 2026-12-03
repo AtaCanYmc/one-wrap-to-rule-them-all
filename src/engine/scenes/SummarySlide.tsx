@@ -25,8 +25,10 @@ export function SummarySlide({ slide, theme }: Props) {
         pixelRatio: 2,
         cacheBust: true,
       });
+      const safeId =
+        slide.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'summary';
       const link = document.createElement('a');
-      link.download = `onewrap-${slide.id}.png`;
+      link.download = `onewrap-${safeId}.png`;
       link.href = dataUrl;
       link.click();
       setDownloaded(true);
@@ -42,9 +44,10 @@ export function SummarySlide({ slide, theme }: Props) {
     <div className="flex h-full flex-col justify-between px-6 py-12">
       <div
         ref={cardRef}
-        className="my-auto flex flex-col justify-between rounded-3xl border p-6 backdrop-blur-xl"
+        className="my-auto flex flex-col justify-between rounded-3xl border p-6 shadow-2xl"
         style={{
-          backgroundColor: theme.cardBg,
+          backgroundColor: theme.bgBase,
+          backgroundImage: `radial-gradient(circle at 0% 0%, ${theme.meshColors[0]}33, transparent 55%), radial-gradient(circle at 100% 100%, ${theme.meshColors[1]}33, transparent 55%)`,
           borderColor: theme.cardBorder,
         }}
       >

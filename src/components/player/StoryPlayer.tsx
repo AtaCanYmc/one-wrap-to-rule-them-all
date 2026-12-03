@@ -11,6 +11,7 @@ export function StoryPlayer() {
     activeSlideIndex,
     isPlaying,
     progress,
+    setActiveSlideIndex,
     setProgress,
     nextSlide,
     prevSlide,
@@ -24,6 +25,13 @@ export function StoryPlayer() {
   const holdTimerRef = useRef<number | null>(null);
   const wasHoldRef = useRef(false);
   const wasPlayingBeforeHoldRef = useRef(true);
+
+  const clearHoldTimer = () => {
+    if (holdTimerRef.current !== null) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (!isPlaying || !activeSlide) return;
@@ -65,12 +73,15 @@ export function StoryPlayer() {
       } else if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        setActiveSlideIndex(0);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [nextSlide, prevSlide, togglePlay]);
+  }, [nextSlide, prevSlide, togglePlay, setActiveSlideIndex]);
 
   const handlePointerDown = () => {
     wasHoldRef.current = false;
@@ -83,10 +94,7 @@ export function StoryPlayer() {
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (holdTimerRef.current !== null) {
-      clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
+    clearHoldTimer();
 
     if (wasHoldRef.current) {
       setIsPlaying(wasPlayingBeforeHoldRef.current);
@@ -104,10 +112,7 @@ export function StoryPlayer() {
   };
 
   const handlePointerLeave = () => {
-    if (holdTimerRef.current !== null) {
-      clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
+    clearHoldTimer();
     if (wasHoldRef.current) {
       setIsPlaying(wasPlayingBeforeHoldRef.current);
       wasHoldRef.current = false;
@@ -134,20 +139,41 @@ export function StoryPlayer() {
             else if (idx === activeSlideIndex) fill = progress;
 
             return (
-              <div
+              <button
                 key={slide.id}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-white/20"
+                type="button"
+                aria-label={`${idx + 1}. slayta git`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveSlideIndex(idx);
+                }}
+                className="group flex flex-1 items-center py-1"
               >
-                <div
-                  className="h-full rounded-full transition-none"
-                  style={{
-                    width: `${Math.min(100, Math.max(0, fill * 100))}%`,
-                    backgroundColor: theme.accent,
-                  }}
-                />
-              </div>
+                <span className="block h-1 w-full overflow-hidden rounded-full bg-white/20 transition-all group-hover:h-1.5">
+                  <span
+                    className="block h-full rounded-full transition-none"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, fill * 100))}%`,
+                      backgroundColor: theme.accent,
+                    }}
+                  />
+                </span>
+              </button>
             );
           })}
+        </div>
+
+        {/* Top HUD: slide counter + paused badge */}
+        <div className="pointer-events-none absolute left-4 top-8 z-20 flex items-center gap-2">
+          <span className="rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold text-white/80 backdrop-blur-md">
+            {activeSlideIndex + 1} / {project.slides.length}
+          </span>
+          {!isPlaying && (
+            <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-medium text-white/75 backdrop-blur-md">
+              Duraklatıldı
+            </span>
+          )}
         </div>
 
         {/* Play/Pause indicator */}
