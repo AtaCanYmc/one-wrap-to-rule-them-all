@@ -111,4 +111,8 @@ export interface Messages {
   exportAudioPick: string;
   copyEmbedButton: string;
   exportPackButton: string;
+  safeZoneLabel: string;
+  safeZoneOff: string;
+  safeZoneUniversal: string;
+  safeZoneWarning: string;
 }

@@ -101,6 +101,10 @@ const ru: Messages = {
   exportAudioPick: 'Выбрать аудио (.mp3, .wav, .m4a)',
   copyEmbedButton: 'Код встраивания (iframe)',
   exportPackButton: 'Пакет шаблона (.onewrap.json)',
+  safeZoneLabel: 'Сетка Safe-Zone',
+  safeZoneOff: 'Выкл',
+  safeZoneUniversal: 'Универсал',
+  safeZoneWarning: 'Только предпросмотр — не попадает в экспортируемые видео и PNG.',
 };
 
 export default ru;

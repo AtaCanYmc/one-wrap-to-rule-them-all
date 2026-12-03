@@ -100,6 +100,10 @@ const ja: Messages = {
   exportAudioPick: '音声ファイルを選択 (.mp3, .wav)',
   copyEmbedButton: '埋め込みコード (iframe)',
   exportPackButton: 'テンプレート (.onewrap.json)',
+  safeZoneLabel: 'セーフゾーンガイド',
+  safeZoneOff: 'オフ',
+  safeZoneUniversal: 'ユニバーサル',
+  safeZoneWarning: 'プレビュー専用 — 書き出し動画や PNG には含まれません。',
 };
 
 export default ja;

@@ -68,3 +68,31 @@ test('embed mode (?embed=1) hides TopBar and has zero horizontal overflow', asyn
   }));
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 });
+
+test('safe-zone overlay toggles with G, allows click-through navigation, and hides in ?embed=1', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('main')).toBeVisible();
+
+  // Toggle safe-zone on with G
+  await page.keyboard.press('g');
+  const overlay = page.locator('[data-testid="safe-zone-overlay"]');
+  await expect(overlay).toBeVisible();
+  await expect(overlay).toHaveCSS('pointer-events', 'none');
+
+  // Click right side of player to advance slide while overlay is active
+  const playerCard = page.locator('main div.aspect-\\[9\\/16\\]');
+  const box = await playerCard.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
+  }
+  await expect(playerCard).toContainText('2 /');
+
+  // Verify ?embed=1 hides safe-zone overlay even if localStorage has it enabled
+  await page.goto('/?embed=1');
+  await page.keyboard.press('g');
+  await expect(page.locator('[data-testid="safe-zone-overlay"]')).toHaveCount(0);
+});

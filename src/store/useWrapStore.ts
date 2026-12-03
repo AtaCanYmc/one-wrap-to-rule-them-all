@@ -6,6 +6,21 @@ import { detectInitialLocale, loadLocaleMessages, type Locale } from '../i18n/tr
 
 const MAX_HISTORY = 20;
 
+export type SafeZoneMode = 'off' | 'universal' | 'reels' | 'tiktok' | 'shorts';
+
+const VALID_SAFE_ZONES = new Set<SafeZoneMode>(['off', 'universal', 'reels', 'tiktok', 'shorts']);
+
+function detectInitialSafeZone(): SafeZoneMode {
+  if (typeof window === 'undefined') return 'off';
+  try {
+    const saved = window.localStorage.getItem('onewrap.safeZone') as SafeZoneMode | null;
+    if (saved && VALID_SAFE_ZONES.has(saved)) return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'off';
+}
+
 interface WrapState {
   project: WrapProject;
   past: WrapProject[];
@@ -16,6 +31,7 @@ interface WrapState {
   isEditorOpen: boolean;
   soundEnabled: boolean;
   locale: Locale;
+  safeZoneMode: SafeZoneMode;
 
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   selectSample: (sampleId: string) => void;
@@ -23,6 +39,8 @@ interface WrapState {
   setCustomTheme: (customTheme?: CustomTheme) => void;
   setBrandKit: (brandKit?: BrandKit) => void;
   setLocale: (locale: Locale) => void;
+  setSafeZoneMode: (mode: SafeZoneMode) => void;
+  toggleSafeZone: () => void;
   setActiveSlideIndex: (index: number) => void;
   nextSlide: () => void;
   prevSlide: () => void;
@@ -70,6 +88,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   isEditorOpen: false,
   soundEnabled: false,
   locale: initialLocale,
+  safeZoneMode: detectInitialSafeZone(),
 
   setProject: (project, syncHash = true) => {
     const { project: current, past } = get();
@@ -147,6 +166,20 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       }
       set({ locale });
     });
+  },
+
+  setSafeZoneMode: (mode) => {
+    try {
+      window.localStorage.setItem('onewrap.safeZone', mode);
+    } catch {
+      // Ignore storage errors
+    }
+    set({ safeZoneMode: mode });
+  },
+
+  toggleSafeZone: () => {
+    const next: SafeZoneMode = get().safeZoneMode === 'off' ? 'universal' : 'off';
+    get().setSafeZoneMode(next);
   },
 
   setActiveSlideIndex: (index) => {

@@ -45,12 +45,14 @@ export function QuickEditorDrawer() {
     activeSlideIndex,
     locale,
     isEditorOpen,
+    safeZoneMode,
     setEditorOpen,
     setProject,
     selectSample,
     setTheme,
     setCustomTheme,
     setBrandKit,
+    setSafeZoneMode,
     addSlide,
     updateSlide,
     removeSlide,
@@ -728,6 +730,37 @@ export function QuickEditorDrawer() {
 
           {step === 3 && (
             <div className="space-y-3">
+              <div className="space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  {t.safeZoneLabel}
+                </label>
+                <div className="grid grid-cols-5 gap-1">
+                  {(
+                    [
+                      { id: 'off', label: t.safeZoneOff },
+                      { id: 'universal', label: t.safeZoneUniversal },
+                      { id: 'reels', label: 'Reels' },
+                      { id: 'tiktok', label: 'TikTok' },
+                      { id: 'shorts', label: 'Shorts' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSafeZoneMode(opt.id)}
+                      className={`min-h-8 truncate rounded-lg border px-1 text-[10px] font-semibold transition ${
+                        safeZoneMode === opt.id
+                          ? 'border-lime-300 bg-lime-300/15 text-lime-200'
+                          : 'border-white/10 bg-black/30 text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-zinc-400">{t.safeZoneWarning}</p>
+              </div>
+
               <div className="space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-3">
                 <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   {t.exportAudioLabel}

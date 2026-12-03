@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Film, Loader2, Share2, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, Film, Loader2, Scan, Share2, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { getSampleWraps } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
@@ -8,8 +8,17 @@ import { copyShareUrl } from '../../utils/shareUrl';
 import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
 
 export function TopBar() {
-  const { project, locale, soundEnabled, selectSample, setTheme, setLocale, setEditorOpen } =
-    useWrapStore();
+  const {
+    project,
+    locale,
+    soundEnabled,
+    safeZoneMode,
+    selectSample,
+    setTheme,
+    setLocale,
+    setEditorOpen,
+    toggleSafeZone,
+  } = useWrapStore();
   const t = TRANSLATIONS[locale];
   const samples = getSampleWraps(locale);
   const [copied, setCopied] = useState(false);
@@ -152,6 +161,21 @@ export function TopBar() {
             </option>
           ))}
         </select>
+
+        <button
+          type="button"
+          aria-label={t.safeZoneLabel}
+          aria-pressed={safeZoneMode !== 'off'}
+          title={t.safeZoneLabel}
+          onClick={toggleSafeZone}
+          className={`hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:flex ${
+            safeZoneMode !== 'off'
+              ? 'border-lime-300 bg-lime-300/15 text-lime-200'
+              : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+          }`}
+        >
+          <Scan className="h-3.5 w-3.5" />
+        </button>
 
         <button
           type="button"

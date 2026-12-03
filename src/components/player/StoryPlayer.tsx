@@ -6,6 +6,8 @@ import { BackgroundMesh } from '../../engine/BackgroundMesh';
 import { SlideRenderer } from '../../engine/scenes/SlideRenderer';
 import { playTransitionSfx, useBeatSync } from '../../engine/audio';
 import { TRANSLATIONS } from '../../i18n/translations';
+import { isEmbedMode } from '../../utils/shareUrl';
+import { SafeZoneOverlay } from './SafeZoneOverlay';
 
 export function StoryPlayer() {
   const {
@@ -15,6 +17,7 @@ export function StoryPlayer() {
     progress,
     soundEnabled,
     locale,
+    safeZoneMode,
     setActiveSlideIndex,
     setProgress,
     nextSlide,
@@ -22,6 +25,7 @@ export function StoryPlayer() {
     setIsPlaying,
     togglePlay,
     toggleSound,
+    toggleSafeZone,
   } = useWrapStore();
 
   const theme = resolveTheme(project.themeId, project.customTheme);
@@ -94,12 +98,15 @@ export function StoryPlayer() {
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         setActiveSlideIndex(0);
+      } else if ((e.key === 'g' || e.key === 'G') && !isEmbedMode()) {
+        e.preventDefault();
+        toggleSafeZone();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [nextSlide, prevSlide, togglePlay, setActiveSlideIndex]);
+  }, [nextSlide, prevSlide, togglePlay, setActiveSlideIndex, toggleSafeZone]);
 
   const handlePointerDown = () => {
     wasHoldRef.current = false;
@@ -223,6 +230,8 @@ export function StoryPlayer() {
         </div>
 
         <SlideRenderer slide={activeSlide} theme={theme} locale={locale} />
+
+        <SafeZoneOverlay mode={safeZoneMode} />
 
         {project.brandKit && (
           <div className="pointer-events-none absolute bottom-3.5 right-4 z-20 flex max-w-[45%] items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1">

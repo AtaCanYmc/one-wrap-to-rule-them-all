@@ -101,6 +101,10 @@ const tr: Messages = {
   exportAudioPick: 'Ses dosyası seç (.mp3, .wav, .m4a)',
   copyEmbedButton: 'Embed Kodu (iframe)',
   exportPackButton: 'Şablon Paketi (.onewrap.json)',
+  safeZoneLabel: 'Safe-Zone Kılavuzu',
+  safeZoneOff: 'Kapalı',
+  safeZoneUniversal: 'Evrensel',
+  safeZoneWarning: 'Yalnızca önizleme — indirilen video ve PNG’lerde görünmez.',
 };
 
 export default tr;

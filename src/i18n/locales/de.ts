@@ -101,6 +101,10 @@ const de: Messages = {
   exportAudioPick: 'Audiodatei wählen (.mp3, .wav, .m4a)',
   copyEmbedButton: 'Embed-Code (iframe)',
   exportPackButton: 'Vorlagenpaket (.onewrap.json)',
+  safeZoneLabel: 'Safe-Zone-Hilfslinien',
+  safeZoneOff: 'Aus',
+  safeZoneUniversal: 'Universal',
+  safeZoneWarning: 'Nur Vorschau — erscheint nicht in exportierten Videos oder PNGs.',
 };
 
 export default de;

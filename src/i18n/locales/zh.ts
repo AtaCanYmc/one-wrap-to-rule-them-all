@@ -100,6 +100,10 @@ const zh: Messages = {
   exportAudioPick: '选择音频文件 (.mp3, .wav, .m4a)',
   copyEmbedButton: '嵌入代码 (iframe)',
   exportPackButton: '模板包 (.onewrap.json)',
+  safeZoneLabel: '安全区参考线',
+  safeZoneOff: '关闭',
+  safeZoneUniversal: '通用',
+  safeZoneWarning: '仅限预览 — 不会出现在导出的视频或 PNG 中。',
 };
 
 export default zh;
