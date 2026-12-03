@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   Film,
   Github,
+  GripVertical,
   Image as ImageIcon,
   Loader2,
   MessageCircle,
   Plus,
+  Redo2,
   Share2,
   Sparkles,
   Trash2,
+  Undo2,
   Upload,
   X,
 } from 'lucide-react';
@@ -20,12 +25,16 @@ import { useWrapStore } from '../../store/useWrapStore';
 import { copyShareUrl } from '../../utils/shareUrl';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceModal';
+import { SlideFormEditor } from './SlideFormEditor';
 
 type StepIndex = 0 | 1 | 2 | 3;
 
 export function QuickEditorDrawer() {
   const {
     project,
+    past,
+    future,
+    activeSlideIndex,
     locale,
     isEditorOpen,
     setEditorOpen,
@@ -35,7 +44,11 @@ export function QuickEditorDrawer() {
     setCustomTheme,
     setBrandKit,
     addSlide,
+    updateSlide,
     removeSlide,
+    reorderSlides,
+    undo,
+    redo,
     setActiveSlideIndex,
   } = useWrapStore();
 
@@ -48,6 +61,7 @@ export function QuickEditorDrawer() {
   const [jsonText, setJsonText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<QuickSourceMode>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [mp4Progress, setMp4Progress] = useState<number | null>(null);
 
@@ -232,14 +246,34 @@ export function QuickEditorDrawer() {
           <h2 id="quick-editor-title" className="text-base font-bold">
             {t.editorTitle}
           </h2>
-          <button
-            type="button"
-            aria-label={t.closeEditor}
-            onClick={() => setEditorOpen(false)}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white sm:h-9 sm:w-9"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={t.undoLabel}
+              disabled={past.length === 0}
+              onClick={undo}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-30 sm:h-8 sm:w-8"
+            >
+              <Undo2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={t.redoLabel}
+              disabled={future.length === 0}
+              onClick={redo}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-30 sm:h-8 sm:w-8"
+            >
+              <Redo2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={t.closeEditor}
+              onClick={() => setEditorOpen(false)}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <nav aria-label="Editor steps" className="mt-3 grid grid-cols-4 gap-1.5">
@@ -518,8 +552,23 @@ export function QuickEditorDrawer() {
                   {project.slides.map((slide, idx) => (
                     <div
                       key={slide.id}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs"
+                      draggable
+                      onDragStart={() => setDragIndex(idx)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={() => {
+                        if (dragIndex !== null && dragIndex !== idx) {
+                          reorderSlides(dragIndex, idx);
+                        }
+                        setDragIndex(null);
+                      }}
+                      onDragEnd={() => setDragIndex(null)}
+                      className={`flex items-center gap-1 rounded-xl border px-2 py-1 text-xs transition ${
+                        activeSlideIndex === idx
+                          ? 'border-lime-300/60 bg-lime-300/10'
+                          : 'border-white/10 bg-white/5'
+                      }`}
                     >
+                      <GripVertical className="h-3.5 w-3.5 shrink-0 cursor-grab text-zinc-500" />
                       <button
                         type="button"
                         onClick={() => setActiveSlideIndex(idx)}
@@ -527,11 +576,29 @@ export function QuickEditorDrawer() {
                       >
                         {idx + 1}. [{slide.type}] {slide.kicker ?? slide.id}
                       </button>
+                      <button
+                        type="button"
+                        aria-label={t.moveUpLabel}
+                        disabled={idx === 0}
+                        onClick={() => reorderSlides(idx, idx - 1)}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t.moveDownLabel}
+                        disabled={idx === project.slides.length - 1}
+                        onClick={() => reorderSlides(idx, idx + 1)}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
                       {project.slides.length > 1 && (
                         <button
                           type="button"
                           onClick={() => removeSlide(idx)}
-                          className="ml-2 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-red-400"
                           aria-label={t.deleteSlide}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -542,25 +609,40 @@ export function QuickEditorDrawer() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              {project.slides[activeSlideIndex] && (
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    {t.editSlideLabel}
+                  </label>
+                  <SlideFormEditor
+                    slide={project.slides[activeSlideIndex]}
+                    durationLabel={t.durationLabel}
+                    onChange={(next) => updateSlide(activeSlideIndex, next)}
+                  />
+                </div>
+              )}
+
+              <details className="space-y-2">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-200">
                   {t.jsonLabel}
-                </label>
-                <textarea
-                  value={jsonText}
-                  onChange={(e) => setJsonText(e.target.value)}
-                  rows={10}
-                  spellCheck={false}
-                  className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-[11px] text-zinc-200 outline-none focus:border-lime-300/60"
-                />
-                <button
-                  type="button"
-                  onClick={handleApplyJson}
-                  className="min-h-11 w-full whitespace-nowrap rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-9"
-                >
-                  {t.applyJson}
-                </button>
-              </div>
+                </summary>
+                <div className="mt-2 space-y-2">
+                  <textarea
+                    value={jsonText}
+                    onChange={(e) => setJsonText(e.target.value)}
+                    rows={8}
+                    spellCheck={false}
+                    className="w-full rounded-xl border border-white/10 bg-black/50 p-3 font-mono text-[11px] text-zinc-200 outline-none focus:border-lime-300/60"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyJson}
+                    className="min-h-11 w-full whitespace-nowrap rounded-xl bg-lime-300 py-2 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-9"
+                  >
+                    {t.applyJson}
+                  </button>
+                </div>
+              </details>
             </>
           )}
 

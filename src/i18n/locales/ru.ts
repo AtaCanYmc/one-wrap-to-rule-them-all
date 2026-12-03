@@ -80,6 +80,12 @@ const ru: Messages = {
   importCsvHint: 'CSV: первая строка — заголовки (разделитель , или ;, до 10 000 строк).',
   importJsonHint: 'JSON: объект WrapProject или массив объектов ([{...}]).',
   importDropzone: 'Перетащите или выберите .csv / .json (макс. 5 МБ)',
+  undoLabel: 'Отменить',
+  redoLabel: 'Повторить',
+  durationLabel: 'Длительность',
+  moveUpLabel: 'Вверх',
+  moveDownLabel: 'Вниз',
+  editSlideLabel: 'Редактировать слайд',
 };
 
 export default ru;

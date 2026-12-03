@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 import { getSampleWraps, SAMPLE_IDS } from '../data/sampleWraps';
-import type { BrandKit, CustomTheme, Slide, ThemeId, WrapProject } from '../schema/wrap.schema';
+import { SlideSchema, type BrandKit, type CustomTheme, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import { decodeWrapFromHash, encodeWrapToHash } from '../utils/shareUrl';
 import { detectInitialLocale, type Locale } from '../i18n/translations';
 
+const MAX_HISTORY = 20;
+
 interface WrapState {
   project: WrapProject;
+  past: WrapProject[];
+  future: WrapProject[];
   activeSlideIndex: number;
   isPlaying: boolean;
   progress: number;
@@ -28,7 +32,11 @@ interface WrapState {
   setProgress: (progress: number) => void;
   setEditorOpen: (open: boolean) => void;
   addSlide: (slide: Slide) => void;
+  updateSlide: (index: number, slide: Slide) => void;
   removeSlide: (index: number) => void;
+  reorderSlides: (fromIndex: number, toIndex: number) => void;
+  undo: () => void;
+  redo: () => void;
   syncFromHash: () => void;
 }
 
@@ -48,8 +56,14 @@ function syncUrlHash(project: WrapProject) {
   }
 }
 
+function pushHistory(past: WrapProject[], current: WrapProject): WrapProject[] {
+  return [...past, current].slice(-MAX_HISTORY);
+}
+
 export const useWrapStore = create<WrapState>((set, get) => ({
   project: getInitialProject(),
+  past: [],
+  future: [],
   activeSlideIndex: 0,
   isPlaying: true,
   progress: 0,
@@ -58,9 +72,12 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   locale: initialLocale,
 
   setProject: (project, syncHash = true) => {
+    const { project: current, past } = get();
     if (syncHash) syncUrlHash(project);
     set({
       project,
+      past: pushHistory(past, current),
+      future: [],
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,
@@ -70,9 +87,12 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   selectSample: (sampleId) => {
     const found = getSampleWraps(get().locale).find((w) => w.id === sampleId);
     if (!found) return;
+    const { project: current, past } = get();
     syncUrlHash(found);
     set({
       project: found,
+      past: pushHistory(past, current),
+      future: [],
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,
@@ -80,21 +100,24 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   },
 
   setTheme: (themeId) => {
-    const updated: WrapProject = { ...get().project, themeId, customTheme: undefined };
+    const { project: current, past } = get();
+    const updated: WrapProject = { ...current, themeId, customTheme: undefined };
     syncUrlHash(updated);
-    set({ project: updated });
+    set({ project: updated, past: pushHistory(past, current), future: [] });
   },
 
   setCustomTheme: (customTheme) => {
-    const updated: WrapProject = { ...get().project, customTheme };
+    const { project: current, past } = get();
+    const updated: WrapProject = { ...current, customTheme };
     syncUrlHash(updated);
-    set({ project: updated });
+    set({ project: updated, past: pushHistory(past, current), future: [] });
   },
 
   setBrandKit: (brandKit) => {
-    const updated: WrapProject = { ...get().project, brandKit };
+    const { project: current, past } = get();
+    const updated: WrapProject = { ...current, brandKit };
     syncUrlHash(updated);
-    set({ project: updated });
+    set({ project: updated, past: pushHistory(past, current), future: [] });
   },
 
   setLocale: (locale) => {
@@ -155,28 +178,104 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   setEditorOpen: (isEditorOpen) => set({ isEditorOpen }),
 
   addSlide: (slide) => {
-    const { project } = get();
+    const { project: current, past } = get();
+    if (current.slides.length >= 20) return;
     const updated: WrapProject = {
-      ...project,
-      slides: [...project.slides, slide],
+      ...current,
+      slides: [...current.slides, slide],
     };
     syncUrlHash(updated);
     set({
       project: updated,
+      past: pushHistory(past, current),
+      future: [],
       activeSlideIndex: updated.slides.length - 1,
       progress: 0,
     });
   },
 
-  removeSlide: (index) => {
-    const { project, activeSlideIndex } = get();
-    if (project.slides.length <= 1) return;
-    const slides = project.slides.filter((_, i) => i !== index);
-    const updated: WrapProject = { ...project, slides };
+  updateSlide: (index, slide) => {
+    const { project: current, past } = get();
+    if (index < 0 || index >= current.slides.length) return;
+    const parsed = SlideSchema.safeParse(slide);
+    const nextSlide = parsed.success ? parsed.data : slide;
+    const updated: WrapProject = {
+      ...current,
+      slides: current.slides.map((s, i) => (i === index ? nextSlide : s)),
+    };
     syncUrlHash(updated);
     set({
       project: updated,
+      past: pushHistory(past, current),
+      future: [],
+    });
+  },
+
+  removeSlide: (index) => {
+    const { project: current, past, activeSlideIndex } = get();
+    if (current.slides.length <= 1) return;
+    const slides = current.slides.filter((_, i) => i !== index);
+    const updated: WrapProject = { ...current, slides };
+    syncUrlHash(updated);
+    set({
+      project: updated,
+      past: pushHistory(past, current),
+      future: [],
       activeSlideIndex: Math.min(activeSlideIndex, slides.length - 1),
+      progress: 0,
+    });
+  },
+
+  reorderSlides: (fromIndex, toIndex) => {
+    const { project: current, past } = get();
+    const len = current.slides.length;
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= len ||
+      toIndex >= len
+    ) {
+      return;
+    }
+    const slides = [...current.slides];
+    const [moved] = slides.splice(fromIndex, 1);
+    slides.splice(toIndex, 0, moved);
+    const updated: WrapProject = { ...current, slides };
+    syncUrlHash(updated);
+    set({
+      project: updated,
+      past: pushHistory(past, current),
+      future: [],
+      activeSlideIndex: toIndex,
+      progress: 0,
+    });
+  },
+
+  undo: () => {
+    const { past, future, project, activeSlideIndex } = get();
+    if (past.length === 0) return;
+    const previous = past[past.length - 1];
+    syncUrlHash(previous);
+    set({
+      project: previous,
+      past: past.slice(0, -1),
+      future: [project, ...future].slice(0, MAX_HISTORY),
+      activeSlideIndex: Math.min(activeSlideIndex, previous.slides.length - 1),
+      progress: 0,
+    });
+  },
+
+  redo: () => {
+    const { past, future, project, activeSlideIndex } = get();
+    if (future.length === 0) return;
+    const next = future[0];
+    syncUrlHash(next);
+    set({
+      project: next,
+      past: pushHistory(past, project),
+      future: future.slice(1),
+      activeSlideIndex: Math.min(activeSlideIndex, next.slides.length - 1),
       progress: 0,
     });
   },
@@ -187,6 +286,8 @@ export const useWrapStore = create<WrapState>((set, get) => ({
     if (!fromHash) return;
     set({
       project: fromHash,
+      past: [],
+      future: [],
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,

@@ -79,6 +79,12 @@ const ja: Messages = {
   importCsvHint: 'CSV：1行目をヘッダーにしてください（, または ; 区切り、最大10,000行）。',
   importJsonHint: 'JSON：WrapProject オブジェクト、またはオブジェクトの配列 ([{...}])。',
   importDropzone: '.csv / .json ファイルをドロップまたは選択（最大 5 MB）',
+  undoLabel: '元に戻す',
+  redoLabel: 'やり直す',
+  durationLabel: '表示時間',
+  moveUpLabel: '上へ',
+  moveDownLabel: '下へ',
+  editSlideLabel: '選択中のスライドを編集',
 };
 
 export default ja;

@@ -90,4 +90,10 @@ export interface Messages {
   importCsvHint: string;
   importJsonHint: string;
   importDropzone: string;
+  undoLabel: string;
+  redoLabel: string;
+  durationLabel: string;
+  moveUpLabel: string;
+  moveDownLabel: string;
+  editSlideLabel: string;
 }

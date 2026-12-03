@@ -80,6 +80,12 @@ const it: Messages = {
   importCsvHint: 'CSV: prima riga con intestazioni (separata da , o ;, max 10.000 righe).',
   importJsonHint: 'JSON: oggetto WrapProject o array di oggetti ([{...}]).',
   importDropzone: 'Trascina o scegli un file .csv / .json (max 5 MB)',
+  undoLabel: 'Annulla',
+  redoLabel: 'Ripeti',
+  durationLabel: 'Durata',
+  moveUpLabel: 'Sposta su',
+  moveDownLabel: 'Sposta giù',
+  editSlideLabel: 'Modifica slide selezionata',
 };
 
 export default it;

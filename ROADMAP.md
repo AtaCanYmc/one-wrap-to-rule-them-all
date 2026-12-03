@@ -39,12 +39,12 @@ This roadmap tracks implemented milestones and planned technical work for OneWra
 - [x] **Localized Sample Packs & 8 Themes**: Per-language sample wraps across all 9 locales plus `swiss-crimson`, `matcha-studio`, `terracotta-warm`, and `cobalt-gold`
 - [x] **GitHub Pages Auto-Deploy**: `.github/workflows/pages.yml` with dynamic `--base` path support
 
-## v0.6.0 — Visual Slide Editor and Reordering
+## v0.6.0 — Visual Slide Editor and Reordering (Completed)
 
-- [ ] **Drag-and-Drop Slide Reordering**: Reorder slides in Step 3 (`Slides`) via pointer/keyboard without editing raw JSON
-- [ ] **Per-Slide Visual Form Editors**: Dedicated form fields for `hero`, `big-stat`, `comparison`, `top-list`, `persona`, and `summary`
-- [ ] **Duration Slider**: Adjust `durationMs` (1.5s to 15s) per slide with live preview
-- [ ] **Undo / Redo History**: Bounded 20-step history stack in `useWrapStore`
+- [x] **Drag-and-Drop Slide Reordering**: Reorder slides in Step 3 (`Slides`) via pointer/keyboard without editing raw JSON
+- [x] **Per-Slide Visual Form Editors**: Dedicated form fields for `hero`, `big-stat`, `comparison`, `top-list`, `persona`, and `summary`
+- [x] **Duration Slider**: Adjust `durationMs` (1.5s to 15s) per slide with live preview
+- [x] **Undo / Redo History**: Bounded 20-step history stack in `useWrapStore`
 
 ## v0.7.0 — Extended Client-Side Data Connectors
 

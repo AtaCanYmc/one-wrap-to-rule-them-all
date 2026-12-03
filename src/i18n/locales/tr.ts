@@ -80,6 +80,12 @@ const tr: Messages = {
   importCsvHint: 'CSV: İlk satır başlık olmalı (, veya ; ayraçlı, en fazla 10.000 satır).',
   importJsonHint: 'JSON: Doğrudan WrapProject nesnesi veya satır nesneleri dizisi ([{...}]).',
   importDropzone: '.csv veya .json dosyasını sürükle veya seç (maks. 5 MB)',
+  undoLabel: 'Geri al',
+  redoLabel: 'Yinele',
+  durationLabel: 'Süre',
+  moveUpLabel: 'Yukarı taşı',
+  moveDownLabel: 'Aşağı taşı',
+  editSlideLabel: 'Seçili Slaytı Düzenle',
 };
 
 export default tr;

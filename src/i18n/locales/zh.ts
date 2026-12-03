@@ -79,6 +79,12 @@ const zh: Messages = {
   importCsvHint: 'CSV：首行须为表头（逗号或分号分隔，最多 10,000 行）。',
   importJsonHint: 'JSON：WrapProject 对象或对象数组 ([{...}])。',
   importDropzone: '拖放或选择 .csv / .json 文件（最大 5 MB）',
+  undoLabel: '撤销',
+  redoLabel: '重做',
+  durationLabel: '时长',
+  moveUpLabel: '上移',
+  moveDownLabel: '下移',
+  editSlideLabel: '编辑当前幻灯片',
 };
 
 export default zh;

@@ -80,6 +80,12 @@ const de: Messages = {
   importCsvHint: 'CSV: Erste Zeile mit Spaltenköpfen (, oder ; getrennt, bis 10.000 Zeilen).',
   importJsonHint: 'JSON: Ein WrapProject-Objekt oder ein Array von Objekten ([{...}]).',
   importDropzone: '.csv- oder .json-Datei ablegen oder wählen (max. 5 MB)',
+  undoLabel: 'Rückgängig',
+  redoLabel: 'Wiederholen',
+  durationLabel: 'Dauer',
+  moveUpLabel: 'Nach oben',
+  moveDownLabel: 'Nach unten',
+  editSlideLabel: 'Ausgewählte Folie bearbeiten',
 };
 
 export default de;

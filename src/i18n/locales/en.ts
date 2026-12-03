@@ -80,6 +80,12 @@ const en: Messages = {
   importCsvHint: 'CSV: First row must be headers (, or ; separated, up to 10,000 rows).',
   importJsonHint: 'JSON: A WrapProject object or an array of row objects ([{...}]).',
   importDropzone: 'Drop or select .csv / .json file (max 5 MB)',
+  undoLabel: 'Undo',
+  redoLabel: 'Redo',
+  durationLabel: 'Duration',
+  moveUpLabel: 'Move up',
+  moveDownLabel: 'Move down',
+  editSlideLabel: 'Edit Selected Slide',
 };
 
 export default en;

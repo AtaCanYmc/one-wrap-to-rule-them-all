@@ -79,6 +79,12 @@ const es: Messages = {
   importCsvHint: 'CSV: la primera fila debe ser cabecera (separada por , o ;, máx. 10.000 filas).',
   importJsonHint: 'JSON: objeto WrapProject o un arreglo de objetos ([{...}]).',
   importDropzone: 'Arrastra o selecciona un archivo .csv / .json (máx. 5 MB)',
+  undoLabel: 'Deshacer',
+  redoLabel: 'Rehacer',
+  durationLabel: 'Duración',
+  moveUpLabel: 'Subir',
+  moveDownLabel: 'Bajar',
+  editSlideLabel: 'Editar diapositiva',
 };
 
 export default es;

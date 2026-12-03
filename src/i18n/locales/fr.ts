@@ -79,6 +79,12 @@ const fr: Messages = {
   importCsvHint: 'CSV : première ligne en en-tête (séparateur , ou ;, max 10 000 lignes).',
   importJsonHint: 'JSON : objet WrapProject ou tableau d’objets ([{...}]).',
   importDropzone: 'Déposer ou choisir un fichier .csv / .json (max 5 Mo)',
+  undoLabel: 'Annuler',
+  redoLabel: 'Rétablir',
+  durationLabel: 'Durée',
+  moveUpLabel: 'Monter',
+  moveDownLabel: 'Descendre',
+  editSlideLabel: 'Éditer la diapo sélectionnée',
 };
 
 export default fr;
