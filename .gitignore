@@ -3,7 +3,11 @@ node_modules/
 
 # Build output
 dist/
+test-results/
+playwright-report/
 dev-dist/
+test-results/
+playwright-report/
 *.tsbuildinfo
 
 # IDE & OS
