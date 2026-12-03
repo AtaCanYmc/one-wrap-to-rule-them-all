@@ -26,6 +26,7 @@ const ru: Messages = {
     emptyResponse: 'Вставьте ответ JSON перед созданием Wrap.',
     invalidJson: 'Ответ не является корректным JSON WrapProject.',
     privateContent: 'Удалите из JSON личные данные и фрагменты переписки перед импортом.',
+    payloadTooLarge: 'Этот Wrap превышает лимит для ссылки. Уменьшите его и повторите попытку.',
     heroKicker: 'СВОДКА ЧАТОВ С ИИ',
     projectTitle: '{platform} Wrapped',
     heroSubtitle: 'Разговоров: {conversations} · сообщений: {messages}',

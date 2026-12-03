@@ -26,6 +26,7 @@ const en: Messages = {
     emptyResponse: 'Paste a JSON response before building the Wrap.',
     invalidJson: 'The response is not valid WrapProject JSON.',
     privateContent: 'Remove personal details or chat excerpts from the JSON before importing it.',
+    payloadTooLarge: 'This Wrap exceeds the share size limit. Reduce its content and try again.',
     heroKicker: 'AI CHAT RECAP',
     projectTitle: '{platform} Wrapped',
     heroSubtitle: '{conversations} conversations · {messages} messages analyzed',

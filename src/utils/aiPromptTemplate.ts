@@ -1,5 +1,6 @@
 import { WrapProjectSchema, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import type { Locale } from '../i18n/types';
+import { encodeWrapToHash, MAX_HASH_LENGTH, MAX_JSON_LENGTH } from './shareUrl';
 
 const LANGUAGE_INSTRUCTIONS: Record<Locale, string> = {
   tr: 'Tüm başlıkları, etiketleri ve açıklamaları Türkçe yaz.',
@@ -29,6 +30,7 @@ const PROJECT_SHAPE = `Return one JSON object with exactly this project structur
 }
 Schema rules:
 - A project has id (1-64 characters), title (1-120), a valid themeId, and 1-20 slides.
+- Keep the JSON under 131072 UTF-8 bytes and the compressed #wrap= payload under 32768 characters.
 - Valid themeId values are spotify-2027-acid, editorial-noir, vapor-sunset, cyber-brutalism, swiss-crimson, matcha-studio, terracotta-warm, and cobalt-gold.
 - Optional project fields are customTheme (hex bgBase/accent and fontStyle sans/serif/mono), brandKit (name 1-60 and optional logoUrl), and soundPreset (auto, off, acid-pulse, noir-lofi, vapor-synth, cyber-arp, or matcha-ambient).
 - Each slide id is 1-64 characters; durationMs is an integer from 1500 to 30000.
@@ -104,6 +106,17 @@ export function parseAiJsonResponse(rawText: string): AiJsonResponse {
     return {
       success: false,
       error: 'Privacy check failed: remove personal details or chat excerpts from the JSON.',
+    };
+  }
+  const json = JSON.stringify(result.data);
+  const hashPayload = encodeWrapToHash(result.data).slice('#wrap='.length);
+  if (
+    new TextEncoder().encode(json).byteLength > MAX_JSON_LENGTH ||
+    hashPayload.length > MAX_HASH_LENGTH
+  ) {
+    return {
+      success: false,
+      error: 'Payload limit exceeded: reduce the project size before importing it.',
     };
   }
   return { success: true, project: result.data };

@@ -26,6 +26,7 @@ const zh: Messages = {
     emptyResponse: '请先粘贴 JSON 回复再生成 Wrap。',
     invalidJson: '回复不是有效的 WrapProject JSON。',
     privateContent: '导入前请从 JSON 中移除个人信息和聊天内容片段。',
+    payloadTooLarge: '此 Wrap 超出分享大小限制，请减少内容后重试。',
     heroKicker: 'AI 聊天回顾',
     projectTitle: '{platform} 年度回顾',
     heroSubtitle: '分析了 {conversations} 段对话和 {messages} 条消息',

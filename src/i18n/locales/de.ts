@@ -26,6 +26,7 @@ const de: Messages = {
     emptyResponse: 'Füge vor dem Erstellen des Wraps eine JSON-Antwort ein.',
     invalidJson: 'Die Antwort ist kein gültiges WrapProject-JSON.',
     privateContent: 'Entferne persönliche Angaben und Chat-Auszüge aus dem JSON, bevor du es importierst.',
+    payloadTooLarge: 'Dieser Wrap überschreitet das Freigabelimit. Reduziere den Inhalt und versuche es erneut.',
     heroKicker: 'KI-CHAT-RÜCKBLICK',
     projectTitle: '{platform} Wrapped',
     heroSubtitle: '{conversations} Gespräche · {messages} Nachrichten analysiert',

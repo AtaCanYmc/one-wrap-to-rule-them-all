@@ -26,6 +26,7 @@ const ja: Messages = {
     emptyResponse: 'Wrapを作成する前にJSONの回答を貼り付けてください。',
     invalidJson: '回答は有効なWrapProject JSONではありません。',
     privateContent: 'インポートする前に、JSONから個人情報や会話の抜粋を削除してください。',
+    payloadTooLarge: 'Wrapが共有サイズの上限を超えています。内容を減らして再試行してください。',
     heroKicker: 'AIチャットのまとめ',
     projectTitle: '{platform} Wrapped',
     heroSubtitle: '{conversations}件の会話、{messages}件のメッセージを分析',

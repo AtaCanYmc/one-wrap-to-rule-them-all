@@ -161,6 +161,7 @@ export interface AiChatMessages {
   emptyResponse: string;
   invalidJson: string;
   privateContent: string;
+  payloadTooLarge: string;
   heroKicker: string;
   projectTitle: string;
   heroSubtitle: string;

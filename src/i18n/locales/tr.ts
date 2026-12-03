@@ -26,6 +26,7 @@ const tr: Messages = {
     emptyResponse: 'Wrap oluşturmadan önce JSON yanıtını yapıştırın.',
     invalidJson: 'Yanıt, geçerli bir WrapProject JSON değil.',
     privateContent: 'İçe aktarmadan önce JSON içindeki kişisel bilgileri veya sohbet alıntılarını kaldırın.',
+    payloadTooLarge: 'Bu Wrap paylaşım sınırını aşıyor. İçeriği azaltıp tekrar deneyin.',
     heroKicker: 'YAPAY ZEKÂ SOHBET ÖZETİ',
     projectTitle: '{platform} Özeti',
     heroSubtitle: '{conversations} sohbet · {messages} mesaj analiz edildi',

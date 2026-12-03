@@ -26,6 +26,7 @@ const fr: Messages = {
     emptyResponse: 'Collez une réponse JSON avant de créer le Wrap.',
     invalidJson: 'La réponse ne contient pas de JSON WrapProject valide.',
     privateContent: 'Supprimez les informations personnelles et les extraits de chat du JSON avant de l’importer.',
+    payloadTooLarge: 'Ce Wrap dépasse la limite de partage. Réduisez son contenu et réessayez.',
     heroKicker: 'RÉCAPITULATIF DES CHATS IA',
     projectTitle: 'Wrapped {platform}',
     heroSubtitle: '{conversations} conversations · {messages} messages analysés',

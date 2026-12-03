@@ -26,6 +26,7 @@ const es: Messages = {
     emptyResponse: 'Pega una respuesta JSON antes de crear el Wrap.',
     invalidJson: 'La respuesta no es un JSON WrapProject válido.',
     privateContent: 'Elimina los datos personales y los fragmentos de chat del JSON antes de importarlo.',
+    payloadTooLarge: 'Este Wrap supera el límite para compartir. Reduce el contenido e inténtalo de nuevo.',
     heroKicker: 'RESUMEN DE CHATS CON IA',
     projectTitle: '{platform} Wrapped',
     heroSubtitle: '{conversations} conversaciones · {messages} mensajes analizados',

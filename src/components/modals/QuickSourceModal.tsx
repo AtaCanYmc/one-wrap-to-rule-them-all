@@ -247,6 +247,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       setError(
         result.error.includes('Privacy check failed')
           ? t.aiChat.privateContent
+          : result.error.includes('Payload limit')
+            ? t.aiChat.payloadTooLarge
           : result.error.includes('WrapProject schema')
           ? `${t.schemaError}\n${result.error.split('\n').slice(1).join('\n')}`
           : t.aiChat.invalidJson
@@ -594,7 +596,11 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                       : 'border-white/20 bg-white/5 text-zinc-200 hover:bg-white/10'
                   }`}
                 >
-                  {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" />}
+                  {loading ? (
+                    <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Upload className="h-5 w-5" />
+                  )}
                   <span>{loading ? t.aiChat.buildLoading : t.aiChat.uploadButton}</span>
                 </button>
                 <p className="text-[11px] leading-relaxed text-zinc-400">{t.aiChat.privacyNote}</p>
