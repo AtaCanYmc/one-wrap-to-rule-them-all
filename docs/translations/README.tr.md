@@ -23,16 +23,21 @@ Her Aralık ayında neredeyse hiç açmadığın uygulamalar bile sana 9:16 neon
 
 ## Mimari
 
-Render motoru (`src/engine/`), arayüz kontrollerinden ve Zustand durum yönetiminden (`src/store/`) ayrılmıştır. Her sahne, doğrulanmış slayt verisini ve tema belirteçlerini prop olarak alır; böylece ilerideki canvas veya WebCodecs video dışa aktarma hatlarında doğrudan yeniden kullanılabilir.
+Render motoru (`src/engine/`), arayüz kontrollerinden (`src/components/`) ve Zustand durum yönetiminden (`src/store/`) ayrılmıştır. Her sahne, doğrulanmış slayt verisini, tema belirteçlerini ve isteğe bağlı `locale` prop'unu alır.
 
 ```mermaid
 flowchart LR
-    URL["URL Hash (#wrap=...)"] -->|"lz-string decode + Zod"| Store["useWrapStore (Zustand)"]
-    Samples["sampleWraps.ts"] --> Store
-    Store --> Player["StoryPlayer (9:16)"]
+    URL["URL Hash (#wrap=...)"] -->|"lz-string decode + boyut sınırı"| Zod["Zod Doğrulama (wrap.schema.ts)"]
+    Files["CSV / JSON / WhatsApp .txt"] -->|"importers.ts"| Zod
+    Prompt["Serbest Metin"] -->|"promptToWrap.ts"| Zod
+    Samples["sampleWraps.ts"] --> Store["useWrapStore (Zustand)"]
+    Zod --> Store
+    Store --> Player["StoryPlayer (9:16) + Web Audio"]
     Player --> Renderer["SlideRenderer"]
-    Renderer --> Scenes["Hero / BigStat / TopList / Persona / Summary"]
-    Summary["SummarySlide"] -->|"html-to-image"| PNG["PNG Dışa Aktarım"]
+    Renderer --> Scenes["Hero / BigStat / Comparison / TopList / Persona / Summary"]
+    Summary["SummarySlide"] -->|"html-to-image (2x PNG)"| PNG["Özet PNG"]
+    Store -->|"Dinamik import()"| MP4["exportMp4.ts (1080x1920 60fps)"]
+    Store -->|"Dinamik import()"| OG["exportOgCard.ts (1200x630 PNG)"]
 ```
 
 ## Hızlı Başlangıç
@@ -52,22 +57,28 @@ npm run build
 
 ```text
 src/
+├── i18n/                       # 9 dil desteği (tr, en, de, fr, es, it, ru, zh, ja)
 ├── schema/
-│   ├── wrap.schema.ts          # Slaytlar ve WrapProject için Zod şemaları
-│   └── themes.ts               # Tema belirteçleri (Acid 2027, Editorial Noir, Vapor Sunset, Cyber Brutalism)
+│   ├── wrap.schema.ts          # 6 slayt türü, CustomTheme, BrandKit ve WrapProject şemaları
+│   └── themes.ts               # Tema belirteçleri, BRAND_PALETTES ve resolveTheme()
 ├── data/
 │   └── sampleWraps.ts          # Hazır demo veri setleri
 ├── utils/
-│   └── shareUrl.ts             # lz-string URL hash kodlama/çözme yardımcıları
+│   ├── shareUrl.ts             # lz-string URL hash kodlama/çözme yardımcıları
+│   ├── promptToWrap.ts         # LLM endpoint + yerel ayrıştırıcı
+│   └── importers.ts            # İstemci taraflı CSV, JSON ve WhatsApp .txt ayrıştırıcıları
 ├── store/
-│   └── useWrapStore.ts         # Aktif proje, oynatma durumu ve hash senkronizasyonu
+│   └── useWrapStore.ts         # Aktif proje, oynatma, ses, dil ve hash senkronizasyonu
 ├── engine/
 │   ├── BackgroundMesh.tsx      # Tema tabanlı hareketli arka plan katmanı
-│   └── scenes/                 # Saf sahne bileşenleri + SlideRenderer
+│   ├── audio.ts                # Web Audio geçiş sesleri + useBeatSync
+│   ├── exportMp4.ts            # Dinamik yüklenen 1080x1920 60fps WebCodecs + mp4-muxer
+│   ├── exportOgCard.ts         # Dinamik yüklenen 1200x630 PNG OG kartı üreticisi
+│   └── scenes/                 # 6 saf sahne bileşeni + SlideRenderer
 ├── components/
-│   ├── player/StoryPlayer.tsx  # 9:16 hikaye oynatıcı, ilerleme çubukları, dokunmatik/klavye kontrolü
-│   ├── editor/QuickEditorDrawer.tsx # Canlı JSON düzenleyici, tema/örnek seçici
-│   └── topbar/TopBar.tsx       # Üst menü kontrolleri ve paylaşım butonu
+│   ├── player/StoryPlayer.tsx  # 9:16 hikaye oynatıcı, ilerleme çubukları, marka rozeti
+│   ├── editor/QuickEditorDrawer.tsx # AI metin, dosya içe aktarma, özel tema, marka kiti, JSON
+│   └── topbar/TopBar.tsx       # Konsept/tema/dil seçicileri, MP4, paylaşım ve düzenleme
 └── App.tsx
 ```
 
@@ -77,6 +88,7 @@ src/
 | :--- | :--- |
 | `hero` | Giriş başlığı, rozet ve alt metin |
 | `big-stat` | Animasyonlu sayaç, birim ve kıyaslama notu |
+| `comparison` | Önce/sonra yüzdelik karşılaştırma çubukları |
 | `top-list` | Sıralı liste (en fazla 5 öğe) ve metrikler |
 | `persona` | Arketip rozeti, açıklama ve özellik etiketleri |
 | `summary` | 2x PNG indirme destekli özet kartı |

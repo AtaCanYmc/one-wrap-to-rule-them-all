@@ -19,25 +19,28 @@ Every December, every app you barely use insists on telling you your "top person
 - [Quick Start](#quick-start)
 - [Project Structure](#project-structure)
 - [Slide Schema](#slide-schema)
-- [Themes](#themes)
+- [Themes & Brand Kits](#themes--brand-kits)
 - [Player Controls](#player-controls)
 - [Technical FAQ](#technical-faq)
 - [Verification](#verification)
 
 ## Architecture
 
-The rendering engine under `src/engine/` is isolated from UI controls under `src/components/` and Zustand state under `src/store/`. Each scene receives validated slide data and theme tokens as props so scenes can be reused in future canvas or WebCodecs export pipelines without UI dependencies.
+The rendering engine under `src/engine/` is isolated from UI controls under `src/components/` and Zustand state under `src/store/`. Each scene receives validated slide data, theme tokens, and an optional `locale` prop so scenes and export pipelines stay decoupled from UI state.
 
 ```mermaid
 flowchart LR
     URL["URL Hash (#wrap=...)"] -->|"lz-string decode + size caps"| Zod["Zod Validation (wrap.schema.ts)"]
+    Files["CSV / JSON / WhatsApp .txt"] -->|"importers.ts"| Zod
+    Prompt["Free-Form Text"] -->|"promptToWrap.ts"| Zod
     Samples["sampleWraps.ts"] --> Store["useWrapStore (Zustand)"]
-    Editor["QuickEditorDrawer JSON"] --> Zod
     Zod --> Store
-    Store --> Player["StoryPlayer (9:16)"]
+    Store --> Player["StoryPlayer (9:16) + Web Audio"]
     Player --> Renderer["SlideRenderer"]
-    Renderer --> Scenes["Hero / BigStat / TopList / Persona / Summary"]
-    Summary["SummarySlide"] -->|"html-to-image (2x PNG)"| PNG["PNG Export"]
+    Renderer --> Scenes["Hero / BigStat / Comparison / TopList / Persona / Summary"]
+    Summary["SummarySlide"] -->|"html-to-image (2x PNG)"| PNG["Summary PNG"]
+    Store -->|"Dynamic import()"| MP4["exportMp4.ts (1080x1920 60fps)"]
+    Store -->|"Dynamic import()"| OG["exportOgCard.ts (1200x630 PNG)"]
 ```
 
 Untrusted `#wrap=...` URL hashes pass through three defensive checks in `src/utils/shareUrl.ts` and `src/schema/wrap.schema.ts` before entering state:
@@ -85,30 +88,37 @@ npm run preview
 ```text
 .
 ├── public/
-│   └── icon.svg                      # 512x512 SVG app icon for PWA manifest
+│   ├── icon.svg                      # 512x512 SVG app icon for PWA manifest
+│   ├── og-image.svg                  # Static 1200x630 social preview card
+│   ├── llms.txt                      # Agent-readable product summary
+│   ├── robots.txt
+│   └── sitemap.xml
 ├── src/
+│   ├── i18n/
+│   │   ├── types.ts                  # Locale, LOCALES, and Messages types
+│   │   ├── translations.ts           # Barrel export + detectInitialLocale()
+│   │   └── locales/                  # Per-language files (tr, en, de, fr, es, it, ru, zh, ja)
 │   ├── schema/
-│   │   ├── wrap.schema.ts            # Zod schemas for slides and WrapProject
-│   │   └── themes.ts                 # Theme tokens and visual presets
+│   │   ├── wrap.schema.ts            # Zod schemas for 6 slide types, CustomTheme, BrandKit, WrapProject
+│   │   └── themes.ts                 # Theme presets, BRAND_PALETTES, and resolveTheme()
 │   ├── data/
 │   │   └── sampleWraps.ts            # Built-in demo datasets
 │   ├── utils/
-│   │   └── shareUrl.ts               # lz-string URL hash encode/decode helpers
+│   │   ├── shareUrl.ts               # lz-string URL hash encode/decode helpers
+│   │   ├── promptToWrap.ts           # Remote LLM endpoint + deterministic local fallback
+│   │   └── importers.ts              # Client-side CSV, JSON, and WhatsApp .txt parsers
 │   ├── store/
-│   │   └── useWrapStore.ts           # Active project, playback state, and hash sync
+│   │   └── useWrapStore.ts           # Active project, playback, sound, locale, and hash sync
 │   ├── engine/
 │   │   ├── BackgroundMesh.tsx        # Animated theme-driven gradient mesh
-│   │   └── scenes/
-│   │       ├── HeroSlide.tsx         # Opening title, badge, and subtitle
-│   │       ├── BigStatSlide.tsx      # Animated counter, unit, and comparison note
-│   │       ├── TopListSlide.tsx      # Ranked list (1 to 5 items)
-│   │       ├── PersonaSlide.tsx      # Archetype badge, description, and trait chips
-│   │       ├── SummarySlide.tsx      # Bento summary card with 2x PNG export
-│   │       └── SlideRenderer.tsx     # Exhaustive slide type switch + transition
+│   │   ├── audio.ts                  # Web Audio transition SFX + useBeatSync hook
+│   │   ├── exportMp4.ts              # Lazy-loaded 1080x1920 60fps WebCodecs + mp4-muxer exporter
+│   │   ├── exportOgCard.ts           # Lazy-loaded 1200x630 PNG OG card generator
+│   │   └── scenes/                   # HeroSlide, BigStatSlide, ComparisonSlide, TopListSlide, PersonaSlide, SummarySlide, SlideRenderer
 │   ├── components/
-│   │   ├── player/StoryPlayer.tsx    # 9:16 story viewport, progress bars, controls
-│   │   ├── editor/QuickEditorDrawer.tsx # Live JSON editor, theme/sample switcher
-│   │   └── topbar/TopBar.tsx         # Header controls and share button
+│   │   ├── player/StoryPlayer.tsx    # 9:16 story viewport, progress bars, controls, brand pill
+│   │   ├── editor/QuickEditorDrawer.tsx # AI prompt, file importer, custom theme, brand kit, JSON editor
+│   │   └── topbar/TopBar.tsx         # Sample/theme/locale selectors, MP4 export, share, edit
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
@@ -126,12 +136,13 @@ npm run preview
 
 ## Slide Schema
 
-All project payloads are validated against `WrapProjectSchema` in `src/schema/wrap.schema.ts`. Every slide shares `id` (`1..64` chars), `durationMs` (`1500..30000`, default `5500`), and optional `kicker` (`0..80` chars).
+All project payloads are validated against `WrapProjectSchema` in `src/schema/wrap.schema.ts`. Every slide shares `id` (`1..64` chars), `durationMs` (`1500..30000`, default `5500`), and optional `kicker` (`0..80` chars). Projects may also include optional `customTheme` (`bgBase`, `accent`, `fontStyle`) and `brandKit` (`name`, `logoUrl`).
 
 | Slide Type | Required Fields | Optional Fields |
 | :--- | :--- | :--- |
 | `hero` | `badge`, `title`, `subtitle` | `kicker` |
 | `big-stat` | `value` (finite number), `unit`, `label` | `kicker`, `comparison` |
+| `comparison` | `title`, `beforeLabel`, `beforeValue`, `afterLabel`, `afterValue`, `deltaLabel`, `beforePercent`, `afterPercent` | `kicker`, `footnote` |
 | `top-list` | `title`, `items` (1 to 5 `{ rank, title, metric }`) | `kicker`, `items[].subtext` |
 | `persona` | `archetype`, `title`, `description`, `traits` (1 to 6 strings) | `kicker` |
 | `summary` | `title`, `handle`, `stats` (2 to 6 `{ label, value }`) | `kicker`, `footerNote` |
@@ -156,7 +167,7 @@ Minimal valid `WrapProject` JSON example:
 }
 ```
 
-## Themes
+## Themes & Brand Kits
 
 | Theme ID | Display Name | Base Background | Accent | Typography |
 | :--- | :--- | :--- | :--- | :--- |
@@ -164,6 +175,8 @@ Minimal valid `WrapProject` JSON example:
 | `editorial-noir` | Editorial Noir | `#0c0c0c` | `#f5f5f4` | Serif display, sans body |
 | `vapor-sunset` | Vapor Sunset | `#120818` | `#ff8e53` | Sans, extrabold |
 | `cyber-brutalism` | Cyber Brutalism | `#050814` | `#00f0ff` | Monospace, uppercase |
+
+`QuickEditorDrawer` also provides a **Custom Theme Builder** (`bgBase`, `accent`, and `sans` / `serif` / `mono` font selector), **Brand / Team Kits** (team name, 64x64 downscaled logo upload, and 3 corporate palettes), and a **1200x630 PNG OG Card** generator.
 
 ## Player Controls
 
@@ -181,13 +194,13 @@ Minimal valid `WrapProject` JSON example:
 ## Technical FAQ
 
 **Why is `src/engine/` kept free of Zustand and UI imports?**
-Scenes take only `slide` and `theme` props so the same components can be rendered offscreen for future `WebCodecs` + `mp4-muxer` video export without dragging in editor drawers or navigation state.
+Scenes take only `slide`, `theme`, and optional `locale` props so the same primitives power both the interactive player and the lazy-loaded `WebCodecs` + `mp4-muxer` video exporter.
 
 **Where is shared project data stored?**
-Nowhere on a server. `encodeWrapToHash` compresses the JSON with `lz-string` into the `#wrap=` URL fragment, which browsers do not send in HTTP requests. `<meta name="referrer" content="no-referrer" />` is also set in `index.html`.
+Nowhere on a server. `encodeWrapToHash` compresses the JSON with `lz-string` into the `#wrap=` URL fragment, which browsers do not send in HTTP requests. CSV, JSON, and WhatsApp `.txt` imports also run locally in the browser.
 
 **How does offline PWA support work?**
-`vite-plugin-pwa` generates `sw.js` and `manifest.webmanifest` during `npm run build`, precaching the app shell and assets so previously loaded wraps and the JSON editor work offline.
+`vite-plugin-pwa` generates `sw.js` and `manifest.webmanifest` during `npm run build`, precaching the app shell and assets so previously loaded wraps, importers, and the JSON editor work offline.
 
 ## Verification
 

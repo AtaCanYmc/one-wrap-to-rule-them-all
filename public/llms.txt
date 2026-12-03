@@ -1,14 +1,17 @@
 # OneWrap
 
-> Client-side kinetic story engine and PWA for turning structured JSON datasets into 9:16 interactive recaps with compressed URL hash sharing.
+> Client-side kinetic story engine and PWA for turning structured JSON, CSV, or WhatsApp chat exports into 9:16 interactive recaps with compressed URL hash sharing.
 
 ## Core Capabilities
 
-- **5 Validated Slide Types**: `hero`, `big-stat`, `top-list`, `persona`, and `summary`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
-- **4 Visual Themes**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, and `cyber-brutalism`.
-- **Zero-Server URL Sharing**: Projects are compressed with `lz-string` into `#wrap=...` URL fragments (`src/utils/shareUrl.ts`) and never sent to an external server.
-- **2x PNG Export**: `SummarySlide` exports an opaque, theme-matched 2x PNG summary card using `html-to-image`.
-- **Offline PWA**: Built with `vite-plugin-pwa` (Workbox) for offline playback and JSON editing.
+- **6 Validated Slide Types**: `hero`, `big-stat`, `comparison`, `top-list`, `persona`, and `summary`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
+- **4 Theme Presets + Custom Theme Builder**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, plus custom background, accent, and typography tokens (`src/schema/themes.ts`).
+- **Brand / Team Kits**: Custom team name, 64x64 downscaled logo upload, and 3 corporate palettes rendered in both the player and MP4 exports.
+- **Zero-Server URL Sharing & Importers**: Projects compress into `#wrap=` URL fragments via `lz-string`; CSV/JSON and WhatsApp `.txt` files parse locally in the browser (`src/utils/importers.ts`).
+- **Prompt-to-Wrap**: Converts free-form text into a validated `WrapProject` via `VITE_LLM_API_URL` or a deterministic local fallback (`src/utils/promptToWrap.ts`).
+- **Client-Side Exports**: 2x PNG summary cards (`html-to-image`), 1200x630 PNG OG cards (`src/engine/exportOgCard.ts`), and 1080x1920 60fps MP4 videos (`src/engine/exportMp4.ts` via WebCodecs + `mp4-muxer`).
+- **9-Language UI**: Runtime locale switcher for `tr`, `en`, `de`, `fr`, `es`, `it`, `ru`, `zh`, and `ja` (`src/i18n/`).
+- **Offline PWA**: Built with `vite-plugin-pwa` (Workbox) for offline playback and editing.
 
 ## Documentation
 
