@@ -2,8 +2,8 @@
 
 # OneWrap
 
-[![CI](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml/badge.svg)](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/ci.yml)
-[![Deploy to GitHub Pages](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/pages.yml/badge.svg)](https://github.com/atacan/one-wrap-to-rule-them-all/actions/workflows/pages.yml)
+[![CI](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/pages.yml/badge.svg)](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/pages.yml)
 ![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
