@@ -22,6 +22,8 @@ OneWrap keeps all sharing and media generation client-side.
 
 ## 4. Client-Side Video Export (`src/engine/exportMp4.ts`, `src/engine/exportWorker.ts`, `src/engine/exportWebm.ts`)
 
+![OneWrap Export Pipeline](diagrams/export-pipeline.svg)
+
 - Loaded via dynamic `import()` from `TopBar.tsx` and `QuickEditorDrawer.tsx` (`exportMp4` lazy chunk, keeping `mp4-muxer` out of the main bundle).
 - **OffscreenCanvas Web Worker**: `exportWorker.ts` renders every slide at `1080x1920` and `60` fps on `OffscreenCanvas` via `slideCanvas.ts`, keeping the main UI thread responsive.
 - **Video Encoding**: Encodes H.264 via WebCodecs `VideoEncoder` (`avc1.640028` with `avc1.420028` fallback, `6_000_000` bps) into `mp4-muxer` (`ArrayBufferTarget`, `fastStart: 'in-memory'`).

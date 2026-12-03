@@ -29,20 +29,7 @@ Every December, every app you barely use insists on telling you your "top person
 
 The rendering engine under `src/engine/` is isolated from UI controls under `src/components/` and Zustand state under `src/store/`. Each scene receives validated slide data, theme tokens, and an optional `locale` prop so scenes and export pipelines stay decoupled from UI state.
 
-```mermaid
-flowchart LR
-    URL["URL Hash (#wrap=...)"] -->|"lz-string decode + size caps"| Zod["Zod Validation (wrap.schema.ts)"]
-    Files["CSV / JSON / WhatsApp .txt"] -->|"importers.ts"| Zod
-    Prompt["Free-Form Text"] -->|"promptToWrap.ts"| Zod
-    Samples["sampleWraps.ts"] --> Store["useWrapStore (Zustand)"]
-    Zod --> Store
-    Store --> Player["StoryPlayer (9:16) + Web Audio"]
-    Player --> Renderer["SlideRenderer"]
-    Renderer --> Scenes["Hero / BigStat / Comparison / TopList / Persona / Summary"]
-    Summary["SummarySlide"] -->|"html-to-image (2x PNG)"| PNG["Summary PNG"]
-    Store -->|"Dynamic import()"| MP4["exportMp4.ts (1080x1920 60fps)"]
-    Store -->|"Dynamic import()"| OG["exportOgCard.ts (1200x630 PNG)"]
-```
+![OneWrap Architecture](docs/diagrams/architecture-overview.svg)
 
 Untrusted `#wrap=...` URL hashes pass through three defensive checks in `src/utils/shareUrl.ts` and `src/schema/wrap.schema.ts` before entering state:
 

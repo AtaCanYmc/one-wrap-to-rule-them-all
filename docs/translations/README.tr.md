@@ -26,20 +26,7 @@ Her Aralık ayında neredeyse hiç açmadığın uygulamalar bile sana 9:16 neon
 
 Render motoru (`src/engine/`), arayüz kontrollerinden (`src/components/`) ve Zustand durum yönetiminden (`src/store/`) ayrılmıştır. Her sahne, doğrulanmış slayt verisini, tema belirteçlerini ve isteğe bağlı `locale` prop'unu alır.
 
-```mermaid
-flowchart LR
-    URL["URL Hash (#wrap=...)"] -->|"lz-string decode + boyut sınırı"| Zod["Zod Doğrulama (wrap.schema.ts)"]
-    Files["CSV / JSON / WhatsApp .txt"] -->|"importers.ts"| Zod
-    Prompt["Serbest Metin"] -->|"promptToWrap.ts"| Zod
-    Samples["sampleWraps.ts"] --> Store["useWrapStore (Zustand)"]
-    Zod --> Store
-    Store --> Player["StoryPlayer (9:16) + Web Audio"]
-    Player --> Renderer["SlideRenderer"]
-    Renderer --> Scenes["Hero / BigStat / Comparison / TopList / Persona / Summary"]
-    Summary["SummarySlide"] -->|"html-to-image (2x PNG)"| PNG["Özet PNG"]
-    Store -->|"Dinamik import()"| MP4["exportMp4.ts (1080x1920 60fps)"]
-    Store -->|"Dinamik import()"| OG["exportOgCard.ts (1200x630 PNG)"]
-```
+![OneWrap Mimarisi](../diagrams/architecture-overview.svg)
 
 ## Hızlı Başlangıç
 

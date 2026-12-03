@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" style="min-width:920px" role="img" aria-labelledby="exp-title exp-desc" id="export-pipeline-root">
+  <title id="exp-title">OneWrap Client-Side Export Pipeline</title>
+  <desc id="exp-desc">WrapProject and optional OfflineAudioContext PCM feed the export router and shared 1080x1920 Slide Canvas into MP4 Worker, WebM Fallback, or Slides ZIP.</desc>
+
+  <defs>
+      <style>#export-pipeline-root { color: #2d3142; font-family: system-ui, -apple-system, sans-serif; }
+      #export-pipeline-root .diagram-wrap { overflow-x: auto; padding: 16px; }</style>
+    <marker id="export-pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75" />
+    </marker>
+    <marker id="export-pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#bf4520" />
+    </marker>
+    <marker id="export-pipeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8" />
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" fill="#f5f5f5" />
+
+  <!-- Zones -->
+  <rect x="24" y="32" width="228" height="288" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.10" />
+  <rect x="72" y="36" width="132" height="12" rx="2" fill="#f5f5f5" />
+  <text x="138" y="45" fill="#5a6580" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">INPUT &amp; AUDIO</text>
+
+  <rect x="340" y="32" width="236" height="288" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.10" />
+  <rect x="388" y="36" width="140" height="12" rx="2" fill="#f5f5f5" />
+  <text x="458" y="45" fill="#5a6580" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">SHARED RENDERER</text>
+
+  <rect x="664" y="32" width="232" height="288" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.10" />
+  <rect x="708" y="36" width="144" height="12" rx="2" fill="#f5f5f5" />
+  <text x="780" y="45" fill="#5a6580" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">CLIENT-SIDE OUTPUTS</text>
+
+  <!-- Connectors (drawn before boxes) -->
+  <!-- WrapProject (236,128) -> Export Router (356,128) -->
+  <line x1="236" y1="128" x2="356" y2="128" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#export-pipeline-arrow)" />
+  <!-- WrapProject (138,160) -> Audio PCM (138,208) -->
+  <line x1="138" y1="160" x2="138" y2="208" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#export-pipeline-arrow)" />
+  <!-- Audio PCM (236,240) -> Export Router bottom (458,164) -->
+  <path d="M 236,240 H 300 Q 308,240 308,232 V 176 Q 308,168 316,168 H 450 Q 458,168 458,164" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#export-pipeline-arrow)" />
+
+  <!-- Export Router (560,116) -> MP4 Worker (680,88) -->
+  <path d="M 560,116 H 588 Q 596,116 596,108 V 96 Q 596,88 604,88 H 680" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#export-pipeline-arrow-accent)" />
+  <!-- Export Router (560,144) -> WebM Fallback (680,180) -->
+  <path d="M 560,144 H 612 Q 620,144 620,152 V 172 Q 620,180 628,180 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#export-pipeline-arrow)" />
+
+  <!-- Slide Canvas (560,224) -> MP4 Worker (680,108) -->
+  <path d="M 560,224 H 588 Q 596,224 596,216 V 116 Q 596,108 604,108 H 680" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#export-pipeline-arrow-accent)" />
+  <!-- Slide Canvas (560,240) -> WebM Fallback (680,200) -->
+  <path d="M 560,240 H 620 Q 628,240 628,232 V 208 Q 628,200 636,200 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#export-pipeline-arrow)" />
+  <!-- Slide Canvas (560,256) -> Slides ZIP (680,284) -->
+  <path d="M 560,256 H 636 Q 644,256 644,264 V 276 Q 644,284 652,284 H 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#export-pipeline-arrow)" />
+
+  <!-- Nodes -->
+  <!-- WrapProject -->
+  <rect x="40" y="96" width="196" height="64" rx="6" fill="#f5f5f5" />
+  <rect x="40" y="96" width="196" height="64" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1" />
+  <rect x="48" y="104" width="52" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.35" />
+  <text x="74" y="113" fill="#2d3142" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PROJECT</text>
+  <text x="138" y="130" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">WrapProject</text>
+  <text x="138" y="146" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">Validated Zod State</text>
+
+  <!-- Audio PCM -->
+  <rect x="40" y="208" width="196" height="64" rx="6" fill="#f5f5f5" />
+  <rect x="40" y="208" width="196" height="64" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1" />
+  <rect x="48" y="216" width="52" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.40" />
+  <text x="74" y="225" fill="#4f5d75" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">AUDIO</text>
+  <text x="138" y="242" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">Audio PCM</text>
+  <text x="138" y="258" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">OfflineAudioContext · 48kHz</text>
+
+  <!-- Export Router -->
+  <rect x="356" y="96" width="204" height="68" rx="6" fill="#f5f5f5" />
+  <rect x="356" y="96" width="204" height="68" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1" />
+  <rect x="364" y="104" width="52" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.40" />
+  <text x="390" y="113" fill="#4f5d75" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ROUTER</text>
+  <text x="458" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">Export Router</text>
+  <text x="458" y="148" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">exportMp4.ts · WebCodecs</text>
+
+  <!-- Slide Canvas (Focal 1) -->
+  <rect x="356" y="204" width="204" height="68" rx="6" fill="#f5f5f5" />
+  <rect x="356" y="204" width="204" height="68" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08" />
+  <rect x="364" y="212" width="52" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.50" />
+  <text x="390" y="221" fill="#bf4520" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CANVAS</text>
+  <text x="458" y="240" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">Slide Canvas</text>
+  <text x="458" y="256" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">slideCanvas.ts · 1080×1920</text>
+
+  <!-- MP4 Worker (Focal 2) -->
+  <rect x="680" y="64" width="200" height="64" rx="6" fill="#f5f5f5" />
+  <rect x="680" y="64" width="200" height="64" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.4" fill-opacity="0.08" />
+  <rect x="688" y="72" width="52" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.50" />
+  <text x="714" y="81" fill="#bf4520" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MP4</text>
+  <text x="780" y="98" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">MP4 Worker</text>
+  <text x="780" y="114" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">OffscreenCanvas · H.264/AAC</text>
+
+  <!-- WebM Fallback -->
+  <rect x="680" y="160" width="200" height="64" rx="6" fill="#f5f5f5" />
+  <rect x="680" y="160" width="200" height="64" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1" />
+  <rect x="688" y="168" width="52" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.40" />
+  <text x="714" y="177" fill="#4f5d75" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WEBM</text>
+  <text x="780" y="194" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">WebM Fallback</text>
+  <text x="780" y="210" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">MediaRecorder · 30fps</text>
+
+  <!-- Slides ZIP -->
+  <rect x="680" y="252" width="200" height="64" rx="6" fill="#f5f5f5" />
+  <rect x="680" y="252" width="200" height="64" rx="6" fill="#ececec" stroke="#4f5d75" stroke-width="1" />
+  <rect x="688" y="260" width="52" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.40" />
+  <text x="714" y="269" fill="#4f5d75" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ZIP</text>
+  <text x="780" y="286" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">Slides ZIP</text>
+  <text x="780" y="302" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">exportSlidesZip · STORE</text>
+
+  <!-- Legend -->
+  <line x1="24" y1="336" x2="896" y2="336" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12" />
+  <rect x="28" y="348" width="12" height="12" rx="2" fill="#bf4520" stroke="#bf4520" stroke-width="1.2" fill-opacity="0.08" />
+  <text x="48" y="358" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace">Primary 60fps path</text>
+  <line x1="196" y1="354" x2="224" y2="354" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" />
+  <text x="232" y="358" fill="#4f5d75" font-size="9" font-family="ui-monospace, monospace">Optional audio / fallback</text>
+</svg>

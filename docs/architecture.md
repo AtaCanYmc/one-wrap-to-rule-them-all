@@ -12,25 +12,7 @@ OneWrap separates rendering primitives from application state and interactive co
 - `src/engine/`: Pure presentation and export layer (`BackgroundMesh.tsx`, `audio.ts`, `exportMp4.ts`, `exportOgCard.ts`, and `src/engine/scenes/*`). Scenes accept only `slide`, `theme`, and optional `locale` props and never import `src/store/` or `src/components/`.
 - `src/components/`: Interactive shell (`StoryPlayer.tsx`, `TopBar.tsx`, `QuickEditorDrawer.tsx` 4-step stepper, and `QuickSourceModal.tsx` for GitHub, WhatsApp, and BYOK Prompt modals).
 
-```mermaid
-flowchart TD
-    App["App.tsx"] --> TopBar["TopBar.tsx"]
-    App --> Player["StoryPlayer.tsx"]
-    App --> Drawer["QuickEditorDrawer.tsx"]
-    TopBar --> Store["useWrapStore.ts"]
-    Player --> Store
-    Drawer --> Store
-    Store --> Share["shareUrl.ts"]
-    Store --> Schema["wrap.schema.ts"]
-    Drawer --> Importers["importers.ts"]
-    Drawer --> Prompt["promptToWrap.ts"]
-    Player --> Audio["audio.ts"]
-    Player --> Mesh["BackgroundMesh.tsx"]
-    Player --> Renderer["SlideRenderer.tsx"]
-    Renderer --> Scenes["Scene Components"]
-    Mesh --> Themes["themes.ts"]
-    Scenes --> Themes
-```
+![OneWrap Architecture](diagrams/architecture-overview.svg)
 
 ## Runtime Data Flow
 
@@ -48,6 +30,8 @@ flowchart TD
 - **Referrer Policy (`index.html`)**: Sets `<meta name="referrer" content="no-referrer" />`.
 
 ## Client-Side Export Pipelines
+
+![OneWrap Export Pipeline](diagrams/export-pipeline.svg)
 
 - **MP4 Export (`src/engine/exportMp4.ts`)**: Dynamically imported on click in `TopBar.tsx` so `mp4-muxer` stays out of the initial bundle. Renders `1080x1920` frames at `60` fps on Canvas 2D and encodes H.264 via WebCodecs `VideoEncoder`.
 - **OG Card Export (`src/engine/exportOgCard.ts`)**: Dynamically imported on click in `QuickEditorDrawer.tsx` to render a `1200x630` PNG social preview card.
