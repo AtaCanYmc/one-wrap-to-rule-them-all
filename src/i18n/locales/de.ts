@@ -70,6 +70,10 @@ const de: Messages = {
   whatsappStep2: '2. Chat exportieren → Ohne Medien wählen und .txt speichern.',
   whatsappStep3: '3. .txt-Datei unten hochladen; Verarbeitung erfolgt lokal.',
   whatsappDropzone: '.txt-Datei ablegen oder wählen',
+  byokHint: 'Der API-Key bleibt nur im Arbeitsspeicher; leer lassen für lokalen Parser.',
+  byokBaseUrl: 'Base URL',
+  byokModel: 'Modell',
+  byokApiKey: 'API-Schlüssel',
 };
 
 export default de;

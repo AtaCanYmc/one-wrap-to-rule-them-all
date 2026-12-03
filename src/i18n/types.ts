@@ -81,4 +81,8 @@ export interface Messages {
   whatsappStep2: string;
   whatsappStep3: string;
   whatsappDropzone: string;
+  byokHint: string;
+  byokBaseUrl: string;
+  byokModel: string;
+  byokApiKey: string;
 }

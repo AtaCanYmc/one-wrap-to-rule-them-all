@@ -69,6 +69,10 @@ const zh: Messages = {
   whatsappStep2: '2. 导出聊天 → 不含媒体，保存 .txt 文件。',
   whatsappStep3: '3. 在下方上传 .txt；数据仅在本地浏览器处理。',
   whatsappDropzone: '拖放或选择 .txt 文件',
+  byokHint: 'API 密钥仅保存在内存中；留空则使用本地解析器。',
+  byokBaseUrl: 'Base URL',
+  byokModel: '模型',
+  byokApiKey: 'API 密钥',
 };
 
 export default zh;

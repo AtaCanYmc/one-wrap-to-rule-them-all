@@ -5,6 +5,31 @@ export interface PromptToWrapResult {
   source: 'remote' | 'local';
 }
 
+export interface ByokLlmConfig {
+  baseUrl: string;
+  model: string;
+  apiKey: string;
+}
+
+const ALLOWED_BASE_URL_RE = /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$))/i;
+
+const SYSTEM_PROMPT = `You convert user text into a valid OneWrap JSON object.
+Return ONLY raw JSON matching this schema:
+{
+  "id": "string (1-64 chars)",
+  "title": "string (1-120 chars)",
+  "themeId": "spotify-2027-acid" | "editorial-noir" | "vapor-sunset" | "cyber-brutalism" | "swiss-crimson" | "matcha-studio" | "terracotta-warm" | "cobalt-gold",
+  "slides": [
+    { "id": "s1", "type": "hero", "durationMs": 5000, "kicker": "string", "badge": "string", "title": "string", "subtitle": "string" },
+    { "id": "s2", "type": "big-stat", "durationMs": 5500, "kicker": "string", "value": 123, "unit": "string", "label": "string", "comparison": "string" },
+    { "id": "s3", "type": "comparison", "durationMs": 6000, "kicker": "string", "title": "string", "beforeLabel": "string", "beforeValue": "string", "afterLabel": "string", "afterValue": "string", "deltaLabel": "string", "beforePercent": 40, "afterPercent": 100 },
+    { "id": "s4", "type": "top-list", "durationMs": 6500, "kicker": "string", "title": "string", "items": [{ "rank": 1, "title": "string", "metric": "string" }] },
+    { "id": "s5", "type": "persona", "durationMs": 6000, "kicker": "string", "archetype": "string", "title": "string", "description": "string", "traits": ["string"] },
+    { "id": "s6", "type": "summary", "durationMs": 7500, "kicker": "string", "title": "string", "handle": "string", "stats": [{ "label": "string", "value": "string" }], "footerNote": "onewrap.app" }
+  ]
+}
+Write all text in the same language as the user's input.`;
+
 function stripCodeFences(raw: string): string {
   const trimmed = raw.trim();
   if (trimmed.startsWith('```')) {
@@ -127,11 +152,61 @@ function buildLocalWrapFromPrompt(prompt: string, themeId: ThemeId): WrapProject
 
 export async function generateWrapFromPrompt(
   prompt: string,
-  currentThemeId: ThemeId
+  currentThemeId: ThemeId,
+  byok?: ByokLlmConfig
 ): Promise<PromptToWrapResult> {
   const trimmed = prompt.trim();
   if (!trimmed) {
     throw new Error('Lütfen önce kısa bir metin yazın.');
+  }
+
+  const byokBase = byok?.baseUrl.trim() ?? '';
+  const byokKey = byok?.apiKey.trim() ?? '';
+  const isLocalhost = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(byokBase);
+
+  if (byok && (byokKey.length > 0 || isLocalhost)) {
+    if (!ALLOWED_BASE_URL_RE.test(byokBase)) {
+      throw new Error('Base URL https:// veya localhost olmalıdır.');
+    }
+
+    const cleanBase = byokBase.replace(/\/+$/, '');
+    const endpoint = cleanBase.endsWith('/chat/completions')
+      ? cleanBase
+      : `${cleanBase}/chat/completions`;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (byokKey) {
+      headers.Authorization = `Bearer ${byokKey}`;
+    }
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: byok.model.trim() || 'gpt-4o-mini',
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
+            role: 'user',
+            content: `themeId: "${currentThemeId}"\n\n${trimmed}`,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+
+    if (!res.ok) {
+      throw new Error(`LLM API hatası (${res.status})`);
+    }
+
+    const raw = await res.json();
+    const candidate = extractPayloadCandidate(raw);
+    const parsed = WrapProjectSchema.safeParse(candidate);
+    if (!parsed.success) {
+      throw new Error(parsed.error.issues[0]?.message ?? 'LLM yanıtı şemaya uymuyor.');
+    }
+
+    return { project: parsed.data, source: 'remote' };
   }
 
   const apiUrl = import.meta.env.VITE_LLM_API_URL?.trim();

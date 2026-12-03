@@ -70,6 +70,10 @@ const tr: Messages = {
   whatsappStep2: '2. Sohbeti dışa aktar → Medyasız seç ve .txt dosyasını kaydet.',
   whatsappStep3: '3. .txt dosyasını aşağıya yükle; veriler sunucuya gönderilmez.',
   whatsappDropzone: '.txt dosyasını sürükle veya seç',
+  byokHint: 'API anahtarı yalnızca tarayıcı belleğinde tutulur; boş bırakılırsa yerel ayrıştırıcı çalışır.',
+  byokBaseUrl: 'Base URL',
+  byokModel: 'Model',
+  byokApiKey: 'API Anahtarı',
 };
 
 export default tr;

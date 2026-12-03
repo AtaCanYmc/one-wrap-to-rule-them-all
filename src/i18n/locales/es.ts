@@ -69,6 +69,10 @@ const es: Messages = {
   whatsappStep2: '2. Exportar chat → Sin archivos y guarda el .txt.',
   whatsappStep3: '3. Sube el .txt abajo; el análisis es 100% local.',
   whatsappDropzone: 'Arrastra o selecciona un archivo .txt',
+  byokHint: 'La clave API solo vive en memoria; déjala vacía para el analizador local.',
+  byokBaseUrl: 'Base URL',
+  byokModel: 'Modelo',
+  byokApiKey: 'Clave API',
 };
 
 export default es;

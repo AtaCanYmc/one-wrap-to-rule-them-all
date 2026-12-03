@@ -69,6 +69,10 @@ const ja: Messages = {
   whatsappStep2: '2. トーク履歴を送信 → メディアを含めない で .txt を保存。',
   whatsappStep3: '3. 下に .txt をアップロード（処理はブラウザ内で完結します）。',
   whatsappDropzone: '.txt ファイルをドロップまたは選択',
+  byokHint: 'APIキーはメモリ内のみに保持されます。空欄ならローカル解析を使います。',
+  byokBaseUrl: 'Base URL',
+  byokModel: 'モデル',
+  byokApiKey: 'APIキー',
 };
 
 export default ja;

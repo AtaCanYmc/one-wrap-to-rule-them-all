@@ -17,7 +17,6 @@ import { getSampleWraps } from '../../data/sampleWraps';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
-import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { copyShareUrl } from '../../utils/shareUrl';
 import { TRANSLATIONS } from '../../i18n/translations';
@@ -50,9 +49,6 @@ export function QuickEditorDrawer() {
   const [step, setStep] = useState<StepIndex>(0);
   const [jsonText, setJsonText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [promptText, setPromptText] = useState('');
-  const [promptLoading, setPromptLoading] = useState(false);
-  const [promptStatus, setPromptStatus] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<QuickSourceMode>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -135,21 +131,6 @@ export function QuickEditorDrawer() {
       afterPercent: 100,
     };
     addSlide(newSlide);
-  };
-
-  const handleGenerateFromPrompt = async () => {
-    setPromptLoading(true);
-    setPromptStatus(null);
-    setError(null);
-    try {
-      const res = await generateWrapFromPrompt(promptText, project.themeId);
-      setProject(res.project);
-      setPromptStatus(res.source === 'remote' ? t.aiRemoteSuccess : t.aiLocalSuccess);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.aiError);
-    } finally {
-      setPromptLoading(false);
-    }
   };
 
   const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -317,29 +298,14 @@ export function QuickEditorDrawer() {
                   <MessageCircle className="h-4 w-4" />
                   <span>{t.whatsappButton}</span>
                 </button>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  {t.aiSection}
-                </label>
-                <textarea
-                  value={promptText}
-                  onChange={(e) => setPromptText(e.target.value)}
-                  rows={3}
-                  placeholder={t.aiPlaceholder}
-                  className="w-full rounded-xl border border-white/10 bg-black/50 p-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
-                />
                 <button
                   type="button"
-                  onClick={handleGenerateFromPrompt}
-                  disabled={promptLoading}
-                  className="flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-lime-300/40 bg-lime-300/15 py-2 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 disabled:opacity-60 sm:min-h-9"
+                  onClick={() => setActiveModal('prompt')}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-lime-300/40 bg-lime-300/15 px-3 text-xs font-bold text-lime-200 transition hover:bg-lime-300/25 sm:min-h-10"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>{promptLoading ? t.aiGenerating : t.aiGenerate}</span>
+                  <Sparkles className="h-4 w-4" />
+                  <span>{t.aiSection}</span>
                 </button>
-                {promptStatus && <p className="text-[11px] text-lime-300">{promptStatus}</p>}
               </div>
 
               <div className="space-y-2">

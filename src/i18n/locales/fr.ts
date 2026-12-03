@@ -69,6 +69,10 @@ const fr: Messages = {
   whatsappStep2: '2. Exporter discussion → Sans média et enregistrez le .txt.',
   whatsappStep3: '3. Déposez le .txt ci-dessous ; tout reste dans votre navigateur.',
   whatsappDropzone: 'Déposer ou choisir un fichier .txt',
+  byokHint: 'La clé API reste en mémoire uniquement ; laissez vide pour le parseur local.',
+  byokBaseUrl: 'Base URL',
+  byokModel: 'Modèle',
+  byokApiKey: 'Clé API',
 };
 
 export default fr;

@@ -70,6 +70,10 @@ const ru: Messages = {
   whatsappStep2: '2. Экспорт чата → Без медиа и сохраните .txt.',
   whatsappStep3: '3. Загрузите .txt ниже; обработка идёт локально.',
   whatsappDropzone: 'Перетащите или выберите .txt',
+  byokHint: 'API-ключ хранится только в памяти; оставьте пустым для локального парсера.',
+  byokBaseUrl: 'Base URL',
+  byokModel: 'Модель',
+  byokApiKey: 'API-ключ',
 };
 
 export default ru;

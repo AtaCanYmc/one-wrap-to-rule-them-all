@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Github, Loader2, MessageCircle, Upload, X } from 'lucide-react';
+import { Github, Loader2, MessageCircle, Sparkles, Upload, X } from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { importFileToWrap } from '../../utils/importers';
+import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { TRANSLATIONS } from '../../i18n/translations';
 
-export type QuickSourceMode = 'github' | 'whatsapp' | null;
+export type QuickSourceMode = 'github' | 'whatsapp' | 'prompt' | null;
 
 interface QuickSourceModalProps {
   mode: QuickSourceMode;
@@ -20,6 +21,22 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [username, setUsername] = useState('');
+  const [promptText, setPromptText] = useState('');
+  const [baseUrl, setBaseUrl] = useState(() => {
+    try {
+      return window.localStorage.getItem('onewrap.byok.baseUrl') || 'https://api.openai.com/v1';
+    } catch {
+      return 'https://api.openai.com/v1';
+    }
+  });
+  const [model, setModel] = useState(() => {
+    try {
+      return window.localStorage.getItem('onewrap.byok.model') || 'gpt-4o-mini';
+    } catch {
+      return 'gpt-4o-mini';
+    }
+  });
+  const [apiKey, setApiKey] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -70,6 +87,32 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     }
   };
 
+  const handlePromptSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      try {
+        window.localStorage.setItem('onewrap.byok.baseUrl', baseUrl);
+        window.localStorage.setItem('onewrap.byok.model', model);
+      } catch {
+        // Ignore storage errors
+      }
+      const res = await generateWrapFromPrompt(promptText, project.themeId, {
+        baseUrl,
+        model,
+        apiKey,
+      });
+      setProject(res.project);
+      onComplete();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.aiError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -84,13 +127,15 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       <div className="rounded-3xl border border-white/15 bg-[#12121c] p-5 text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <div className="flex items-center gap-2">
-            {mode === 'github' ? (
-              <Github className="h-4 w-4 text-lime-300" />
-            ) : (
-              <MessageCircle className="h-4 w-4 text-emerald-400" />
-            )}
+            {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
+            {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
+            {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
             <h3 id="quick-source-modal-title" className="text-sm font-bold">
-              {mode === 'github' ? t.githubLabel : t.whatsappModalTitle}
+              {mode === 'github'
+                ? t.githubLabel
+                : mode === 'whatsapp'
+                  ? t.whatsappModalTitle
+                  : t.aiSection}
             </h3>
           </div>
           <button
@@ -181,6 +226,68 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
 
             {error && <p className="text-xs text-red-400">{error}</p>}
           </div>
+        )}
+
+        {mode === 'prompt' && (
+          <form onSubmit={handlePromptSubmit} className="mt-4 space-y-3">
+            <textarea
+              autoFocus
+              rows={4}
+              value={promptText}
+              onChange={(e) => setPromptText(e.target.value)}
+              placeholder={t.aiPlaceholder}
+              className="w-full rounded-xl border border-white/15 bg-black/50 p-3 text-xs text-white outline-none focus:border-lime-300/60"
+            />
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-zinc-400">{t.byokBaseUrl}</label>
+                <input
+                  type="url"
+                  value={baseUrl}
+                  onChange={(e) => setBaseUrl(e.target.value)}
+                  className="min-h-10 w-full rounded-xl border border-white/10 bg-black/50 px-2.5 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-zinc-400">{t.byokModel}</label>
+                <input
+                  type="text"
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className="min-h-10 w-full rounded-xl border border-white/10 bg-black/50 px-2.5 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-zinc-400">{t.byokApiKey}</label>
+              <input
+                type="password"
+                autoComplete="off"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                placeholder="sk-..."
+                className="min-h-10 w-full rounded-xl border border-white/10 bg-black/50 px-3 text-xs text-zinc-200 outline-none focus:border-lime-300/60"
+              />
+            </div>
+
+            <p className="text-[11px] leading-relaxed text-zinc-400">{t.byokHint}</p>
+            {error && <p className="text-xs text-red-400">{error}</p>}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-lime-300 text-xs font-bold text-black transition hover:bg-lime-200 disabled:opacity-60"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              <span>{loading ? t.aiGenerating : t.aiGenerate}</span>
+            </button>
+          </form>
         )}
       </div>
     </dialog>
