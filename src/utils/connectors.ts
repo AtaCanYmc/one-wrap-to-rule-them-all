@@ -1,4 +1,64 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
+import { buildDiscogsWrap, type DiscogsCsvRow, type DiscogsReleaseRecord } from './discogsWrap';
+import type { Locale } from '../i18n/types';
+
+function parseDiscogsDate(value: string): Date | null {
+  const parsed = new Date(value);
+  return value.trim() && Number.isFinite(parsed.getTime()) ? parsed : null;
+}
+
+function parseDiscogsNumber(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function tryParseDiscogsCsv(
+  headers: string[],
+  rows: Array<Record<string, string>>,
+  themeId: ThemeId,
+  locale: Locale = 'tr'
+): WrapProject | null {
+  const normalizedHeaders = new Set(headers.map((header) => header.trim().toLowerCase()));
+  const hasSignature =
+    normalizedHeaders.has('artist') &&
+    normalizedHeaders.has('title') &&
+    normalizedHeaders.has('format') &&
+    (normalizedHeaders.has('catalog#') ||
+      normalizedHeaders.has('release_id') ||
+      normalizedHeaders.has('date added'));
+  if (!hasSignature) return null;
+
+  const records = rows.map((row): DiscogsReleaseRecord => {
+    const csvRow: DiscogsCsvRow = {
+      Artist: row.Artist ?? '',
+      Title: row.Title ?? '',
+      Label: row.Label ?? '',
+      Format: row.Format ?? '',
+      Released: row.Released ?? '',
+      'Date Added': row['Date Added'] ?? '',
+      'Collection Rating': row['Collection Rating'] ?? '',
+      Rating: row.Rating ?? '',
+      Folder: row.Folder ?? '',
+      CollectionFolder: row.CollectionFolder ?? '',
+    };
+    const year = parseDiscogsNumber(csvRow.Released);
+    const rating = parseDiscogsNumber(csvRow['Collection Rating'] || csvRow.Rating);
+    return {
+      artist: csvRow.Artist.trim(),
+      title: csvRow.Title.trim(),
+      label: csvRow.Label.trim(),
+      format: csvRow.Format.trim(),
+      releasedYear: year !== null && Number.isInteger(year) ? year : null,
+      dateAdded: parseDiscogsDate(csvRow['Date Added']),
+      rating: rating !== null && rating >= 0 && rating <= 5 ? rating : null,
+      folder: (csvRow.Folder || csvRow.CollectionFolder).trim() || null,
+    };
+  }).filter((record) => record.artist || record.title || record.label || record.format);
+
+  return buildDiscogsWrap(records, 'Discogs Collection', themeId, locale);
+}
 
 function computeLongestStreak(dateStrings: Iterable<string>): number {
   const days = [...new Set([...dateStrings].map((d) => d.slice(0, 10)).filter(Boolean))].sort();

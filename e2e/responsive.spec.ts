@@ -104,6 +104,37 @@ for (const vp of VIEWPORTS) {
     expect(consoleErrors).toEqual([]);
   });
 
+  test(`Discogs source dialog validates and dismisses at ${vp.name}`, async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    page.on('pageerror', (error) => consoleErrors.push(error.message));
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+    await page.goto('/');
+    await page.locator('header button:visible').last().click();
+
+    const drawer = page.locator('dialog.quick-editor-dialog');
+    await drawer.getByRole('button', { name: 'Discogs Wrapped' }).click();
+    const modal = page.locator('dialog.center-modal-dialog');
+    await expect(modal.getByRole('heading', { name: 'Discogs Wrapped' })).toBeVisible();
+    await expect(modal.getByText('For private collections', { exact: false })).toBeVisible();
+    await modal.getByLabel('Public username').fill('bad/name');
+    await modal.getByRole('button', { name: 'Build from public collection' }).click();
+    await expect(modal.getByRole('alert')).toHaveText(/Enter a valid Discogs username/);
+
+    const overflow = await modal.evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveAttribute('open', '');
+    expect(consoleErrors).toEqual([]);
+  });
+
   test(`AI Chat tabs and paste validation fit at ${vp.name}`, async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (message) => {
@@ -206,6 +237,60 @@ test('AI Chat export upload imports locally and closes the source dialog', async
   await expect(page.locator('header')).toContainText('ChatGPT Wrapped');
   await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
   await expect(drawer).toBeHidden();
+});
+
+test('Discogs CSV upload imports locally and closes the source dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+  await page.goto('/');
+  await page.locator('header button:visible').last().click();
+
+  const drawer = page.locator('dialog.quick-editor-dialog');
+  await drawer.getByRole('button', { name: 'Discogs Wrapped' }).click();
+  const modal = page.locator('dialog.center-modal-dialog');
+  await modal.getByLabel('Choose Discogs CSV').setInputFiles({
+    name: 'discogs_collection.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([
+      'Artist,Title,Label,Catalog#,Format,Released,Date Added',
+      '"Artist Name (2)","Record, Title","Example Label","CAT-1","LP, Album",1978,2026-03-15',
+    ].join('\r\n')),
+  });
+
+  await expect(page.locator('header')).toContainText('Discogs Collection Discogs Wrapped');
+  await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
+  await expect(drawer).toBeHidden();
+});
+
+test('Discogs source dialog opens across all themes', async ({ page }) => {
+  const themes = [
+    'spotify-2027-acid',
+    'editorial-noir',
+    'vapor-sunset',
+    'cyber-brutalism',
+    'swiss-crimson',
+    'matcha-studio',
+    'terracotta-warm',
+    'cobalt-gold',
+  ];
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+  await page.goto('/');
+
+  const themeSelect = page.locator('header select').nth(1);
+  for (const theme of themes) {
+    await themeSelect.selectOption(theme);
+    await page.locator('header button:visible').last().click();
+
+    const drawer = page.locator('dialog.quick-editor-dialog');
+    await drawer.getByRole('button', { name: 'Discogs Wrapped' }).click();
+    const modal = page.locator('dialog.center-modal-dialog');
+    await expect(modal.getByRole('heading', { name: 'Discogs Wrapped' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+  }
 });
 
 test('smart fusion import can be applied and undone as one change', async ({ page }) => {

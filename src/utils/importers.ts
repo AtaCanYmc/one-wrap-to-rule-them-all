@@ -1,10 +1,11 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import type { Locale } from '../i18n/types';
-import { loadLocaleMessages } from '../i18n/translations';
+import { loadLocaleMessages, TRANSLATIONS } from '../i18n/translations';
 import { parseTemplatePackToProject } from './templatePack';
 import { tryParseAiChatExport } from './aiChatImporters';
 import {
   parseAppleHealthXml,
+  tryParseDiscogsCsv,
   tryParseGoodreadsOrLetterboxd,
   tryParseSpotifyHistory,
   tryParseStravaCsv,
@@ -38,29 +39,75 @@ const STOPWORDS = new Set([
   'while', 'who', 'will', 'with', 'would', 'yeah', 'your', 'http', 'https',
 ]);
 
-function parseCsvLine(line: string, delimiter: string): string[] {
-  const cells: string[] = [];
-  let current = '';
+function parseCsvRecords(text: string, delimiter: string, invalidCsvMessage: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
   let inQuotes = false;
+  let quoteClosed = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (inQuotes) {
+      if (char === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index++;
+      } else if (char === '"') {
+        inQuotes = false;
+        quoteClosed = true;
       } else {
-        inQuotes = !inQuotes;
+        cell += char;
       }
-    } else if (ch === delimiter && !inQuotes) {
-      cells.push(current.trim());
-      current = '';
+      continue;
+    }
+
+    if (quoteClosed && char !== delimiter && char !== '\r' && char !== '\n' && char !== ' ') {
+      throw new Error(invalidCsvMessage);
+    }
+    if (char === '"' && cell.length === 0) {
+      inQuotes = true;
+      quoteClosed = false;
+    } else if (char === delimiter) {
+      row.push(cell.trim());
+      cell = '';
+      quoteClosed = false;
+    } else if (char === '\r' || char === '\n') {
+      if (char === '\r' && text[index + 1] === '\n') index++;
+      row.push(cell.trim());
+      if (row.some((value) => value.length > 0)) rows.push(row);
+      row = [];
+      cell = '';
+      quoteClosed = false;
     } else {
-      current += ch;
+      cell += char;
     }
   }
-  cells.push(current.trim());
-  return cells;
+
+  if (inQuotes) throw new Error(invalidCsvMessage);
+  row.push(cell.trim());
+  if (row.some((value) => value.length > 0)) rows.push(row);
+  return rows;
+}
+
+function detectCsvDelimiter(text: string): string {
+  let commas = 0;
+  let semicolons = 0;
+  let inQuotes = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (char === '"' && text[index + 1] === '"' && inQuotes) {
+      index++;
+    } else if (char === '"') {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && (char === '\r' || char === '\n')) {
+      break;
+    } else if (!inQuotes && char === ',') {
+      commas++;
+    } else if (!inQuotes && char === ';') {
+      semicolons++;
+    }
+  }
+  return semicolons > commas ? ';' : ',';
 }
 
 function parseNumber(raw: string): number | null {
@@ -225,9 +272,10 @@ function buildWrapFromRows(
 export function parseTabularImport(
   text: string,
   filename: string,
-  themeId: ThemeId
+  themeId: ThemeId,
+  locale: Locale = 'tr'
 ): WrapProject {
-  const trimmed = text.trim();
+  const trimmed = text.replace(/^\uFEFF/, '');
   if (!trimmed) {
     throw new Error('Boş dosya içe aktarılamaz.');
   }
@@ -256,19 +304,26 @@ export function parseTabularImport(
     throw new Error('JSON formatı WrapProject veya nesne dizisi olmalıdır.');
   }
 
-  const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (lines.length < 2) {
+  const messages = TRANSLATIONS[locale];
+  const records = parseCsvRecords(
+    trimmed,
+    detectCsvDelimiter(trimmed),
+    messages.discogs.invalidCsv
+  );
+  if (records.length === 0) {
     throw new Error('CSV dosyası başlık ve en az bir veri satırı içermelidir.');
   }
 
-  const firstLine = lines[0];
-  const delimiter =
-    (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
-  const headers = parseCsvLine(firstLine, delimiter).map((h, i) => h || `col_${i + 1}`);
+  const headers = records[0].map((header, index) =>
+    (index === 0 ? header.replace(/^\uFEFF/, '') : header) || `col_${index + 1}`
+  );
+  if (records.length < 2) {
+    const emptyDiscogs = tryParseDiscogsCsv(headers, [], themeId, locale);
+    if (emptyDiscogs) return emptyDiscogs;
+    throw new Error('CSV dosyası başlık ve en az bir veri satırı içermelidir.');
+  }
 
-  // ponytail: caps parsed CSV rows at 10k in-browser; stream with Web Worker if larger datasets are needed
-  const rows = lines.slice(1, 10_001).map((line) => {
-    const cells = parseCsvLine(line, delimiter);
+  const rows = records.slice(1, 10_001).map((cells) => {
     const row: Record<string, string> = {};
     headers.forEach((h, i) => {
       row[h] = cells[i] ?? '';
@@ -277,6 +332,7 @@ export function parseTabularImport(
   });
 
   const specialized =
+    tryParseDiscogsCsv(headers, rows, themeId, locale) ??
     tryParseGoodreadsOrLetterboxd(headers, rows, themeId) ??
     tryParseStravaCsv(headers, rows, themeId);
   if (specialized) return specialized;
@@ -439,7 +495,7 @@ export async function importFileToWrap(
     const aiChatProject = await tryParseAiChatExport(text, themeId, locale);
     if (aiChatProject) return aiChatProject;
     if (file.size > MAX_IMPORT_BYTES) throw new Error(messages.importTooLarge);
-    return parseTabularImport(text, file.name, themeId);
+    return parseTabularImport(text, file.name, themeId, locale);
   }
   if (file.size > MAX_IMPORT_BYTES) {
     throw new Error(messages.importTooLarge);
@@ -451,5 +507,5 @@ export async function importFileToWrap(
   if (lower.endsWith('.xml')) {
     return parseAppleHealthXml(text, themeId);
   }
-  return parseTabularImport(text, file.name, themeId);
+  return parseTabularImport(text, file.name, themeId, locale);
 }

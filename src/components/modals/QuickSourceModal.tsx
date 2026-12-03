@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  Disc3,
   ExternalLink,
   Github,
   Loader2,
@@ -16,6 +17,7 @@ import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { fetchNpmWrap } from '../../utils/npmWrap';
 import { fetchPyPIWrap } from '../../utils/pypiWrap';
+import { fetchDiscogsWrap } from '../../utils/discogsWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
 import { fuseWraps } from '../../utils/fuseWraps';
@@ -28,6 +30,7 @@ export type QuickSourceMode =
   | 'github'
   | 'npm'
   | 'pypi'
+  | 'discogs'
   | 'ai-chat'
   | 'whatsapp'
   | 'prompt'
@@ -58,6 +61,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const [username, setUsername] = useState('');
   const [npmInput, setNpmInput] = useState('');
   const [pypiInput, setPypiInput] = useState('');
+  const [discogsUsername, setDiscogsUsername] = useState('');
   const [aiChatTab, setAiChatTab] = useState<'upload' | 'ask'>('upload');
   const [aiChatResponse, setAiChatResponse] = useState('');
   const [promptCopied, setPromptCopied] = useState(false);
@@ -94,7 +98,9 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
         ? 'npm'
         : mode === 'pypi'
           ? 'PyPI'
-          : mode === 'ai-chat'
+            : mode === 'discogs'
+              ? 'Discogs'
+            : mode === 'ai-chat'
             ? t.aiChat.title
           : mode === 'whatsapp'
           ? 'WhatsApp'
@@ -211,6 +217,34 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     }
   };
 
+  const handleDiscogsSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await fetchDiscogsWrap(discogsUsername, project.themeId, locale);
+      receiveProject(wrap, sourceLabel);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.discogs.networkError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const processDiscogsCsv = async (file: File) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await importFileToWrap(file, project.themeId, locale);
+      receiveProject(wrap, sourceLabel);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.importError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const processWhatsAppFile = async (file: File) => {
     setLoading(true);
     setError(null);
@@ -300,6 +334,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
             {mode === 'npm' && <Package className="h-4 w-4 text-rose-300" />}
             {mode === 'pypi' && <Package className="h-4 w-4 text-amber-300" />}
+            {mode === 'discogs' && <Disc3 className="h-4 w-4 text-amber-200" />}
             {mode === 'ai-chat' && <MessageCircle className="h-4 w-4 text-lime-300" />}
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
@@ -314,6 +349,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                   ? t.npm.title
                   : mode === 'pypi'
                     ? t.pypi.title
+                  : mode === 'discogs'
+                    ? t.discogs.title
                   : mode === 'ai-chat'
                     ? t.aiChat.title
                   : mode === 'whatsapp'
@@ -502,6 +539,86 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               <span>{loading ? t.pypi.loading : t.pypi.button}</span>
             </button>
           </form>
+        )}
+
+        {mode === 'discogs' && (
+          <div className="mt-4 space-y-4">
+            <form onSubmit={handleDiscogsSubmit} className="space-y-3">
+              <label htmlFor="discogs-username" className="block text-xs font-semibold text-zinc-300">
+                {t.discogs.usernameLabel}
+              </label>
+              <input
+                id="discogs-username"
+                type="text"
+                autoFocus
+                autoComplete="off"
+                value={discogsUsername}
+                onChange={(event) => setDiscogsUsername(event.target.value)}
+                placeholder={t.discogs.usernamePlaceholder}
+                className="min-h-11 w-full min-w-0 rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white outline-none focus:border-amber-200/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-200 px-3 text-xs font-bold text-black transition hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Disc3 aria-hidden="true" className="h-4 w-4" />}
+                <span>{loading ? t.discogs.loading : t.discogs.usernameButton}</span>
+              </button>
+            </form>
+
+            <div className="space-y-3 border-t border-white/10 pt-4">
+              <div>
+                <h4 className="text-xs font-semibold text-zinc-200">{t.discogs.csvLabel}</h4>
+                <p className="mt-1 break-words text-xs leading-relaxed text-zinc-400">{t.discogs.csvHint}</p>
+              </div>
+              <label htmlFor="discogs-csv-input" className="sr-only">
+                {t.discogs.csvButton}
+              </label>
+              <input
+                ref={fileInputRef}
+                id="discogs-csv-input"
+                type="file"
+                accept=".csv,text/csv"
+                aria-label={t.discogs.csvButton}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void processDiscogsCsv(file);
+                }}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setDragging(false);
+                  const file = event.dataTransfer.files?.[0];
+                  if (file) void processDiscogsCsv(file);
+                }}
+                disabled={loading}
+                className={`flex min-h-20 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none ${
+                  dragging
+                    ? 'border-amber-200 bg-amber-200/10 text-amber-100'
+                    : 'border-white/20 bg-white/5 text-zinc-200 hover:bg-white/10'
+                }`}
+              >
+                {loading ? (
+                  <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <Upload aria-hidden="true" className="h-5 w-5" />
+                )}
+                <span>{loading ? t.discogs.loading : t.discogs.csvButton}</span>
+              </button>
+            </div>
+            {error && <p role="alert" className="break-words text-xs text-red-300">{error}</p>}
+          </div>
         )}
 
         {mode === 'ai-chat' && (

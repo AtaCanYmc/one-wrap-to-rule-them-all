@@ -7,6 +7,7 @@ import {
   BookOpen,
   Check,
   Code2,
+  Disc3,
   Film,
   Github,
   GripVertical,
@@ -406,6 +407,14 @@ export function QuickEditorDrawer() {
                 >
                   <Package className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.pypi.title}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('discogs')}
+                  className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-200/35 bg-amber-200/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 sm:min-h-10 motion-reduce:transition-none"
+                >
+                  <Disc3 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.discogs.title}</span>
                 </button>
                 <button
                   type="button"
