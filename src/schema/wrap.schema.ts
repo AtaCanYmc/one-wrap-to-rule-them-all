@@ -5,6 +5,10 @@ export const ThemeIdSchema = z.enum([
   'editorial-noir',
   'vapor-sunset',
   'cyber-brutalism',
+  'swiss-crimson',
+  'matcha-studio',
+  'terracotta-warm',
+  'cobalt-gold',
 ]);
 
 export type ThemeId = z.infer<typeof ThemeIdSchema>;

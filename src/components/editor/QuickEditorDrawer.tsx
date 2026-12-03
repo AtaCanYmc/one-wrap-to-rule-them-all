@@ -11,7 +11,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { SAMPLE_WRAPS } from '../../data/sampleWraps';
+import { getSampleWraps } from '../../data/sampleWraps';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
@@ -39,6 +39,7 @@ export function QuickEditorDrawer() {
   } = useWrapStore();
 
   const t = TRANSLATIONS[locale];
+  const samples = getSampleWraps(locale);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -56,7 +57,9 @@ export function QuickEditorDrawer() {
   const activeTheme = resolveTheme(project.themeId, project.customTheme);
   const activeFont: CustomTheme['fontStyle'] =
     project.customTheme?.fontStyle ??
-    (project.themeId === 'editorial-noir'
+    (project.themeId === 'editorial-noir' ||
+    project.themeId === 'terracotta-warm' ||
+    project.themeId === 'cobalt-gold'
       ? 'serif'
       : project.themeId === 'cyber-brutalism'
         ? 'mono'
@@ -67,7 +70,6 @@ export function QuickEditorDrawer() {
     if (!dialog) return;
 
     if (isEditorOpen) {
-      setJsonText(JSON.stringify(project, null, 2));
       setError(null);
       setStep(0);
       if (!dialog.open) {
@@ -75,6 +77,12 @@ export function QuickEditorDrawer() {
       }
     } else if (dialog.open) {
       dialog.close();
+    }
+  }, [isEditorOpen]);
+
+  useEffect(() => {
+    if (isEditorOpen) {
+      setJsonText(JSON.stringify(project, null, 2));
     }
   }, [isEditorOpen, project]);
 
@@ -337,7 +345,7 @@ export function QuickEditorDrawer() {
                   {t.samplesLabel}
                 </label>
                 <div className="grid grid-cols-1 gap-2">
-                  {SAMPLE_WRAPS.map((s) => (
+                  {samples.map((s) => (
                     <button
                       key={s.id}
                       type="button"
@@ -368,13 +376,17 @@ export function QuickEditorDrawer() {
                       key={themeItem.id}
                       type="button"
                       onClick={() => setTheme(themeItem.id)}
-                      className={`min-h-11 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
+                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition sm:min-h-9 ${
                         project.themeId === themeItem.id && !project.customTheme
                           ? 'border-lime-300 bg-lime-300/10 text-lime-200'
                           : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
                       }`}
                     >
-                      {themeItem.name}
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full border border-white/20"
+                        style={{ backgroundColor: themeItem.accent }}
+                      />
+                      <span className="truncate">{themeItem.name}</span>
                     </button>
                   ))}
                 </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Film, Loader2, Share2, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { SAMPLE_WRAPS } from '../../data/sampleWraps';
+import { getSampleWraps } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
@@ -10,6 +10,7 @@ import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
 export function TopBar() {
   const { project, locale, selectSample, setTheme, setLocale, setEditorOpen } = useWrapStore();
   const t = TRANSLATIONS[locale];
+  const samples = getSampleWraps(locale);
   const [copied, setCopied] = useState(false);
   const [exportProgress, setExportProgress] = useState<number | null>(null);
 
@@ -106,7 +107,7 @@ export function TopBar() {
       <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">
         <select
           aria-label={t.selectSample}
-          value={SAMPLE_WRAPS.some((s) => s.id === project.id) ? project.id : ''}
+          value={samples.some((s) => s.id === project.id) ? project.id : ''}
           onChange={(e) => {
             if (e.target.value) selectSample(e.target.value);
           }}
@@ -115,7 +116,7 @@ export function TopBar() {
           <option value="" disabled>
             {t.customProject}
           </option>
-          {SAMPLE_WRAPS.map((sample) => (
+          {samples.map((sample) => (
             <option key={sample.id} value={sample.id} className="bg-zinc-900">
               {sample.title}
             </option>

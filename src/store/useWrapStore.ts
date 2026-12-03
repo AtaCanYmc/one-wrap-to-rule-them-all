@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { SAMPLE_WRAPS } from '../data/sampleWraps';
+import { getSampleWraps, SAMPLE_IDS } from '../data/sampleWraps';
 import type { BrandKit, CustomTheme, Slide, ThemeId, WrapProject } from '../schema/wrap.schema';
 import { decodeWrapFromHash, encodeWrapToHash } from '../utils/shareUrl';
 import { detectInitialLocale, type Locale } from '../i18n/translations';
@@ -32,12 +32,14 @@ interface WrapState {
   syncFromHash: () => void;
 }
 
+const initialLocale = detectInitialLocale();
+
 function getInitialProject(): WrapProject {
   if (typeof window !== 'undefined') {
     const fromHash = decodeWrapFromHash(window.location.hash);
     if (fromHash) return fromHash;
   }
-  return SAMPLE_WRAPS[0];
+  return getSampleWraps(initialLocale)[0];
 }
 
 function syncUrlHash(project: WrapProject) {
@@ -53,7 +55,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   progress: 0,
   isEditorOpen: false,
   soundEnabled: false,
-  locale: detectInitialLocale(),
+  locale: initialLocale,
 
   setProject: (project, syncHash = true) => {
     if (syncHash) syncUrlHash(project);
@@ -66,7 +68,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   },
 
   selectSample: (sampleId) => {
-    const found = SAMPLE_WRAPS.find((w) => w.id === sampleId);
+    const found = getSampleWraps(get().locale).find((w) => w.id === sampleId);
     if (!found) return;
     syncUrlHash(found);
     set({
@@ -100,6 +102,24 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       window.localStorage.setItem('onewrap.locale', locale);
     } catch {
       // Ignore storage errors
+    }
+    const { project, activeSlideIndex } = get();
+    if (SAMPLE_IDS.has(project.id)) {
+      const localized = getSampleWraps(locale).find((w) => w.id === project.id);
+      if (localized) {
+        const updated: WrapProject = {
+          ...localized,
+          themeId: project.themeId,
+          customTheme: project.customTheme,
+          brandKit: project.brandKit,
+        };
+        set({
+          locale,
+          project: updated,
+          activeSlideIndex: Math.min(activeSlideIndex, updated.slides.length - 1),
+        });
+        return;
+      }
     }
     set({ locale });
   },
