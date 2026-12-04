@@ -28,9 +28,12 @@ describeIntegration('Live API integration tests', () => {
   }, 20_000);
 
   it('fetches real npm wrap data', async () => {
+    const maintainer = env.TEST_NPM_MAINTAINER;
     const pkg = env.TEST_NPM_PACKAGE || 'zod';
 
-    const wrap = await fetchNpmWrap(pkg, 'spotify-2027-acid', 'en', 'package');
+    const wrap = maintainer
+      ? await fetchNpmWrap(maintainer, 'spotify-2027-acid', 'en', 'maintainer')
+      : await fetchNpmWrap(pkg, 'spotify-2027-acid', 'en', 'package');
     expect(wrap.id).toContain('npm-');
     expect(wrap.slides.length).toBeGreaterThanOrEqual(4);
   }, 20_000);
