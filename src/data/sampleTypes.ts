@@ -73,4 +73,32 @@ export interface SampleLocalePack {
     summaryHandle: string;
     summaryStats: Array<{ label: string; value: string }>;
   };
+  fitness: GenericSamplePack;
+  reading: GenericSamplePack;
+  travel: GenericSamplePack;
+  gaming: GenericSamplePack;
+  creator: GenericSamplePack;
+}
+
+export interface GenericSamplePack {
+  title: string;
+  heroKicker: string;
+  heroBadge: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  statKicker: string;
+  statUnit: string;
+  statLabel: string;
+  statComparison: string;
+  listKicker: string;
+  listTitle: string;
+  listItems: Array<{ title: string; metric: string; subtext: string }>;
+  personaKicker: string;
+  personaArchetype: string;
+  personaTitle: string;
+  personaDescription: string;
+  personaTraits: string[];
+  summaryKicker: string;
+  summaryTitle: string;
+  summaryStats: Array<{ label: string; value: string }>;
 }

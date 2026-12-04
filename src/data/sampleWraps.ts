@@ -1,6 +1,6 @@
-import type { WrapProject } from '../schema/wrap.schema';
+import type { ThemeId, WrapProject } from '../schema/wrap.schema';
 import type { Locale } from '../i18n/types';
-import type { SampleLocalePack } from './sampleTypes';
+import type { GenericSamplePack, SampleLocalePack } from './sampleTypes';
 import tr from '../i18n/samples/tr';
 
 const SAMPLE_LOADERS: Record<Locale, () => Promise<{ default: SampleLocalePack }>> = {
@@ -26,7 +26,79 @@ export async function loadSamplePack(locale: Locale): Promise<SampleLocalePack> 
   return mod.default;
 }
 
-export const SAMPLE_IDS = new Set(['dev-life-2026', 'friendship-2026', 'finance-2026']);
+export const SAMPLE_IDS = new Set([
+  'dev-life-2026',
+  'friendship-2026',
+  'finance-2026',
+  'fitness-2026',
+  'reading-2026',
+  'travel-2026',
+  'gaming-2026',
+  'creator-2026',
+]);
+
+function buildStandardWrap(
+  id: string,
+  themeId: ThemeId,
+  statValue: number,
+  copy: GenericSamplePack,
+  footerNote: string
+): WrapProject {
+  return {
+    id,
+    title: copy.title,
+    themeId,
+    slides: [
+      {
+        id: `${id}-hero`,
+        type: 'hero',
+        durationMs: 5000,
+        kicker: copy.heroKicker,
+        badge: copy.heroBadge,
+        title: copy.heroTitle,
+        subtitle: copy.heroSubtitle,
+      },
+      {
+        id: `${id}-stat`,
+        type: 'big-stat',
+        durationMs: 5500,
+        kicker: copy.statKicker,
+        value: statValue,
+        unit: copy.statUnit,
+        label: copy.statLabel,
+        comparison: copy.statComparison,
+      },
+      {
+        id: `${id}-list`,
+        type: 'top-list',
+        durationMs: 6500,
+        kicker: copy.listKicker,
+        title: copy.listTitle,
+        items: copy.listItems.map((item, idx) => ({ rank: idx + 1, ...item })),
+      },
+      {
+        id: `${id}-persona`,
+        type: 'persona',
+        durationMs: 6000,
+        kicker: copy.personaKicker,
+        archetype: copy.personaArchetype,
+        title: copy.personaTitle,
+        description: copy.personaDescription,
+        traits: copy.personaTraits,
+      },
+      {
+        id: `${id}-summary`,
+        type: 'summary',
+        durationMs: 8000,
+        kicker: copy.summaryKicker,
+        title: copy.summaryTitle,
+        handle: '@onewrap',
+        stats: copy.summaryStats,
+        footerNote,
+      },
+    ],
+  };
+}
 
 export function getSampleWraps(locale: Locale): WrapProject[] {
   const pack = loadedPacks[locale] ?? tr;
@@ -209,6 +281,11 @@ export function getSampleWraps(locale: Locale): WrapProject[] {
         },
       ],
     },
+    buildStandardWrap('fitness-2026', 'matcha-studio', 1240, pack.fitness, pack.footerNote),
+    buildStandardWrap('reading-2026', 'terracotta-warm', 38, pack.reading, pack.footerNote),
+    buildStandardWrap('travel-2026', 'cobalt-gold', 14, pack.travel, pack.footerNote),
+    buildStandardWrap('gaming-2026', 'cyber-brutalism', 642, pack.gaming, pack.footerNote),
+    buildStandardWrap('creator-2026', 'swiss-crimson', 52, pack.creator, pack.footerNote),
   ];
 }
 
