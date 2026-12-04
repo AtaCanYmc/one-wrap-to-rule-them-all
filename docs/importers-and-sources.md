@@ -13,7 +13,7 @@ Step 1 (`Data`) in `QuickEditorDrawer.tsx` opens source flows in `QuickSourceMod
 Limits and behavior:
 
 - Unauthenticated GitHub REST API requests are limited to `60` requests per hour per IP (`403` surfaces a rate-limit message; `404` surfaces a user-not-found message).
-- Optional **GitHub GraphQL PAT Mode**: When an in-memory Personal Access Token (`pat`) is provided, `fetchGithubWrap` queries `https://api.github.com/graphql` for 365-day contribution totals, a quantized 53×7 `heatmap` slide, longest streak, and public vs private repo counts. The PAT is cleared when the modal closes.
+- Optional **GitHub GraphQL PAT Mode**: When an in-memory Personal Access Token (`pat`) is provided, `fetchGithubWrap` queries `https://api.github.com/graphql` for 365-day contribution totals, a quantized 53×7 `heatmap` slide, top committed repositories (`commitContributionsByRepository`), longest streak, and `viewer`-scoped public vs private repo counts, merged with REST language and star stats. The PAT is cleared when the modal closes.
 - Generates a 6-slide `WrapProject` (`hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`) and populates `brandKit` with `@login` and `avatar_url`.
 
 ## 2. npm Wrapped (`src/utils/npmWrap.ts`)
