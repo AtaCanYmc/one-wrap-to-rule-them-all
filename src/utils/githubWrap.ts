@@ -29,6 +29,11 @@ const USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
 
 const GRAPHQL_QUERY = `
 query($login: String!) {
+  viewer {
+    login
+    publicRepos: repositories(privacy: PUBLIC, ownerAffiliations: OWNER) { totalCount }
+    privateRepos: repositories(privacy: PRIVATE, ownerAffiliations: OWNER) { totalCount }
+  }
   user(login: $login) {
     login
     name
@@ -111,7 +116,17 @@ async function fetchGithubGraphqlWrap(
     throw new Error(format(copy.graphqlError, { status: res.status }));
   }
 
-  const json = (await res.json()) as { data?: { user: GraphQLUser | null }; errors?: Array<{ message: string }> };
+  const json = (await res.json()) as {
+    data?: {
+      viewer?: {
+        login: string;
+        publicRepos: { totalCount: number };
+        privateRepos: { totalCount: number };
+      } | null;
+      user: GraphQLUser | null;
+    };
+    errors?: Array<{ message: string }>;
+  };
   if (json.errors?.length) {
     throw new Error(copy.graphqlRequestFailed);
   }
@@ -142,8 +157,14 @@ async function fetchGithubGraphqlWrap(
   }
   const topLangs = [...langCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-  const pubCount = user.publicRepos.totalCount;
-  const privCount = user.privateRepos.totalCount;
+  const isViewer =
+    json.data?.viewer?.login?.toLowerCase() === user.login.toLowerCase();
+  const pubCount = isViewer
+    ? (json.data?.viewer?.publicRepos.totalCount ?? user.publicRepos.totalCount)
+    : user.publicRepos.totalCount;
+  const privCount = isViewer
+    ? (json.data?.viewer?.privateRepos.totalCount ?? user.privateRepos.totalCount)
+    : user.privateRepos.totalCount;
   const totalRepos = Math.max(1, pubCount + privCount);
   const pubPct = Math.round((pubCount / totalRepos) * 100);
   const privPct = 100 - pubPct;
