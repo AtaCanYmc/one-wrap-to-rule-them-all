@@ -20,14 +20,14 @@ This roadmap tracks upcoming work for OneWrap. Completed release history lives i
 
 ## P0 — Next Up
 
-- [ ] **AI Chat Wrap Overhaul (`src/utils/aiChatImporters.ts`)**:
+- [x] **AI Chat Wrap Overhaul (`src/utils/aiChatImporters.ts`)**:
   - Expand ChatGPT, Claude, and Gemini wraps beyond 6 slides with 7×24 activity heatmaps, active-day streaks, monthly trends, model usage breakdown, and estimated API cost equivalent.
   - Add **"The Receipts"** micro-habit counters (politeness, apologies, questions, pushback, all-caps, assistant agreement phrases).
   - Support direct `.zip` export uploads in the browser without requiring manual extraction.
-- [ ] **Native Mobile File Sharing & Quick Card Palette (`SummarySlide`)**:
+- [x] **Native Mobile File Sharing & Quick Card Palette (`SummarySlide`)**:
   - Add `navigator.share({ files })` support to send the 1080×1920 PNG card directly to Instagram, WhatsApp, or system share sheets on mobile.
   - Add an inline card color/palette switcher on the closing summary slide so users can adjust the card look right before sharing.
-- [ ] **Share-Safe Privacy Split**:
+- [x] **Share-Safe Privacy Split**:
   - Allow richer personal context during local playback while automatically masking or omitting prompt snippets, project names, and sensitive amounts in exported PNG/MP4 share cards.
 
 ## P1 — Story Depth & Audio

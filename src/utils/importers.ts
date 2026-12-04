@@ -4,6 +4,7 @@ import { loadLocaleMessages, TRANSLATIONS } from '../i18n/translations';
 import { parseTemplatePackToProject } from './templatePack';
 import { tryParseAiChatExport } from './aiChatImporters';
 import { parseWhatsAppExport } from './whatsappWrap';
+import { extractJsonFilesFromZip } from './zipReader';
 import {
   parseAppleHealthXml,
   tryParseDiscogsCsv,
@@ -332,6 +333,16 @@ export async function importFileToWrap(
     if (aiChatProject) return aiChatProject;
     if (file.size > MAX_IMPORT_BYTES) throw new Error(messages.importTooLarge);
     return parseTabularImport(text, file.name, themeId, locale);
+  }
+  if (lower.endsWith('.zip')) {
+    if (file.size > 25 * 1024 * 1024) throw new Error(messages.aiChat.fileTooLarge);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const entries = await extractJsonFilesFromZip(bytes, 25 * 1024 * 1024);
+    for (const entry of entries) {
+      const aiChatProject = await tryParseAiChatExport(entry.text, themeId, locale);
+      if (aiChatProject) return aiChatProject;
+    }
+    throw new Error(messages.aiChat.unsupportedExport);
   }
   if (file.size > MAX_IMPORT_BYTES) {
     throw new Error(messages.importTooLarge);

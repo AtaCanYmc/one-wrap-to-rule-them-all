@@ -38,6 +38,7 @@ interface WrapState {
   soundEnabled: boolean;
   locale: Locale;
   safeZoneMode: SafeZoneMode;
+  shareSafeMode: boolean;
 
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   mergeIncomingProject: (incoming: WrapProject, sourceLabel: string, mode?: FusionMode) => void;
@@ -50,6 +51,7 @@ interface WrapState {
   setLocale: (locale: Locale) => void;
   setSafeZoneMode: (mode: SafeZoneMode) => void;
   toggleSafeZone: () => void;
+  toggleShareSafeMode: () => void;
   setActiveSlideIndex: (index: number) => void;
   nextSlide: () => void;
   prevSlide: () => void;
@@ -112,6 +114,13 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   soundEnabled: false,
   locale: initialLocale,
   safeZoneMode: detectInitialSafeZone(),
+  shareSafeMode: (() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem('onewrap.shareSafe') === '1';
+    } catch {
+      return false;
+    }
+  })(),
 
   setProject: (project, syncHash = true) => {
     const { project: current, past, fusionSources, pastFusionSources } = get();
@@ -281,6 +290,16 @@ export const useWrapStore = create<WrapState>((set, get) => ({
   toggleSafeZone: () => {
     const next: SafeZoneMode = get().safeZoneMode === 'off' ? 'universal' : 'off';
     get().setSafeZoneMode(next);
+  },
+
+  toggleShareSafeMode: () => {
+    const next = !get().shareSafeMode;
+    try {
+      window.localStorage.setItem('onewrap.shareSafe', next ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+    set({ shareSafeMode: next });
   },
 
   setActiveSlideIndex: (index) => {

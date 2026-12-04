@@ -5,6 +5,7 @@ import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { copyShareUrl } from '../../utils/shareUrl';
+import { sanitizeProjectForShare } from '../../utils/shareSafe';
 import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
 import { unlockAudioContext } from '../../engine/audio';
 
@@ -14,6 +15,7 @@ export function TopBar() {
     locale,
     soundEnabled,
     safeZoneMode,
+    shareSafeMode,
     toggleSound,
     selectSample,
     setTheme,
@@ -27,7 +29,8 @@ export function TopBar() {
   const [exportProgress, setExportProgress] = useState<number | null>(null);
 
   const handleCopy = async () => {
-    const ok = await copyShareUrl(project);
+    const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
+    const ok = await copyShareUrl(target);
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -38,8 +41,9 @@ export function TopBar() {
     if (exportProgress !== null) return;
     setExportProgress(0);
     try {
+      const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { exportProjectToVideo } = await import('../../engine/exportMp4');
-      const result = await exportProjectToVideo(project, {
+      const result = await exportProjectToVideo(target, {
         audioMode: project.soundPreset === 'off' ? 'none' : 'sfx',
         onProgress: setExportProgress,
       });

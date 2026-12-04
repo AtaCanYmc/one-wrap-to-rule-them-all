@@ -15,9 +15,10 @@ interface SlideRendererProps {
   slide: Slide;
   theme: ThemeConfig;
   locale?: Locale;
+  shareSafe?: boolean;
 }
 
-function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale) {
+function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale, shareSafe: boolean) {
   switch (slide.type) {
     case 'hero':
       return <HeroSlide slide={slide} theme={theme} locale={locale} />;
@@ -28,7 +29,7 @@ function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale) {
     case 'persona':
       return <PersonaSlide slide={slide} theme={theme} />;
     case 'summary':
-      return <SummarySlide slide={slide} theme={theme} locale={locale} />;
+      return <SummarySlide slide={slide} theme={theme} locale={locale} shareSafe={shareSafe} />;
     case 'comparison':
       return <ComparisonSlide slide={slide} theme={theme} />;
     case 'heatmap':
@@ -38,7 +39,7 @@ function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale) {
   }
 }
 
-export function SlideRenderer({ slide, theme, locale = 'tr' }: SlideRendererProps) {
+export function SlideRenderer({ slide, theme, locale = 'tr', shareSafe = false }: SlideRendererProps) {
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -49,7 +50,7 @@ export function SlideRenderer({ slide, theme, locale = 'tr' }: SlideRendererProp
         transition={{ duration: 0.28, ease: 'easeOut' }}
         className="relative z-10 h-full w-full"
       >
-        {renderScene(slide, theme, locale)}
+        {renderScene(slide, theme, locale, shareSafe)}
       </motion.div>
     </AnimatePresence>
   );

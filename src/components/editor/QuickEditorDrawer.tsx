@@ -37,6 +37,7 @@ import { QuickSourceModal, type QuickSourceMode } from '../modals/QuickSourceMod
 import { ImportTargetControl } from '../modals/ImportTargetControl';
 import { SlideFormEditor } from './SlideFormEditor';
 import type { ExportAudioMode } from '../../engine/exportAudio';
+import { sanitizeProjectForShare } from '../../utils/shareSafe';
 
 type StepIndex = 0 | 1 | 2 | 3;
 
@@ -55,6 +56,8 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     locale,
     isEditorOpen,
     safeZoneMode,
+    shareSafeMode,
+    toggleShareSafeMode,
     setEditorOpen,
     setProject,
     setImportTarget,
@@ -214,8 +217,9 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
   const handleDownloadOgCard = async () => {
     setError(null);
     try {
+      const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { exportProjectToOgPng } = await import('../../engine/exportOgCard');
-      const blob = await exportProjectToOgPng(project);
+      const blob = await exportProjectToOgPng(target);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -233,8 +237,9 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     setError(null);
     setMp4Progress(0);
     try {
+      const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { exportProjectToVideo } = await import('../../engine/exportMp4');
-      const result = await exportProjectToVideo(project, {
+      const result = await exportProjectToVideo(target, {
         audioMode,
         audioFile,
         onProgress: setMp4Progress,
@@ -258,8 +263,9 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     setError(null);
     setZipLoading(true);
     try {
+      const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { exportSlidesToZip } = await import('../../engine/exportSlidesZip');
-      const blob = await exportSlidesToZip(project);
+      const blob = await exportSlidesToZip(target);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -938,6 +944,24 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
                   </div>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={toggleShareSafeMode}
+                aria-pressed={shareSafeMode}
+                className={`flex min-h-11 w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                  shareSafeMode
+                    ? 'border-lime-300/60 bg-lime-300/15 text-lime-100'
+                    : 'border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10'
+                }`}
+              >
+                <span className="font-semibold">
+                  {locale === 'tr' ? 'Paylaşım Gizliliği (Share-Safe)' : 'Share-Safe Privacy'}
+                </span>
+                <span className="text-[11px] font-bold">
+                  {shareSafeMode ? (locale === 'tr' ? 'Açık' : 'On') : (locale === 'tr' ? 'Kapalı' : 'Off')}
+                </span>
+              </button>
 
               <button
                 type="button"

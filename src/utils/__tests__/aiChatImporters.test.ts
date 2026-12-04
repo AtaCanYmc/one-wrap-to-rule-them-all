@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WrapProjectSchema } from '../../schema/wrap.schema';
 import { importFileToWrap } from '../importers';
 import { parseAiChatExport } from '../aiChatImporters';
+import { createStoredZipBytes } from '../../engine/zip';
 
 const themeId = 'editorial-noir';
 
@@ -42,10 +43,9 @@ describe('AI chat export importers', () => {
     const raw = JSON.stringify(makeChatGptExport());
     const project = await parseAiChatExport(raw, themeId, 'en');
     expect(WrapProjectSchema.safeParse(project).success).toBe(true);
-    expect(project.slides).toHaveLength(6);
-    expect(project.slides.map((slide) => slide.type)).toEqual([
-      'hero', 'big-stat', 'comparison', 'top-list', 'persona', 'summary',
-    ]);
+    expect(project.slides.length).toBeGreaterThanOrEqual(7);
+    expect(project.slides.some((slide) => slide.type === 'heatmap')).toBe(true);
+    expect(project.slides.some((slide) => slide.type === 'sparkline')).toBe(true);
 
     const serialized = JSON.stringify(project);
     expect(serialized).not.toContain('raw-private phrase');
@@ -103,7 +103,7 @@ describe('AI chat export importers', () => {
       type: 'hero',
       badge: `Gemini ${new Date().getFullYear()}`,
     });
-    expect(project.slides[0]?.type === 'hero' ? project.slides[0].subtitle : '').toContain('2 conversations');
+    expect(project.slides[0]?.type === 'hero' ? project.slides[0].subtitle : '').toContain('2 chats');
     expect(JSON.stringify(project)).not.toContain('A second private title');
   });
 
@@ -125,5 +125,48 @@ describe('AI chat export importers', () => {
     await expect(
       parseAiChatExport(' '.repeat(25 * 1024 * 1024 + 1), themeId, 'en')
     ).rejects.toThrow('larger than the 25 MB limit');
+  });
+
+  it('extracts receipts, models, and imports .zip archives directly in the browser', async () => {
+    const chat = [
+      {
+        default_model_slug: 'gpt-4o',
+        mapping: {
+          u1: {
+            message: {
+              author: { role: 'user' },
+              create_time: Date.parse('2026-01-01T10:00:00Z') / 1000,
+              content: { parts: ['Please help me debug Python?'] },
+            },
+          },
+          a1: {
+            message: {
+              author: { role: 'assistant' },
+              create_time: Date.parse('2026-01-01T10:01:00Z') / 1000,
+              content: { parts: ["You're absolutely right, good catch."] },
+              metadata: { model_slug: 'gpt-4o' },
+            },
+          },
+          u2: {
+            message: {
+              author: { role: 'user' },
+              create_time: Date.parse('2026-01-02T11:00:00Z') / 1000,
+              content: { parts: ['Thanks!'] },
+            },
+          },
+        },
+      },
+    ];
+    const zipBytes = createStoredZipBytes([
+      { name: 'conversations.json', data: new TextEncoder().encode(JSON.stringify(chat)) },
+    ]);
+    const zipFile = new File([zipBytes.buffer as ArrayBuffer], 'chatgpt-export.zip', {
+      type: 'application/zip',
+    });
+
+    const project = await importFileToWrap(zipFile, themeId, 'en');
+    expect(WrapProjectSchema.safeParse(project).success).toBe(true);
+    expect(project.slides.some((s) => s.type === 'top-list' && s.kicker === 'MODEL BREAKDOWN')).toBe(true);
+    expect(project.slides.some((s) => s.type === 'top-list' && s.kicker === 'THE RECEIPTS')).toBe(true);
   });
 });

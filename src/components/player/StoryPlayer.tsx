@@ -26,6 +26,7 @@ export function StoryPlayer() {
     soundEnabled,
     locale,
     safeZoneMode,
+    shareSafeMode,
     setActiveSlideIndex,
     setProgress,
     nextSlide,
@@ -302,7 +303,7 @@ export function StoryPlayer() {
           </button>
         </div>
 
-        <SlideRenderer slide={activeSlide} theme={theme} locale={locale} />
+        <SlideRenderer slide={activeSlide} theme={theme} locale={locale} shareSafe={shareSafeMode} />
 
         <SafeZoneOverlay mode={safeZoneMode} />
 

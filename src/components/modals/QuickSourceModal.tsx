@@ -775,7 +775,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                   ref={fileInputRef}
                   id="ai-chat-upload-input"
                   type="file"
-                  accept=".json,application/json"
+                  accept=".json,.zip,application/json,application/zip"
                   aria-label={t.aiChat.uploadLabel}
                   onChange={(event) => {
                     const file = event.target.files?.[0];
