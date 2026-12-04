@@ -6,7 +6,6 @@ import { TRANSLATIONS } from '../../i18n/translations';
 export function Footer() {
   const project = useWrapStore((s) => s.project);
   const locale = useWrapStore((s) => s.locale);
-  const safeZoneMode = useWrapStore((s) => s.safeZoneMode);
   const t = TRANSLATIONS[locale];
 
   const theme = resolveTheme(project.themeId, project.customTheme);
@@ -31,28 +30,6 @@ export function Footer() {
           </span>
           <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-white/10 sm:inline-block" />
           <span className="hidden truncate text-zinc-500 sm:inline">{t.footerLocalOnly}</span>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="hidden items-center gap-1.5 font-mono text-[10px] text-zinc-500 lg:flex"
-        >
-          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-zinc-400">←</kbd>
-          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-zinc-400">→</kbd>
-          <span className="text-zinc-700">·</span>
-          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-zinc-400">Space</kbd>
-          <span className="text-zinc-700">·</span>
-          <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-zinc-400">R</kbd>
-          <span className="text-zinc-700">·</span>
-          <kbd
-            className={`rounded border px-1.5 py-0.5 transition-colors ${
-              safeZoneMode !== 'off'
-                ? 'border-white/25 text-zinc-200'
-                : 'border-white/10 text-zinc-400'
-            }`}
-          >
-            G
-          </kbd>
         </div>
 
         <a

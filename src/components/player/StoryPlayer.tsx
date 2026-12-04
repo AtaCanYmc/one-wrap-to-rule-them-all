@@ -185,13 +185,46 @@ export function StoryPlayer() {
 
   if (!activeSlide) return null;
 
+  const embedMode = isEmbedMode();
+  const slideNum = String(activeSlideIndex + 1).padStart(2, '0');
+  const totalNum = String(project.slides.length).padStart(2, '0');
+
   return (
-    <div className="flex flex-1 items-center justify-center p-3 sm:p-6">
+    <div className="studio-stage relative flex flex-1 items-center justify-center overflow-hidden p-3 sm:p-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-colors duration-500"
+        style={{
+          background: `radial-gradient(circle at 50% 45%, ${theme.accent}14 0%, transparent 62%)`,
+        }}
+      />
+
+      {!embedMode && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 left-5 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 xl:flex"
+          >
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: theme.accent }}
+            />
+            <span>9:16 STAGE · {theme.name}</span>
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 left-5 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 tabular-nums xl:flex"
+          >
+            SLIDE {slideNum}/{totalNum} · {activeSlide.type}
+          </div>
+        </>
+      )}
+
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        className="relative aspect-[9/16] h-full max-h-[80dvh] w-auto min-w-0 max-w-full cursor-pointer select-none overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl"
+        className="relative z-10 aspect-[9/16] h-full max-h-[80dvh] w-auto min-w-0 max-w-full cursor-pointer select-none overflow-hidden rounded-[2rem] border border-white/15 ring-1 ring-white/[0.06] shadow-2xl"
       >
         <BackgroundMesh theme={theme} slideIndex={activeSlideIndex} beatPulse={beatPulse} />
 

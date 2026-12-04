@@ -182,6 +182,8 @@ export function TopBar() {
           ))}
         </select>
 
+        <span aria-hidden="true" className="hidden h-4 w-px bg-white/10 lg:block" />
+
         <button
           type="button"
           aria-label={soundEnabled ? t.mute : t.unmute}

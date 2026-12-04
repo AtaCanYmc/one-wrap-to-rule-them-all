@@ -1040,7 +1040,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
         <aside
           aria-labelledby="quick-editor-title"
           data-testid="desktop-editor-panel"
-          className="flex h-full min-h-0 w-[28rem] max-w-[46vw] shrink-0 flex-col border-l border-white/10 bg-[#101018] p-5 text-white xl:w-[32rem]"
+          className="flex h-full min-h-0 w-[28rem] max-w-[46vw] shrink-0 flex-col border-l border-white/[0.08] bg-[#0c0c12] p-5 text-white xl:w-[32rem]"
         >
           {editorContent}
         </aside>
