@@ -14,13 +14,7 @@
 
 **Launch Video:** [Watch on YouTube](https://youtu.be/94YSZx--yq4)
 
-## Visuals
-
-| | |
-| --- | --- |
-| ![Raw Logs to Slides](docs/screenshots/raw-logs-to-slides.jpg) | ![Your Data Wrapped](docs/screenshots/your-data-wrapped.jpg) |
-| ![10+ Sources Wrapped](docs/screenshots/sources-wrapped.jpg) | ![Dev Wrapped](docs/screenshots/dev-wrapped.jpg) |
-| ![Code Wrapped](docs/screenshots/code-wrapped.jpg) | ![Git + AI Wrapped](docs/screenshots/git-ai-wrapped.jpg) |
+![Your Data Wrapped](docs/screenshots/your-data-wrapped.jpg)
 
 OneWrap turns exported files and public profile or package data into 9:16 story recaps. It validates projects with Zod and shares them in compressed `#wrap=` URL fragments. File imports run in the browser; public-source connectors request data directly from their providers.
 
@@ -284,6 +278,8 @@ Minimal valid `WrapProject` JSON example:
 ```
 
 ## Themes & Brand Kits
+
+![Dev Wrapped](docs/screenshots/dev-wrapped.jpg)
 
 | Theme ID | Display Name | Base Background | Accent | Typography |
 | :--- | :--- | :--- | :--- | :--- |

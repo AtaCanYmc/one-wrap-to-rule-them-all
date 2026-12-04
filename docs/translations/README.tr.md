@@ -14,13 +14,7 @@
 
 **Tanıtım Videosu:** [YouTube'da İzle](https://youtu.be/94YSZx--yq4)
 
-## Görseller
-
-| | |
-| --- | --- |
-| ![Raw Logs to Slides](../screenshots/raw-logs-to-slides.jpg) | ![Your Data Wrapped](../screenshots/your-data-wrapped.jpg) |
-| ![10+ Sources Wrapped](../screenshots/sources-wrapped.jpg) | ![Dev Wrapped](../screenshots/dev-wrapped.jpg) |
-| ![Code Wrapped](../screenshots/code-wrapped.jpg) | ![Git + AI Wrapped](../screenshots/git-ai-wrapped.jpg) |
+![Your Data Wrapped](../screenshots/your-data-wrapped.jpg)
 
 OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket verilerinden 9:16 hikaye özetleri üretir. Projeler Zod ile doğrulanır ve sıkıştırılmış `#wrap=` URL parçasında paylaşılır. Dosyalar tarayıcıda işlenir; herkese açık kaynak bağlantıları sağlayıcılarına doğrudan istek gönderir.
 
