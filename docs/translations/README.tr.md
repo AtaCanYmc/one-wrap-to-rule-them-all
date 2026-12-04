@@ -14,14 +14,23 @@
 
 OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket verilerinden 9:16 hikaye özetleri üretir. Projeler Zod ile doğrulanır ve sıkıştırılmış `#wrap=` URL parçasında paylaşılır. Dosyalar tarayıcıda işlenir; herkese açık kaynak bağlantıları sağlayıcılarına doğrudan istek gönderir.
 
+![OneWrap Stüdyo — 9:16 Hikaye Önizlemesi ve Hızlı Düzenleyici](../screenshots/studio-slides.png)
+
 ## İçindekiler
 
+- [Arayüz](#arayüz)
 - [Mimari](#mimari)
 - [Hızlı Başlangıç](#hızlı-başlangıç)
 - [Veri Kaynakları](#veri-kaynakları)
 - [Proje Yapısı](#proje-yapısı)
 - [Temalar ve Slayt Türleri](#temalar-ve-slayt-türleri)
 - [Doğrulama](#doğrulama)
+
+## Arayüz
+
+| Tema ve Marka Kiti | Güvenli Alan Rehberleri | Dışa Aktarma ve Paylaşım |
+| :---: | :---: | :---: |
+| ![Tema, arka plan ritmi, özel renkler ve marka kiti](../screenshots/studio-design.png) | ![Reels güvenli alan önizlemesi](../screenshots/studio-safe-zone.png) | ![Ses parçası, şablon paketi, gömme, OG kartı, PNG ZIP ve MP4 dışa aktarma](../screenshots/studio-export.png) |
 
 ## Mimari
 

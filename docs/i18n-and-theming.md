@@ -13,6 +13,8 @@ OneWrap ships 9 languages (`tr`, `en`, `de`, `fr`, `es`, `it`, `ru`, `zh`, `ja`)
 
 ## Adding a Theme Preset
 
+![Theme preset, background rhythm, and brand kit controls](screenshots/studio-design.png)
+
 1. Add the new ID to `ThemeIdSchema` in `src/schema/wrap.schema.ts`.
 2. Add the matching `ThemeConfig` entry to `THEMES` in `src/schema/themes.ts` (`bgBase`, `meshColors`, `accent`, `accentText`, `textPrimary`, `textMuted`, `cardBg`, `cardBorder`, `fontDisplay`, `fontBody`, `badgeStyle`).
 3. If the theme uses a serif or monospace display font, update the `activeFont` fallback in `src/components/editor/QuickEditorDrawer.tsx`.

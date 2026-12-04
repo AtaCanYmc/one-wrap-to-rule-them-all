@@ -41,3 +41,5 @@ OneWrap keeps all sharing and media generation client-side.
 - **Portable Template Packs (`src/utils/templatePack.ts`)**: Exports and imports standalone `.onewrap.json` files validated against `TemplatePackSchema`.
 - **Optional Short-Link Backend (`edge/shortlink/worker.ts`)**: When `VITE_SHORTLINK_API_URL` is configured and a `#wrap=` hash exceeds `2,000` characters, `copyShareUrl()` posts the project to `/shorten` and shares `?s=<id>`; `useWrapStore.ts` hydrates `?s=` on load.
 - **Social Safe-Zone Preview Mask (`src/components/player/SafeZoneOverlay.tsx`)**: Toggleable via `TopBar`, Step 4 (`Export`), or `G` key (`universal`, `reels`, `tiktok`, `shorts`). Strictly isolated to `src/components/player/` and never rendered in exported videos or PNGs.
+
+![Reels safe-zone preview overlay](screenshots/studio-safe-zone.png)
