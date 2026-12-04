@@ -547,6 +547,10 @@ export function QuickEditorDrawer() {
                   <option value="vapor-synth" className="bg-zinc-900">Vapor Synth</option>
                   <option value="cyber-arp" className="bg-zinc-900">Cyber Arp</option>
                   <option value="matcha-ambient" className="bg-zinc-900">Matcha Ambient</option>
+                  <option value="golden-bossa" className="bg-zinc-900">Golden Bossa</option>
+                  <option value="midnight-techno" className="bg-zinc-900">Midnight Techno</option>
+                  <option value="chiptune-arcade" className="bg-zinc-900">Chiptune Arcade</option>
+                  <option value="cinematic-swell" className="bg-zinc-900">Cinematic Swell</option>
                   <option value="off" className="bg-zinc-900">
                     {t.soundtrackOff}
                   </option>

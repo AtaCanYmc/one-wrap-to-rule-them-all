@@ -205,6 +205,138 @@ function createStepEvents(preset: AudioPreset, stepIndex: number): VoiceEvent[] 
     return events;
   }
 
+  if (preset.style === 'bossa') {
+    if (barStep === 0 || barStep === 6 || barStep === 10) {
+      add({
+        durationSec: 0.28,
+        frequencies: [
+          midiFrequency(root, note + 12),
+          midiFrequency(root, note + 16),
+          midiFrequency(root, note + 23),
+        ],
+        waveform: 'triangle',
+        gain: 0.065,
+        filterType: 'lowpass',
+        filterHz: 1500,
+      });
+    }
+    if (barStep === 0 || barStep === 8) {
+      add({
+        durationSec: 0.22,
+        frequencies: [root],
+        waveform: 'sine',
+        gain: 0.16,
+        filterType: 'lowpass',
+        filterHz: 240,
+      });
+    }
+    if (barStep % 2 === 1 && variation > 0.18) {
+      add({
+        durationSec: 0.04,
+        noise: true,
+        gain: 0.025,
+        filterType: 'highpass',
+        filterHz: 6000,
+      });
+    }
+    return events;
+  }
+
+  if (preset.style === 'techno') {
+    if (barStep % 4 === 0) {
+      add({
+        durationSec: 0.16,
+        frequencies: [root * 1.9],
+        endFrequency: root * 0.65,
+        waveform: 'sine',
+        gain: 0.26,
+        filterType: 'lowpass',
+        filterHz: 200,
+      });
+    }
+    if (barStep % 4 === 2) {
+      add({
+        durationSec: 0.05,
+        noise: true,
+        gain: 0.055,
+        filterType: 'highpass',
+        filterHz: 7500,
+      });
+    }
+    if (barStep % 2 === 0 && variation > 0.2) {
+      const frequency = midiFrequency(root, note + 12);
+      add({
+        durationSec: 0.12,
+        frequencies: [frequency],
+        waveform: 'sawtooth',
+        gain: 0.075,
+        filterType: 'lowpass',
+        filterHz: 1400,
+      });
+    }
+    return events;
+  }
+
+  if (preset.style === 'chiptune') {
+    const frequency = midiFrequency(root, note + 24);
+    add({
+      durationSec: 0.1,
+      frequencies: [frequency],
+      waveform: 'square',
+      gain: 0.055,
+      filterType: 'lowpass',
+      filterHz: 3600,
+    });
+    if (barStep % 4 === 0) {
+      add({
+        durationSec: 0.14,
+        frequencies: [root * 1.5],
+        waveform: 'triangle',
+        gain: 0.14,
+        filterType: 'lowpass',
+        filterHz: 500,
+      });
+    }
+    if (barStep === 4 || barStep === 12) {
+      add({
+        durationSec: 0.06,
+        noise: true,
+        gain: 0.04,
+        filterType: 'bandpass',
+        filterHz: 3000,
+      });
+    }
+    return events;
+  }
+
+  if (preset.style === 'cinematic') {
+    if (barStep === 0 || barStep === 8) {
+      add({
+        durationSec: 0.75,
+        frequencies: [
+          midiFrequency(root, note),
+          midiFrequency(root, note + 7),
+          midiFrequency(root, note + 12),
+        ],
+        waveform: 'sawtooth',
+        gain: 0.05,
+        filterType: 'lowpass',
+        filterHz: 900,
+      });
+    }
+    if (barStep === 0) {
+      add({
+        durationSec: 0.45,
+        frequencies: [root],
+        waveform: 'sine',
+        gain: 0.18,
+        filterType: 'lowpass',
+        filterHz: 180,
+      });
+    }
+    return events;
+  }
+
   if (barStep === 0 || barStep === 8) {
     add({
       durationSec: 0.25,

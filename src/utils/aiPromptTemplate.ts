@@ -32,7 +32,7 @@ Schema rules:
 - A project has id (1-64 characters), title (1-120), a valid themeId, and 1-20 slides.
 - Keep the JSON under 131072 UTF-8 bytes and the compressed #wrap= payload under 32768 characters.
 - Valid themeId values are spotify-2027-acid, editorial-noir, vapor-sunset, cyber-brutalism, swiss-crimson, matcha-studio, terracotta-warm, and cobalt-gold.
-- Optional project fields are customTheme (hex bgBase/accent and fontStyle sans/serif/mono), brandKit (name 1-60 and optional logoUrl), and soundPreset (auto, off, acid-pulse, noir-lofi, vapor-synth, cyber-arp, or matcha-ambient).
+- Optional project fields are customTheme (hex bgBase/accent and fontStyle sans/serif/mono), brandKit (name 1-60 and optional logoUrl), and soundPreset (auto, off, acid-pulse, noir-lofi, vapor-synth, cyber-arp, matcha-ambient, golden-bossa, midnight-techno, chiptune-arcade, or cinematic-swell).
 - Each slide id is 1-64 characters; durationMs is an integer from 1500 to 30000.
 - kicker is optional and limited to 80 characters.
 - - hero requires badge (1-80), title (1-160), and subtitle (1-400).

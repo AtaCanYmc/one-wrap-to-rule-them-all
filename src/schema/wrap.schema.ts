@@ -20,6 +20,10 @@ export const SoundPresetSchema = z.enum([
   'vapor-synth',
   'cyber-arp',
   'matcha-ambient',
+  'golden-bossa',
+  'midnight-techno',
+  'chiptune-arcade',
+  'cinematic-swell',
 ]);
 export type SoundPreset = z.infer<typeof SoundPresetSchema>;
 

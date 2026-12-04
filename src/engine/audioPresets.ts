@@ -5,12 +5,16 @@ export type AudioPresetId =
   | 'noir-lofi'
   | 'vapor-synth'
   | 'cyber-arp'
-  | 'matcha-ambient';
+  | 'matcha-ambient'
+  | 'golden-bossa'
+  | 'midnight-techno'
+  | 'chiptune-arcade'
+  | 'cinematic-swell';
 
 export interface AudioPreset {
   id: AudioPresetId;
   bpm: number;
-  style: 'acid' | 'noir' | 'vapor' | 'cyber' | 'matcha';
+  style: 'acid' | 'noir' | 'vapor' | 'cyber' | 'matcha' | 'bossa' | 'techno' | 'chiptune' | 'cinematic';
   rootHz: number;
   scale: readonly number[];
   masterGain: number;
@@ -56,6 +60,38 @@ export const AUDIO_PRESETS: Record<AudioPresetId, AudioPreset> = {
     rootHz: 73.42,
     scale: [0, 2, 5, 7, 9, 12, 14, 17],
     masterGain: 0.5,
+  },
+  'golden-bossa': {
+    id: 'golden-bossa',
+    bpm: 98,
+    style: 'bossa',
+    rootHz: 65.41,
+    scale: [0, 4, 7, 11, 14, 16, 19, 23],
+    masterGain: 0.55,
+  },
+  'midnight-techno': {
+    id: 'midnight-techno',
+    bpm: 128,
+    style: 'techno',
+    rootHz: 49,
+    scale: [0, 3, 5, 7, 10, 12, 15, 19],
+    masterGain: 0.6,
+  },
+  'chiptune-arcade': {
+    id: 'chiptune-arcade',
+    bpm: 140,
+    style: 'chiptune',
+    rootHz: 82.41,
+    scale: [0, 2, 4, 7, 9, 12, 14, 16],
+    masterGain: 0.52,
+  },
+  'cinematic-swell': {
+    id: 'cinematic-swell',
+    bpm: 72,
+    style: 'cinematic',
+    rootHz: 55,
+    scale: [0, 7, 12, 14, 19, 24],
+    masterGain: 0.52,
   },
 };
 

@@ -152,7 +152,7 @@ describe('procedural background audio', () => {
     }
     expect(resolveAudioPreset('matcha-studio', 'off')).toBeNull();
     expect(resolveAudioPreset('matcha-studio', 'acid-pulse')?.id).toBe('acid-pulse');
-    expect(Object.keys(AUDIO_PRESETS)).toHaveLength(5);
+    expect(Object.keys(AUDIO_PRESETS)).toHaveLength(9);
   });
 
   it('keeps beat pulses within [0, 1] and returns zero for invalid inputs', () => {
