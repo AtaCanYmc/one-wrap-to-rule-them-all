@@ -9,7 +9,6 @@ import {
   Code2,
   Disc3,
   Film,
-  Github,
   GripVertical,
   Image as ImageIcon,
   Loader2,
@@ -389,7 +388,7 @@ export function QuickEditorDrawer() {
                   onClick={() => setActiveModal('github')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-2.5 text-xs font-bold text-black transition hover:bg-lime-200 sm:min-h-10"
                 >
-                  <Github className="h-3.5 w-3.5 shrink-0" />
+                  <Code2 className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t.githubButton}</span>
                 </button>
                 <button

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  Code2,
   Disc3,
   ExternalLink,
-  Github,
   Loader2,
   MessageCircle,
   Music,
@@ -331,7 +331,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
       <div className="rounded-3xl border border-white/15 bg-[#12121c] p-5 text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
           <div className="flex items-center gap-2">
-            {mode === 'github' && <Github className="h-4 w-4 text-lime-300" />}
+            {mode === 'github' && <Code2 className="h-4 w-4 text-lime-300" />}
             {mode === 'npm' && <Package className="h-4 w-4 text-rose-300" />}
             {mode === 'pypi' && <Package className="h-4 w-4 text-amber-300" />}
             {mode === 'discogs' && <Disc3 className="h-4 w-4 text-amber-200" />}
@@ -446,7 +446,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Github className="h-4 w-4" />
+                <Code2 className="h-4 w-4" />
               )}
               <span>{loading ? t.githubLoading : t.githubButton}</span>
             </button>
