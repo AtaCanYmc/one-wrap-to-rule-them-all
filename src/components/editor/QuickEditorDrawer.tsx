@@ -40,7 +40,11 @@ import type { ExportAudioMode } from '../../engine/exportAudio';
 
 type StepIndex = 0 | 1 | 2 | 3;
 
-export function QuickEditorDrawer() {
+interface QuickEditorDrawerProps {
+  isDesktop?: boolean;
+}
+
+export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawerProps = {}) {
   const {
     project,
     past,
@@ -85,6 +89,18 @@ export function QuickEditorDrawer() {
   const [zipLoading, setZipLoading] = useState(false);
   const [audioMode, setAudioMode] = useState<ExportAudioMode>('sfx');
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [isDesktopLocal, setIsDesktopLocal] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
+  const isDesktop = isDesktopProp ?? isDesktopLocal;
+
+  useEffect(() => {
+    if (isDesktopProp !== undefined) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktopLocal(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [isDesktopProp]);
 
   const activeTheme = resolveTheme(project.themeId, project.customTheme);
   const activeFont: CustomTheme['fontStyle'] =
@@ -99,7 +115,7 @@ export function QuickEditorDrawer() {
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!dialog || isDesktop) return;
 
     if (isEditorOpen) {
       setError(null);
@@ -110,7 +126,7 @@ export function QuickEditorDrawer() {
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [isEditorOpen]);
+  }, [isEditorOpen, isDesktop]);
 
   useEffect(() => {
     if (isEditorOpen) {
@@ -292,44 +308,32 @@ export function QuickEditorDrawer() {
     { id: 3, label: t.stepExport },
   ];
 
-  return (
+  const editorContent = (
     <>
-      <dialog
-        ref={dialogRef}
-      aria-labelledby="quick-editor-title"
-      onClose={() => setEditorOpen(false)}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) {
-          setEditorOpen(false);
-        }
-      }}
-      {...({ closedby: 'any' } as Record<string, string>)}
-      className="quick-editor-dialog"
-    >
-      <div className="flex h-full w-full flex-col border-l border-white/10 bg-[#101018] p-4 text-white shadow-2xl sm:p-5">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-          <h2 id="quick-editor-title" className="text-base font-bold">
-            {t.editorTitle}
-          </h2>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label={t.undoLabel}
-              disabled={past.length === 0}
-              onClick={undo}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 lg:h-8 lg:w-8"
-            >
-              <Undo2 className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label={t.redoLabel}
-              disabled={future.length === 0}
-              onClick={redo}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 lg:h-8 lg:w-8"
-            >
-              <Redo2 className="h-4 w-4" />
-            </button>
+      <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+        <h2 id="quick-editor-title" className="text-base font-bold">
+          {t.editorTitle}
+        </h2>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label={t.undoLabel}
+            disabled={past.length === 0}
+            onClick={undo}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 lg:h-8 lg:w-8"
+          >
+            <Undo2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={t.redoLabel}
+            disabled={future.length === 0}
+            onClick={redo}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 lg:h-8 lg:w-8"
+          >
+            <Redo2 className="h-4 w-4" />
+          </button>
+          {!isDesktop && (
             <button
               type="button"
               aria-label={t.closeEditor}
@@ -338,8 +342,9 @@ export function QuickEditorDrawer() {
             >
               <X className="h-4 w-4" />
             </button>
-          </div>
+          )}
         </div>
+      </div>
 
         <nav aria-label="Editor steps" className="mt-3 grid grid-cols-4 gap-1.5">
           {steps.map((s) => (
@@ -1026,14 +1031,45 @@ export function QuickEditorDrawer() {
             {t.stepNext}
           </button>
         </div>
-      </div>
-    </dialog>
+    </>
+  );
+
+  return (
+    <>
+      {isDesktop ? (
+        <aside
+          aria-labelledby="quick-editor-title"
+          data-testid="desktop-editor-panel"
+          className="flex h-full min-h-0 w-[28rem] max-w-[46vw] shrink-0 flex-col border-l border-white/10 bg-[#101018] p-5 text-white xl:w-[32rem]"
+        >
+          {editorContent}
+        </aside>
+      ) : (
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="quick-editor-title"
+          onClose={() => setEditorOpen(false)}
+          onClick={(e) => {
+            if (e.target === dialogRef.current) {
+              setEditorOpen(false);
+            }
+          }}
+          {...({ closedby: 'any' } as Record<string, string>)}
+          className="quick-editor-dialog"
+        >
+          <div className="flex h-full min-h-0 w-full flex-col border-l border-white/10 bg-[#101018] p-4 text-white shadow-2xl sm:p-5">
+            {editorContent}
+          </div>
+        </dialog>
+      )}
     <QuickSourceModal
       mode={activeModal}
       onClose={() => setActiveModal(null)}
       onComplete={() => {
         setActiveModal(null);
-        setEditorOpen(false);
+        if (!isDesktop) {
+          setEditorOpen(false);
+        }
       }}
     />
     </>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { TopBar } from './components/topbar/TopBar';
 import { StoryPlayer } from './components/player/StoryPlayer';
@@ -19,6 +19,16 @@ export function App() {
   const locale = useWrapStore((s) => s.locale);
   const isEditorOpen = useWrapStore((s) => s.isEditorOpen);
   const embedMode = isEmbedMode();
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     window.addEventListener('hashchange', syncFromHash);
@@ -38,17 +48,19 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col bg-[#08080c] text-white">
+      <div className="flex min-h-dvh flex-col bg-[#08080c] text-white lg:h-dvh lg:overflow-hidden">
         {!embedMode && <TopBar />}
-        <main className="flex flex-1 flex-col">
-          <StoryPlayer />
+        <main className="flex min-h-0 flex-1 flex-col lg:flex-row lg:overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <StoryPlayer />
+          </div>
+          {!embedMode && (isDesktop || isEditorOpen) && (
+            <Suspense fallback={null}>
+              <QuickEditorDrawer isDesktop={isDesktop} />
+            </Suspense>
+          )}
         </main>
         {!embedMode && <Footer />}
-        {!embedMode && isEditorOpen && (
-          <Suspense fallback={null}>
-            <QuickEditorDrawer />
-          </Suspense>
-        )}
       </div>
     </MotionConfig>
   );

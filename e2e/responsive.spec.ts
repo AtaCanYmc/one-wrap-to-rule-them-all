@@ -22,9 +22,14 @@ for (const vp of VIEWPORTS) {
   test(`fusion import controls fit at ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/');
-    await page.locator('header button:visible').last().click();
+    if (vp.width < 1024) {
+      await page.locator('header button:visible').last().click();
+    }
 
-    const drawer = page.locator('dialog.quick-editor-dialog');
+    const drawer =
+      vp.width >= 1024
+        ? page.locator('[data-testid="desktop-editor-panel"]')
+        : page.locator('dialog.quick-editor-dialog');
     await expect(drawer.locator('fieldset').first()).toBeVisible();
     await expect(drawer.locator('input[type="radio"]')).toHaveCount(3);
 

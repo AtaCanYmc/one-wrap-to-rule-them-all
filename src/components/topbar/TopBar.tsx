@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Film, Loader2, Scan, Share2, SlidersHorizontal, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Check, Film, Loader2, Scan, Share2, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 import { getSampleWraps } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
@@ -61,9 +61,13 @@ export function TopBar() {
     <header className="flex flex-col gap-3 border-b border-white/10 bg-[#0d0d14] px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-300 text-black sm:h-8 sm:w-8">
-            <Sparkles className="h-4 w-4" />
-          </div>
+          <img
+            src="icon.svg"
+            alt=""
+            width={32}
+            height={32}
+            className="h-9 w-9 shrink-0 rounded-xl sm:h-8 sm:w-8"
+          />
           <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight text-white">OneWrap</div>
             <div className="truncate text-[11px] text-zinc-400">{project.title}</div>
@@ -246,15 +250,6 @@ export function TopBar() {
               <span>{t.share}</span>
             </>
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setEditorOpen(true)}
-          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-lime-300 px-3 py-1.5 text-xs font-bold text-black transition hover:bg-lime-200 lg:flex"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>{t.edit}</span>
         </button>
       </div>
     </header>

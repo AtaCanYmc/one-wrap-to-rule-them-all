@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: dark;
+  --surface-canvas: #08080c;
+  --surface-chrome: #0d0d14;
+  --surface-panel: #101018;
+  --accent-primary: #c4ff3d;
+  --scrollbar-thumb: #6f7386;
+  --scrollbar-track: #101018;
+  accent-color: var(--accent-primary);
+}
+
 @layer base {
   html,
   body {
@@ -13,10 +24,53 @@
     margin: 0;
   }
 
+  ::selection {
+    background: var(--accent-primary);
+    color: var(--surface-canvas);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
   :focus-visible {
-    outline: 2px solid #c4ff3d;
+    outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
+}
+
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .quick-editor-dialog {
@@ -29,11 +83,57 @@
   border: 0;
   background: transparent;
   color: inherit;
-  overscroll-behavior: contain;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quick-editor-dialog {
+    transform: translateX(1.5rem);
+  }
+}
+
+.quick-editor-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .quick-editor-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quick-editor-dialog[open] {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .quick-editor-dialog[open] {
+      transform: translateX(1.5rem);
+    }
+  }
 }
 
 .quick-editor-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.65);
+  background-color: rgba(0, 0, 0, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.quick-editor-dialog[open]::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+@starting-style {
+  .quick-editor-dialog[open]::backdrop {
+    background-color: rgba(0, 0, 0, 0);
+  }
 }
 
 .center-modal-dialog {
@@ -45,11 +145,66 @@
   border: 0;
   background: transparent;
   color: inherit;
-  overscroll-behavior: contain;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .center-modal-dialog {
+    transform: scale(0.96);
+  }
+}
+
+.center-modal-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .center-modal-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .center-modal-dialog[open] {
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .center-modal-dialog[open] {
+      transform: scale(0.96);
+    }
+  }
 }
 
 .center-modal-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.72);
+  background-color: rgba(0, 0, 0, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.center-modal-dialog[open]::backdrop {
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+@starting-style {
+  .center-modal-dialog[open]::backdrop {
+    background-color: rgba(0, 0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-editor-dialog,
+  .quick-editor-dialog::backdrop,
+  .center-modal-dialog,
+  .center-modal-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
 }
 
 .ui-select {
