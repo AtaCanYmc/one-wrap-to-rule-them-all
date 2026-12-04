@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.5.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.4.0...one-wrap-to-rule-them-all-v0.5.0) (2026-12-04)
+
+
+### Features
+
+* add commit contributions by repository to user contributions collection ([d59e0e2](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/d59e0e27a139886bdc56f5355966d52c5594412d))
+* add Dependabot auto-merge configuration for pull requests ([adcb7d2](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/adcb7d286c69d3c281179d349513a423889c4d37))
+* add Footer component to enhance user interface ([cc93595](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/cc935954accbbbf9f0e97161c140fd91e69671dc))
+* add footer localization for multiple languages ([353848f](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/353848f7991ba9702e83c00d3cf767c2d80e91c2))
+* add forks count to GitHub repo statistics and update README for integration test command ([7db2f40](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/7db2f4070106cfd47844d66734caf28eb4121a13))
+* add integration tests for live API data fetching and update .env.example with test configurations ([a759331](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/a759331a91d8249d63a1c5cfb810c61e72ec4ca5))
+* add interface images and update README for enhanced visual guidance ([4636c56](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/4636c56fe8838ec7ba158ec4f6de0c3b1bb7fb79))
+* add new audio presets for golden bossa, midnight techno, chiptune arcade, and cinematic swell ([6884c0d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/6884c0d6a4dd8a75757b9b11e7e17d5023646cb4))
+* add new sample packs for fitness, reading, travel, gaming, and creator recaps ([5a44340](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/5a443408445b12204e8aa2d36c3665a29b8cee90))
+* add TEST_NPM_MAINTAINER to .env.example and update integration test to support maintainer fetching ([94404ff](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/94404ff26f5f86313403bce848c4cf836771e19c))
+* document Dev.to and Medium export functionalities in importers-and-sources.md and README.md ([b69635b](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/b69635beb603bee1b03c5dcbb22506df246856f9))
+* enhance Discogs integration with CSV parsing, localization support, and test coverage ([c68fa6a](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/c68fa6afa532d09152cd0601a72b0a63916b68ac))
+* enhance GitHub API query to retrieve viewer's public and private repository counts ([d69afa7](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/d69afa7756d45468270129fe589f1613bf92f5a2))
+* enhance GitHub data fetching by combining GraphQL and REST API responses ([fb3c4c5](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/fb3c4c5b70bf339cab46cdc810e929b572ea45be))
+* enhance GitHub GraphQL PAT Mode to include top committed repositories and merged stats ([aa7b216](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/aa7b216360c0f5da45c467af9fe88e6b3e593cfe))
+* enhance QuickEditorDrawer for responsive design and add desktop support ([42eebc1](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/42eebc1cd0c070ea4040a8961eced53c45962afd))
+* enhance responsive design and accessibility for mobile controls and dialogs ([14a9449](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/14a9449514b5a7b8ca94c96e6e4bac7f2da7b072))
+* handle unsupported audio codec in export worker ([5a11f0f](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/5a11f0fd5a41cdbf8f0b2e30f3610faab1a53a94))
+* implement Dev.to and Medium wrap functionalities with UI integration ([709cbf5](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/709cbf56882db8846be1b37bd26106396a67d496))
+* implement WhatsApp export parser with enhanced message handling and localization support ([8916332](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/89163323aef3d4837ab5b016b734b4dab4c4b0ea))
+* merge summary statistics from REST API into GraphQL slides ([3f73bc2](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/3f73bc2e345c0f4ee3dab512e6258af73a311cfc))
+* update architecture and README for enhanced component structure and additional features ([9c45eb6](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/9c45eb6709bf2f53bd4dd7e0805d04329dc349c7))
+* update Footer and styling for improved UI and font integration ([078977c](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/078977c0074b9af4e69d62880f24890ef4c77239))
+* update GitHub API queries to include owner affiliations for repository counts ([682d2f8](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/682d2f8bd39feb2dc850547a1ff335fce171d320))
+* update localization for PyPI and npm terms across multiple languages ([60e3d1d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/60e3d1d4a069f66d4b5deec11913a3493883d77e))
+* update package labels for consistency across multiple languages ([08e12c0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/08e12c02c4e28bd7c1fcfc0ffc08d8b4e3b7ad2d))
+* update QuickEditorDrawer and QuickSourceModal for new source options and UI labels ([71312eb](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/71312ebf193e5194f3a3e6801116e48e7de58f35))
+* update roadmap to reflect upcoming features and prioritize development tasks ([4ca5467](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/4ca5467b13fa34e286881aa92ed1278f53512dd5))
+
+
+### Bug Fixes
+
+* **security:** replace HTML tag-filtering regex with DOMParser in mediumWrap ([82e552d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/82e552d0d2ddcff9001554aa4eeba5b8a3015889))
+* simplify public and private labels in localization strings ([fe3744a](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/fe3744ac2e417d6642cbff6a5d610584aeb96e17))
+* update formatting for various strings in localization files ([08c9f00](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/08c9f00375c9e5c8046c35538d626f0930c5e87c))
+
 ## [0.4.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.3.0...one-wrap-to-rule-them-all-v0.4.0) (2026-12-03)
 
 
