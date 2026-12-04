@@ -52,6 +52,8 @@ Editörün **Veri** adımından bir kaynak seçin. Kaynak çıktısı etkin proj
 | npm Wrapped | Maintainer kullanıcı adı veya paket | npm kayıt ve indirme istatistiklerini alır. |
 | PyPI Wrapped | En fazla 20 paket adı | PyPI metaverisini alır. İndirme istatistikleri kullanılamazsa sürüm verileriyle devam eder. |
 | Discogs Wrapped | Herkese açık kullanıcı adı veya koleksiyon CSV'si | Herkese açık koleksiyondan en fazla 300 kayıt alır veya CSV'yi tarayıcıda işler. Özel koleksiyonlar için CSV kullanın. |
+| Dev.to | Herkese açık kullanıcı adı | `dev.to/api/articles` üzerinden makale, tepki ve okuma süresi verilerini alır. |
+| Medium | Dışa aktarılmış `posts/*.html` dosyaları | Medium dışa aktarım HTML dosyalarını tarayıcıda yerel olarak ayrıştırır. |
 | AI Chat Wrapped | ChatGPT, Claude veya Gemini JSON dışa aktarımı ya da yapıştırılmış `WrapProject` JSON'u | Sohbet dışa aktarımlarını tarayıcıda ayrıştırır; oluşturulan slaytlara mesaj alıntısı koymaz. |
 | WhatsApp | Dışa aktarılmış `.txt` sohbeti | Dosyayı tarayıcıda işler ve toplu etkinlik metrikleri üretir. |
 | Dosya içe aktarma | Desteklenen CSV, JSON veya XML | Spotify, Goodreads, Letterboxd, Strava ve Apple Health biçimlerini tanır. |
@@ -65,7 +67,7 @@ Yüklenen dosyalar yerel olarak işlenir. API bağlantıları tarayıcıdan ilgi
 src/
 ├── i18n/                       # 9 dil desteği (tr, en, de, fr, es, it, ru, zh, ja)
 ├── schema/
-│   ├── wrap.schema.ts          # 6 slayt türü, CustomTheme, BrandKit ve WrapProject şemaları
+│   ├── wrap.schema.ts          # 8 slayt türü, TemplatePack, CustomTheme, BrandKit ve WrapProject şemaları
 │   └── themes.ts               # Tema belirteçleri, BRAND_PALETTES ve resolveTheme()
 ├── data/
 │   └── sampleWraps.ts          # Hazır demo veri setleri
@@ -88,10 +90,12 @@ src/
 │   ├── exportOgCard.ts         # Dinamik yüklenen 1200x630 PNG OG kartı üreticisi
 │   └── scenes/                 # 6 ana sahne, HeatmapSlide, SparklineSlide ve SlideRenderer
 ├── components/
-│   ├── player/StoryPlayer.tsx  # 9:16 hikaye oynatıcı, ilerleme çubukları, marka rozeti
+│   ├── player/StoryPlayer.tsx  # 9:16 hikaye sahnesi, ilerleme çubukları, marka rozeti
+│   ├── player/SafeZoneOverlay.tsx # Önizlemeye özel Reels/TikTok/Shorts safe-zone kılavuzları
 │   ├── modals/QuickSourceModal.tsx # Kaynak bağlantıları ve dosya içe aktarma penceresi
-│   ├── editor/QuickEditorDrawer.tsx # AI metin, dosya içe aktarma, özel tema, marka kiti, JSON
-│   └── topbar/TopBar.tsx       # Konsept/tema/dil seçicileri, MP4, paylaşım ve düzenleme
+│   ├── editor/QuickEditorDrawer.tsx # 4 adımlı stüdyo paneli (masaüstünde kalıcı sağ panel, mobilde modal)
+│   ├── footer/Footer.tsx       # Stüdyo alt şeridi ve canlı slayt telemetrisi
+│   └── topbar/TopBar.tsx       # Konsept/tema/dil seçicileri, ses, safe-zone, MP4 ve paylaşım
 └── App.tsx
 ```
 

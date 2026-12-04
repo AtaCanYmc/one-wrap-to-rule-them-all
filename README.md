@@ -111,7 +111,7 @@ Uploaded files are processed locally. Public profile and registry connectors sen
 │   │   ├── locales/                  # Per-language UI files (tr, en, de, fr, es, it, ru, zh, ja)
 │   │   └── samples/                  # Per-language sample wrap packs (tr, en, de, fr, es, it, ru, zh, ja)
 │   ├── schema/
-│   │   ├── wrap.schema.ts            # Zod schemas for 6 slide types, CustomTheme, BrandKit, WrapProject
+│   │   ├── wrap.schema.ts            # Zod schemas for 8 slide types, TemplatePack, CustomTheme, BrandKit, WrapProject
 │   │   └── themes.ts                 # 8 theme presets, BRAND_PALETTES, and resolveTheme()
 │   ├── data/
 │   │   ├── sampleTypes.ts            # SampleLocalePack interface
@@ -125,23 +125,35 @@ Uploaded files are processed locally. Public profile and registry connectors sen
 │   │   ├── discogsWrap.ts            # Discogs API and collection CSV Wrapped builder
 │   │   ├── aiChatImporters.ts        # Local ChatGPT, Claude, and Gemini export parsers
 │   │   ├── connectors.ts             # Source-specific file format detection and mapping
+│   │   ├── templatePack.ts           # Portable .onewrap.json theme & slide pack import/export
 │   │   └── importers.ts              # Client-side CSV, JSON, XML, and WhatsApp .txt imports
 │   ├── store/
-│   │   └── useWrapStore.ts           # Active project, playback, sound, locale, and hash sync
+│   │   └── useWrapStore.ts           # Active project, playback, sound, safe-zone, locale, and hash sync
 │   ├── engine/
 │   │   ├── BackgroundMesh.tsx        # Animated theme-driven gradient mesh
-│   │   ├── audio.ts                  # Web Audio transition SFX + useBeatSync hook
-│   │   ├── exportMp4.ts              # Lazy-loaded 1080x1920 60fps WebCodecs + mp4-muxer exporter
+│   │   ├── audio.ts                  # Web Audio transition SFX + procedural soundtrack
+│   │   ├── charts/chartGeometry.ts   # Pure heatmap & sparkline layout geometry
+│   │   ├── slideCanvas.ts            # Shared 1080x1920 2D canvas renderer
+│   │   ├── exportMp4.ts              # Video export orchestrator (Worker MP4 + WebM fallback)
+│   │   ├── exportWorker.ts           # OffscreenCanvas 60fps H.264/AAC Web Worker
+│   │   ├── exportAudio.ts            # OfflineAudioContext 48kHz PCM renderer
+│   │   ├── exportWebm.ts             # MediaRecorder WebM fallback exporter
+│   │   ├── exportSlidesZip.ts        # Batch 1080x1920 PNG ZIP exporter
+│   │   ├── zip.ts                    # Zero-dependency STORE ZIP + CRC-32 writer
 │   │   ├── exportOgCard.ts           # Lazy-loaded 1200x630 PNG OG card generator
-│   │   └── scenes/                   # Six recap scenes, HeatmapSlide, SparklineSlide, and SlideRenderer
+│   │   └── scenes/                   # 8 slide scenes (Hero..Summary, Heatmap, Sparkline) and SlideRenderer
 │   ├── components/
-│   │   ├── player/StoryPlayer.tsx    # 9:16 story viewport, progress bars, controls, brand pill
+│   │   ├── player/StoryPlayer.tsx    # 9:16 story stage, progress bars, controls, brand pill
+│   │   ├── player/SafeZoneOverlay.tsx # Preview-only Reels/TikTok/Shorts safe-zone guides
 │   │   ├── modals/QuickSourceModal.tsx # Source dialogs for API connectors and local imports
-│   │   ├── editor/QuickEditorDrawer.tsx # 4-step drawer: Data, Design, Slides, Export
-│   │   └── topbar/TopBar.tsx         # Sample/theme/locale selectors, MP4 export, share, edit
+│   │   ├── editor/QuickEditorDrawer.tsx # 4-step studio panel (desktop aside >=1024px, mobile modal drawer)
+│   │   ├── footer/Footer.tsx         # Studio colophon & live deck telemetry rail
+│   │   └── topbar/TopBar.tsx         # Sample/theme/locale selectors, sound, safe-zone, MP4, share
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
+├── edge/
+│   └── shortlink/worker.ts           # Optional Cloudflare Worker KV short-link backend
 ├── docs/
 │   ├── architecture.md
 │   ├── schema-reference.md
@@ -220,7 +232,8 @@ Minimal valid `WrapProject` JSON example:
 | `ArrowLeft` / `ArrowRight` | Previous / next slide |
 | `Space` | Toggle play / pause |
 | `R` | Restart from slide 1 |
-| `Escape` | Close `QuickEditorDrawer` |
+| `G` | Toggle Social Safe-Zone preview guides |
+| `Escape` | Close mobile editor drawer or active modal |
 
 ## Technical FAQ
 

@@ -10,7 +10,7 @@ OneWrap separates rendering primitives from application state and interactive co
 - `src/utils/`: URL hash compression (`shareUrl.ts`), Prompt-to-Wrap (`promptToWrap.ts`), public GitHub, npm, PyPI, and Discogs connectors, AI chat export parsers (`aiChatImporters.ts`), and file format detection and import (`connectors.ts`, `importers.ts`).
 - `src/store/`: Zustand store (`useWrapStore.ts`) managing active project, slide index, playback state, sound, locale, custom theme, brand kit, and `window.history.replaceState` hash synchronization.
 - `src/engine/`: Pure presentation and export layer (`BackgroundMesh.tsx`, `audio.ts`, `charts/chartGeometry.ts`, `slideCanvas.ts`, `exportAudio.ts`, `exportMp4.ts`, `exportWorker.ts`, `exportWebm.ts`, `exportSlidesZip.ts`, `zip.ts`, `exportOgCard.ts`, and `src/engine/scenes/*` for all 8 slide archetypes). Scenes accept only `slide`, `theme`, and optional `locale` props and never import `src/store/` or `src/components/`.
-- `src/components/`: Interactive shell (`StoryPlayer.tsx`, `SafeZoneOverlay.tsx`, `TopBar.tsx`, lazy-loaded `QuickEditorDrawer.tsx` 4-step stepper, `SlideFormEditor.tsx`, and `QuickSourceModal.tsx`).
+- `src/components/`: Interactive shell (`StoryPlayer.tsx`, `SafeZoneOverlay.tsx`, `TopBar.tsx`, `Footer.tsx`, lazy-loaded `QuickEditorDrawer.tsx` 4-step studio panel — permanent `<aside>` on `>= 1024px`, modal `<dialog>` on `< 1024px`, `SlideFormEditor.tsx`, and `QuickSourceModal.tsx`).
 
 ![OneWrap Architecture](diagrams/architecture-overview.svg)
 
