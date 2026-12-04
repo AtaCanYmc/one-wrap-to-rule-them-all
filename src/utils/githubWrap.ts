@@ -50,6 +50,16 @@ query($login: String!) {
       }
     }
     contributionsCollection {
+      commitContributionsByRepository(maxRepositories: 10) {
+        repository {
+          name
+          isPrivate
+          primaryLanguage { name }
+        }
+        contributions {
+          totalCount
+        }
+      }
       contributionCalendar {
         totalContributions
         weeks {
@@ -78,6 +88,14 @@ interface GraphQLUser {
     }>;
   };
   contributionsCollection: {
+    commitContributionsByRepository?: Array<{
+      repository: {
+        name: string;
+        isPrivate: boolean;
+        primaryLanguage: { name: string } | null;
+      };
+      contributions: { totalCount: number };
+    }>;
     contributionCalendar: {
       totalContributions: number;
       weeks: Array<{
@@ -229,6 +247,31 @@ async function fetchGithubGraphqlWrap(
         beforePercent: pubPct,
         afterPercent: privPct,
       },
+      ...((user.contributionsCollection.commitContributionsByRepository ?? []).length > 0
+        ? [
+            {
+              id: `gh-top-commit-repos-${now}`,
+              type: 'top-list' as const,
+              durationMs: 6500,
+              kicker: locale === 'tr' ? 'EN AKTİF REPOLAR' : 'TOP COMMITTED REPOS',
+              title: locale === 'tr' ? `${year} En Çok Commit Atılanlar` : `Most Committed in ${year}`,
+              items: [...(user.contributionsCollection.commitContributionsByRepository ?? [])]
+                .sort((a, b) => b.contributions.totalCount - a.contributions.totalCount)
+                .slice(0, 5)
+                .map((entry, idx) => ({
+                  rank: idx + 1,
+                  title: entry.repository.name.slice(0, 80),
+                  metric: `${number(entry.contributions.totalCount)} commit`,
+                  subtext: [
+                    entry.repository.primaryLanguage?.name,
+                    entry.repository.isPrivate ? 'Private' : 'Public',
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
+                })),
+            },
+          ]
+        : []),
       ...(heatmapLevels.length >= 4
         ? [
             {
