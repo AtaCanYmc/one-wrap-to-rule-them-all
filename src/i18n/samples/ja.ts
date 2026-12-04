@@ -214,7 +214,7 @@ const ja: SampleLocalePack = {
     statKicker: "PLAYTIME",
     statUnit: "hours",
     statLabel: "Total active playtime this year",
-    statComparison: "Peak month: January (84 hours).",
+    statComparison: "Peak month: January · 84 hours.",
     listKicker: "LIBRARY",
     listTitle: "Most Played Titles",
     listItems: [

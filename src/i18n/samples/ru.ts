@@ -11,7 +11,7 @@ const ru: SampleLocalePack = {
     statKicker: 'ПРОДУКТИВНОСТЬ',
     statUnit: 'коммитов',
     statLabel: 'Изменений отправлено в ветку main',
-    statComparison: 'Пиковый день: четверг, 14 нояб. (29 коммитов).',
+    statComparison: 'Пиковый день: четверг, 14 нояб. · 29 коммитов.',
     compKicker: 'ГОД К ГОДУ',
     compTitle: 'Скорость деплоя выросла вдвое',
     compBeforeLabel: 'Среднее 2025',
@@ -214,7 +214,7 @@ const ru: SampleLocalePack = {
     statKicker: "PLAYTIME",
     statUnit: "hours",
     statLabel: "Total active playtime this year",
-    statComparison: "Peak month: January (84 hours).",
+    statComparison: "Peak month: January · 84 hours.",
     listKicker: "LIBRARY",
     listTitle: "Most Played Titles",
     listItems: [

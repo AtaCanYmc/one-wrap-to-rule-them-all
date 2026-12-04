@@ -11,7 +11,7 @@ const fr: SampleLocalePack = {
     statKicker: 'PRODUCTIVITÉ',
     statUnit: 'commits',
     statLabel: 'Modifications poussées sur main',
-    statComparison: 'Jour le plus intense : jeudi 14 nov. (29 commits).',
+    statComparison: 'Jour le plus intense : jeudi 14 nov. · 29 commits.',
     compKicker: 'D’UNE ANNÉE À L’AUTRE',
     compTitle: 'Vitesse de déploiement doublée',
     compBeforeLabel: 'Moyenne 2025',
@@ -214,7 +214,7 @@ const fr: SampleLocalePack = {
     statKicker: "PLAYTIME",
     statUnit: "hours",
     statLabel: "Total active playtime this year",
-    statComparison: "Peak month: January (84 hours).",
+    statComparison: "Peak month: January · 84 hours.",
     listKicker: "LIBRARY",
     listTitle: "Most Played Titles",
     listItems: [

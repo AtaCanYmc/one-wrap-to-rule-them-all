@@ -11,7 +11,7 @@ const tr: SampleLocalePack = {
     statKicker: 'ÜRETKENLİK',
     statUnit: 'commit',
     statLabel: 'Main branch’e gönderilen toplam değişiklik',
-    statComparison: 'En yoğun gün: 14 Kasım Perşembe (29 commit).',
+    statComparison: 'En yoğun gün: 14 Kasım Perşembe · 29 commit.',
     compKicker: 'YILLIK KIYAS',
     compTitle: 'Deploy Hızı İkiye Katlandı',
     compBeforeLabel: '2025 Ortalaması',
@@ -214,7 +214,7 @@ const tr: SampleLocalePack = {
     statKicker: "SÜRE",
     statUnit: "saat",
     statLabel: "Yıl boyunca aktif oyun süresi",
-    statComparison: "En yoğun ay: Ocak (84 saat).",
+    statComparison: "En yoğun ay: Ocak · 84 saat.",
     listKicker: "KÜTÜPHANE",
     listTitle: "En Çok Oynanan Oyunlar",
     listItems: [
