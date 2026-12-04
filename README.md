@@ -20,7 +20,8 @@ OneWrap turns exported files and public profile or package data into 9:16 story 
 
 - [Interface](#interface)
 - [Architecture](#architecture)
-- [Quick Start](#quick-start)
+- [Installation](#installation)
+- [Usage](#usage)
 - [Data Sources](#data-sources)
 - [Project Structure](#project-structure)
 - [Slide Schema](#slide-schema)
@@ -47,12 +48,29 @@ Untrusted `#wrap=...` URL hashes pass through three defensive checks in `src/uti
 - Decompressed JSON string cap of `131,072` bytes.
 - Strict Zod validation enforcing finite numbers, string length bounds, and a maximum of `20` slides per project.
 
-## Quick Start
+## Installation
 
-Install dependencies and start the Vite development server:
+### Prerequisites
+
+- **Node.js 20+** and **npm** (required for local development, builds, and the CLI bridge)
+
+### Setup
 
 ```bash
+git clone https://github.com/AtaCanYmc/one-wrap-to-rule-them-all.git
+cd one-wrap-to-rule-them-all
 npm install
+```
+
+Optional environment configuration (BYOK LLM endpoint, short-link worker, or live API integration tests):
+
+```bash
+cp .env.example .env
+```
+
+Start the Vite development server:
+
+```bash
 npm run dev
 ```
 
@@ -67,6 +85,35 @@ Preview the production build locally:
 ```bash
 npm run preview
 ```
+
+## Usage
+
+### Web Studio (4-Step Workflow)
+
+1. **Data**: Choose a localized sample or import from GitHub, npm, PyPI, Discogs, Dev.to, Medium, AI Chat (`.json` / `.zip`), WhatsApp (`.txt`), Spotify, Goodreads, Letterboxd, Strava, or Apple Health. Edited projects are auto-saved locally in IndexedDB and can be resumed from **Saved Drafts**.
+2. **Design**: Pick one of 8 theme presets, customize background/accent/font tokens, upload a Brand Kit logo, and select a procedural Web Audio soundtrack.
+3. **Slides**: Drag-and-drop to reorder slides, adjust per-slide durations (`1.5s`–`15s`), edit fields in the form editor, or click the stage **Pencil** icon for inline text editing.
+4. **Export & Share**:
+   - Toggle **Share-Safe Privacy** to mask emails, URLs, currency amounts, handles, and `brandKit` in exported outputs.
+   - Toggle **Safe-Zone Guides** (`G` key) to preview Reels, TikTok, or Shorts UI overlays.
+   - Export `1080×1920` 60fps MP4 (or WebM fallback), **LinkedIn 4:5 PDF (QR)** carousel, batch PNG ZIP, `1200×630` OG card, `.onewrap.json` template pack, or `#wrap=` share link.
+   - On the final summary slide, switch between 4 quick card palettes (`Theme`, `Obsidian`, `Sunset`, `Ivory`) or share the PNG directly on mobile via `navigator.share`.
+
+### Local Agent CLI (`onewrap`)
+
+Scan local Claude Code (`~/.claude/projects/**/*.jsonl`) and Codex (`~/.codex/sessions/**/*.jsonl`) logs offline and open the generated wrap directly in OneWrap:
+
+```bash
+node cli/onewrap-cli.mjs
+```
+
+Options:
+
+```bash
+node cli/onewrap-cli.mjs --year 2026 --url http://localhost:5173/ --no-open
+```
+
+To install as an agent skill, copy [cli/SKILL.md](cli/SKILL.md) into your skills directory.
 
 ### Makefile Targets
 

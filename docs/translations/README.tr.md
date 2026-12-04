@@ -20,7 +20,8 @@ OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket veril
 
 - [Arayüz](#arayüz)
 - [Mimari](#mimari)
-- [Hızlı Başlangıç](#hızlı-başlangıç)
+- [Kurulum](#kurulum)
+- [Kullanım](#kullanım)
 - [Veri Kaynakları](#veri-kaynakları)
 - [Proje Yapısı](#proje-yapısı)
 - [Temalar ve Slayt Türleri](#temalar-ve-slayt-türleri)
@@ -38,17 +39,59 @@ Render motoru (`src/engine/`), arayüz kontrollerinden (`src/components/`) ve Zu
 
 ![OneWrap Mimarisi](../diagrams/architecture-overview.svg)
 
-## Hızlı Başlangıç
+## Kurulum
+
+### Gereksinimler
+
+- **Node.js 20+** ve **npm**
+
+### Adımlar
 
 ```bash
+git clone https://github.com/AtaCanYmc/one-wrap-to-rule-them-all.git
+cd one-wrap-to-rule-them-all
 npm install
+```
+
+İsteğe bağlı çevre değişkenleri (BYOK LLM, kısa bağlantı servisi veya canlı API testleri) için:
+
+```bash
+cp .env.example .env
+```
+
+Geliştirme sunucusunu başlatmak için:
+
+```bash
 npm run dev
 ```
 
-Üretim derlemesi için (`dist/`, `manifest.webmanifest` ve `sw.js` üretir):
+Üretim derlemesi (`dist/`, `manifest.webmanifest` ve `sw.js` üretir) ve yerel önizleme için:
 
 ```bash
 npm run build
+npm run preview
+```
+
+## Kullanım
+
+### Web Stüdyosu (4 Adımlı Akış)
+
+1. **Veri**: Hazır örneklerden birini seçin veya GitHub, npm, PyPI, Discogs, Dev.to, Medium, AI Sohbet (`.json` / `.zip`), WhatsApp (`.txt`), Spotify, Goodreads, Letterboxd, Strava ya da Apple Health verisi yükleyin. Düzenlenen projeler IndexedDB'ye otomatik kaydedilir ve **Kayıtlı Taslaklar** bölümünden geri yüklenebilir.
+2. **Tasarım**: 8 tema arasından seçim yapın, arka plan/vurgu/font belirteçlerini özelleştirin, Marka Kiti logosu ekleyin ve prosedürel ses temasını belirleyin.
+3. **Slaytlar**: Sürükle-bırak ile slayt sırasını değiştirin, slayt sürelerini (`1.5sn`–`15sn`) ayarlayın veya sahne üzerindeki **Kalem** simgesine basarak metinleri doğrudan sahnede düzenleyin.
+4. **Dışa Aktar ve Paylaş**:
+   - **Paylaşım Gizliliği (Share-Safe)** anahtarıyla e-posta, URL, tutar ve kullanıcı adı bilgilerini dışa aktarımlarda otomatik maskeleyin.
+   - **Güvenli Alan Rehberleri** (`G` tuşu) ile Reels, TikTok veya Shorts arayüz bindirmelerini önizleyin.
+   - `1080×1920` 60fps MP4 (veya WebM), **QR kodlu LinkedIn 4:5 PDF**, PNG ZIP, `1200×630` OG kartı, `.onewrap.json` şablon paketi veya `#wrap=` bağlantısı üretin.
+   - Kapanış kartında 4 hızlı palet (`Theme`, `Obsidian`, `Sunset`, `Ivory`) arasında geçiş yapın veya mobilde `navigator.share` ile doğrudan paylaşın.
+
+### Yerel Ajan CLI (`onewrap`)
+
+Yerel Claude Code (`~/.claude/projects/**/*.jsonl`) ve Codex (`~/.codex/sessions/**/*.jsonl`) günlüklerini çevrimdışı tarayıp doğrudan `#wrap=` bağlantısı açmak için:
+
+```bash
+node cli/onewrap-cli.mjs
+node cli/onewrap-cli.mjs --year 2026 --url http://localhost:5173/ --no-open
 ```
 
 ## Veri Kaynakları
