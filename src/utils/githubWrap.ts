@@ -35,8 +35,8 @@ query($login: String!) {
     bio
     avatarUrl
     followers { totalCount }
-    publicRepos: repositories(privacy: PUBLIC) { totalCount }
-    privateRepos: repositories(privacy: PRIVATE) { totalCount }
+    publicRepos: repositories(privacy: PUBLIC, ownerAffiliations: OWNER) { totalCount }
+    privateRepos: repositories(privacy: PRIVATE, ownerAffiliations: OWNER) { totalCount }
     repositories(first: 100, orderBy: { field: STARGAZERS, direction: DESC }) {
       nodes {
         name
