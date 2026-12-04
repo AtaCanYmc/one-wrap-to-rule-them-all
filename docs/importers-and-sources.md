@@ -50,6 +50,14 @@ The six slides summarize the package or portfolio, download or release counts, P
 
 Discogs collection CSV imports use the standard file importer and its 20 MB limit. Detection requires `Artist`, `Title`, and `Format`, plus at least one of `Catalog#`, `release_id`, or `Date Added`. The CSV parser handles quoted commas, escaped quotes, and embedded line breaks, so values such as `"LP, Album"` remain in one column. For a private collection, export the collection CSV from Discogs and upload it in the Discogs source dialog.
 
+## 5. Dev.to (`src/utils/devtoWrap.ts`)
+
+`fetchDevtoWrap(rawUsername, themeId, locale)` fetches up to 100 published articles from `https://dev.to/api/articles?username=<username>&per_page=100` with a 10-second timeout. It computes total reactions, comments, reading minutes, top tags, and most-reacted articles.
+
+## 6. Medium Export (`src/utils/mediumWrap.ts`)
+
+`parseMediumExportFiles(files, themeId, locale)` reads uploaded `posts/*.html` files from a Medium data export in the browser. It extracts titles, publish dates, word counts, and estimated reading times using `DOMParser` without server uploads.
+
 ## 5. AI Chat Wrapped (`src/utils/aiChatImporters.ts`, `src/utils/aiPromptTemplate.ts`)
 
 `importFileToWrap(file, themeId, locale)` detects ChatGPT `conversations.json`, Claude conversation exports, and Gemini Takeout activity JSON. Chat exports have a 25 MB size limit. Parsing runs in the browser.

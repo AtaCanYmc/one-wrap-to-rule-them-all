@@ -71,6 +71,7 @@ npm run preview
 | `preview` | `npm run preview` | Preview production build locally |
 | `test` | `npm test` | Run the Vitest unit tests |
 | `test-e2e` | `npm run test:e2e` | Run the Playwright responsive end-to-end tests |
+| `test-integration` | `npm run test:integration` | Run live API integration tests (uses `.env` when present) |
 | `clean` | `rm -rf dist node_modules/.vite` | Remove build output and Vite cache |
 | `clean-all` | `rm -rf dist node_modules` | Remove build output, Vite cache, and `node_modules` |
 
@@ -84,6 +85,8 @@ Open **Edit > Data** to choose a source. The generated `WrapProject` is validate
 | npm Wrapped | Maintainer handle or package name | Fetches package metadata and download counts from the public npm registry APIs. |
 | PyPI Wrapped | One or more package names, up to 20 | Fetches package metadata from PyPI. Download statistics are best-effort; release data is used when statistics are unavailable. |
 | Discogs Wrapped | Public username or collection CSV | Fetches up to 300 collection records from the public API, or parses an uploaded CSV in the browser. Use CSV for private collections. |
+| Dev.to | Public username | Fetches published articles, reactions, comments, reading minutes, and top tags from `dev.to/api/articles`. |
+| Medium | Exported `posts/*.html` files | Parses Medium data export HTML files in the browser for word counts, reading time, and longest stories. |
 | AI Chat Wrapped | ChatGPT, Claude, or Gemini JSON export; or pasted `WrapProject` JSON | Parses uploaded exports in the browser and keeps message excerpts out of generated slides. |
 | WhatsApp | Exported `.txt` conversation | Parses the file in the browser and generates aggregate activity and word metrics. |
 | File Import | Supported CSV, JSON, or XML export | Detects supported formats such as Spotify history, Goodreads, Letterboxd, Strava, and Apple Health before using the generic tabular importer. |
