@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  FileText,
   Check,
   Code2,
   Disc3,
@@ -390,7 +391,7 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-2.5 text-xs font-bold text-black transition hover:bg-lime-200 lg:min-h-10"
                 >
                   <Github className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.githubButton}</span>
+                  <span className="truncate">GitHub</span>
                 </button>
                 <button
                   type="button"
@@ -398,7 +399,7 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-300/40 bg-rose-300/10 px-2.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-300/20 lg:min-h-10"
                 >
                   <Package className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.npm.title}</span>
+                  <span className="truncate">npm</span>
                 </button>
                 <button
                   type="button"
@@ -406,7 +407,7 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/35 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-300/20 lg:min-h-10"
                 >
                   <Package className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.pypi.title}</span>
+                  <span className="truncate">PyPI</span>
                 </button>
                 <button
                   type="button"
@@ -414,13 +415,14 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-200/35 bg-amber-200/10 px-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 lg:min-h-10 motion-reduce:transition-none"
                 >
                   <Disc3 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.discogs.title}</span>
+                  <span className="truncate">Discogs</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveModal('devto')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-sky-400/35 bg-sky-400/10 px-2.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-400/20 lg:min-h-10"
                 >
+                  <Code2 className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">Dev.to</span>
                 </button>
                 <button
@@ -428,6 +430,7 @@ export function QuickEditorDrawer() {
                   onClick={() => setActiveModal('medium')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-zinc-400/35 bg-zinc-400/10 px-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-zinc-400/20 lg:min-h-10"
                 >
+                  <FileText className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">Medium</span>
                 </button>
                 <button
@@ -436,7 +439,7 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 lg:min-h-10"
                 >
                   <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.whatsappButton}</span>
+                  <span className="truncate">WhatsApp</span>
                 </button>
                 <button
                   type="button"
@@ -460,23 +463,39 @@ export function QuickEditorDrawer() {
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20 lg:min-h-10"
                 >
                   <Music className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.sourceSpotify}</span>
+                  <span className="truncate">Spotify</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveModal('reading')}
+                  onClick={() => setActiveModal('goodreads')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-300/20 lg:min-h-10"
                 >
                   <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.sourceReading}</span>
+                  <span className="truncate">Goodreads</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveModal('fitness')}
+                  onClick={() => setActiveModal('letterboxd')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-orange-300/30 bg-orange-300/10 px-2.5 text-xs font-semibold text-orange-200 transition hover:bg-orange-300/20 lg:min-h-10"
+                >
+                  <Film className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Letterboxd</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('strava')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-orange-400/30 bg-orange-400/10 px-2.5 text-xs font-semibold text-orange-200 transition hover:bg-orange-400/20 lg:min-h-10"
+                >
+                  <Activity className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Strava</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('apple-health')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 lg:min-h-10"
                 >
                   <Activity className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{t.sourceFitness}</span>
+                  <span className="truncate">Apple Health</span>
                 </button>
                 <button
                   type="button"

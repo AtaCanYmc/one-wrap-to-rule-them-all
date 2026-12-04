@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  Film,
   Disc3,
   ExternalLink,
   Github,
@@ -41,7 +42,11 @@ export type QuickSourceMode =
   | 'import'
   | 'spotify'
   | 'reading'
+  | 'goodreads'
+  | 'letterboxd'
   | 'fitness'
+  | 'strava'
+  | 'apple-health'
   | null;
 
 interface QuickSourceModalProps {
@@ -373,7 +378,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
             {mode === 'whatsapp' && <MessageCircle className="h-4 w-4 text-emerald-400" />}
             {mode === 'prompt' && <Sparkles className="h-4 w-4 text-lime-300" />}
             {mode === 'spotify' && <Music className="h-4 w-4 text-emerald-400" />}
-            {mode === 'reading' && <BookOpen className="h-4 w-4 text-amber-300" />}
+            {(mode === 'reading' || mode === 'goodreads') && <BookOpen className="h-4 w-4 text-amber-300" />}
+            {mode === 'letterboxd' && <Film className="h-4 w-4 text-orange-300" />}
             {mode === 'fitness' && <Activity className="h-4 w-4 text-rose-400" />}
             {mode === 'import' && <Upload className="h-4 w-4 text-sky-400" />}
             <h3 id="quick-source-modal-title" className="text-sm font-bold">
@@ -397,8 +403,16 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                       ? t.sourceSpotify
                       : mode === 'reading'
                         ? t.sourceReading
+                        : mode === 'goodreads'
+                          ? 'Goodreads'
+                          : mode === 'letterboxd'
+                            ? 'Letterboxd'
                         : mode === 'fitness'
                           ? t.sourceFitness
+                          : mode === 'strava'
+                            ? 'Strava'
+                            : mode === 'apple-health'
+                              ? 'Apple Health'
                           : mode === 'import'
                             ? t.importModalTitle
                             : t.aiSection}
@@ -957,12 +971,12 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
           </form>
         )}
 
-        {(mode === 'import' || mode === 'spotify' || mode === 'reading' || mode === 'fitness') && (
+        {(mode === 'import' || mode === 'spotify' || mode === 'reading' || mode === 'goodreads' || mode === 'letterboxd' || mode === 'fitness' || mode === 'strava' || mode === 'apple-health') && (
           <div className="mt-4 space-y-4">
             <div className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3.5 text-xs leading-relaxed text-zinc-300">
               {mode === 'spotify' && <p>{t.spotifyHint}</p>}
-              {mode === 'reading' && <p>{t.readingHint}</p>}
-              {mode === 'fitness' && <p>{t.fitnessHint}</p>}
+              {(mode === 'reading' || mode === 'goodreads' || mode === 'letterboxd') && <p>{t.readingHint}</p>}
+              {(mode === 'fitness' || mode === 'strava' || mode === 'apple-health') && <p>{t.fitnessHint}</p>}
               {mode === 'import' && (
                 <>
                   <p>{t.importCsvHint}</p>
@@ -980,7 +994,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               accept={
                 mode === 'spotify'
                   ? '.json'
-                  : mode === 'reading'
+                  : mode === 'reading' || mode === 'goodreads' || mode === 'letterboxd'
                     ? '.csv'
                     : mode === 'fitness'
                       ? '.csv,.xml'
