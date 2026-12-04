@@ -12,6 +12,8 @@
 
 **Languages:** English | [Türkçe](docs/translations/README.tr.md)
 
+**Launch Video:** [Watch on YouTube](https://youtu.be/94YSZx--yq4)
+
 OneWrap turns exported files and public profile or package data into 9:16 story recaps. It validates projects with Zod and shares them in compressed `#wrap=` URL fragments. File imports run in the browser; public-source connectors request data directly from their providers.
 
 ![OneWrap Studio — 9:16 Story Preview and Quick Editor](docs/screenshots/studio-slides.png)

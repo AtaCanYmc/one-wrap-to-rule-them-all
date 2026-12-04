@@ -12,6 +12,8 @@
 
 **Diller:** [English](../../README.md) | Türkçe
 
+**Tanıtım Videosu:** [YouTube'da İzle](https://youtu.be/94YSZx--yq4)
+
 OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket verilerinden 9:16 hikaye özetleri üretir. Projeler Zod ile doğrulanır ve sıkıştırılmış `#wrap=` URL parçasında paylaşılır. Dosyalar tarayıcıda işlenir; herkese açık kaynak bağlantıları sağlayıcılarına doğrudan istek gönderir.
 
 ![OneWrap Stüdyo — 9:16 Hikaye Önizlemesi ve Hızlı Düzenleyici](../screenshots/studio-slides.png)
