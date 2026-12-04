@@ -75,7 +75,7 @@ describe('fetchPyPIWrap', () => {
     expect(wrap.slides[1]).toMatchObject({
       type: 'big-stat',
       value: 910,
-      label: 'Monthly downloads',
+      label: 'Monthly PyPI downloads',
     });
     expect(wrap.slides[4]).toMatchObject({ type: 'persona', archetype: 'Async SDK Crafter' });
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -114,11 +114,11 @@ describe('fetchPyPIWrap', () => {
     expect(wrap.slides[1]).toMatchObject({
       type: 'big-stat',
       value: 4,
-      label: 'Total published releases',
+      label: 'Published PyPI releases',
     });
     expect(wrap.slides[3]).toMatchObject({
       type: 'top-list',
-      title: 'Packages by release count',
+      title: 'PyPI packages by release count',
     });
     const serialized = JSON.stringify(wrap);
     expect(serialized).not.toContain('-1');
