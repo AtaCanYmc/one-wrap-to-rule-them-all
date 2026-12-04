@@ -32,13 +32,21 @@ export function BigStatSlide({ slide, theme, locale = 'tr' }: Props) {
   }, [slide.value]);
 
   return (
-    <div className="flex h-full flex-col justify-between px-7 py-14">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden px-7 pt-20 pb-8">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -right-4 top-1/3 select-none text-[7.5rem] font-black leading-none tracking-tighter tabular-nums opacity-[0.045] ${theme.fontDisplay}`}
+        style={{ color: theme.textPrimary }}
+      >
+        {slide.value.toLocaleString(locale)}
+      </div>
+
       <div>
         {slide.kicker && (
           <motion.span
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
-            className="text-[11px] font-semibold uppercase tracking-[0.22em]"
+            className="text-[11px] font-bold uppercase tracking-[0.22em]"
             style={{ color: theme.textMuted }}
           >
             {slide.kicker}
@@ -48,19 +56,19 @@ export function BigStatSlide({ slide, theme, locale = 'tr' }: Props) {
 
       <div className="my-auto space-y-4">
         <motion.div
-          initial={{ opacity: 0, scale: 0.85 }}
+          initial={{ opacity: 0, scale: 0.86 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="flex min-w-0 flex-wrap items-baseline gap-3"
         >
           <span
-            className={`text-[clamp(3rem,14vw,4.5rem)] leading-none [overflow-wrap:anywhere] ${theme.fontDisplay}`}
+            className={`text-[clamp(3.4rem,15vw,5rem)] font-black leading-[0.88] tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${theme.fontDisplay}`}
             style={{ color: theme.accent }}
           >
             {displayValue.toLocaleString(locale)}
           </span>
           <span
-            className={`text-2xl font-bold uppercase tracking-wide ${theme.fontBody}`}
+            className={`text-xl font-extrabold uppercase tracking-wider ${theme.fontBody}`}
             style={{ color: theme.textPrimary }}
           >
             {slide.unit}
@@ -71,7 +79,7 @@ export function BigStatSlide({ slide, theme, locale = 'tr' }: Props) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className={`text-xl font-semibold leading-snug ${theme.fontBody}`}
+          className={`text-xl font-bold leading-snug tracking-tight ${theme.fontBody}`}
           style={{ color: theme.textPrimary }}
         >
           {slide.label}
@@ -83,10 +91,11 @@ export function BigStatSlide({ slide, theme, locale = 'tr' }: Props) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="rounded-2xl border p-4 text-sm leading-relaxed"
+          className="rounded-2xl border border-l-[3px] p-4 text-sm leading-relaxed"
           style={{
             backgroundColor: theme.cardBg,
             borderColor: theme.cardBorder,
+            borderLeftColor: theme.accent,
             color: theme.textMuted,
           }}
         >

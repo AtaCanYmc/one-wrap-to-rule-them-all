@@ -23,7 +23,7 @@ export function HeatmapSlide({ slide, theme }: HeatmapSlideProps) {
       : undefined;
 
   return (
-    <div className="flex h-full flex-col justify-between px-6 pt-16 pb-8">
+    <div className="flex h-full flex-col justify-between px-6 pt-20 pb-8">
       <div>
         {slide.kicker && (
           <p

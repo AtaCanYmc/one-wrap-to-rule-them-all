@@ -153,7 +153,7 @@ export function SummarySlide({ slide, theme, locale = 'tr', shareSafe = false }:
   };
 
   return (
-    <div className="flex h-full flex-col justify-between px-6 py-10">
+    <div className="flex h-full flex-col justify-between px-6 pt-20 pb-6">
       <div
         ref={cardRef}
         className="my-auto flex flex-col justify-between rounded-3xl border p-6 shadow-2xl"

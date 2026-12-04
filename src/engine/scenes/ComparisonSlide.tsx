@@ -8,28 +8,29 @@ interface Props {
 }
 
 export function ComparisonSlide({ slide, theme }: Props) {
+  const afterWins = slide.afterPercent >= slide.beforePercent;
   const rows = [
     {
       label: slide.beforeLabel,
       value: slide.beforeValue,
       percent: slide.beforePercent,
-      isAfter: false,
+      highlight: !afterWins,
     },
     {
       label: slide.afterLabel,
       value: slide.afterValue,
       percent: slide.afterPercent,
-      isAfter: true,
+      highlight: afterWins,
     },
   ];
 
   return (
-    <div className="flex h-full flex-col justify-between px-6 py-14">
+    <div className="flex h-full flex-col justify-between px-6 pt-20 pb-8">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           {slide.kicker ? (
             <span
-              className="text-[11px] font-semibold uppercase tracking-[0.22em]"
+              className="text-[11px] font-bold uppercase tracking-[0.22em]"
               style={{ color: theme.textMuted }}
             >
               {slide.kicker}
@@ -38,9 +39,10 @@ export function ComparisonSlide({ slide, theme }: Props) {
             <span />
           )}
           <motion.span
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="whitespace-nowrap rounded-full px-3 py-1 text-xs font-black"
+            initial={{ opacity: 0, scale: 0.8, rotate: -3 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="whitespace-nowrap rounded-full px-3 py-1 text-xs font-black shadow-sm"
             style={{ backgroundColor: theme.accent, color: theme.accentText }}
           >
             {slide.deltaLabel}
@@ -50,7 +52,7 @@ export function ComparisonSlide({ slide, theme }: Props) {
         <motion.h2
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`min-w-0 text-2xl leading-tight [overflow-wrap:anywhere] sm:text-3xl ${theme.fontDisplay}`}
+          className={`min-w-0 text-2xl font-black leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl ${theme.fontDisplay}`}
           style={{ color: theme.textPrimary }}
         >
           {slide.title}
@@ -67,32 +69,32 @@ export function ComparisonSlide({ slide, theme }: Props) {
             className="rounded-2xl border p-4"
             style={{
               backgroundColor: theme.cardBg,
-              borderColor: row.isAfter ? theme.accent : theme.cardBorder,
+              borderColor: row.highlight ? theme.accent : theme.cardBorder,
             }}
           >
-            <div className="mb-2.5 flex items-baseline justify-between gap-2">
+            <div className="mb-3 flex items-baseline justify-between gap-2">
               <span
-                className="min-w-0 truncate text-xs font-semibold uppercase tracking-wider"
+                className="min-w-0 truncate text-xs font-bold uppercase tracking-wider"
                 style={{ color: theme.textMuted }}
               >
                 {row.label}
               </span>
               <span
-                className={`shrink-0 text-xl font-black ${theme.fontDisplay}`}
-                style={{ color: row.isAfter ? theme.accent : theme.textPrimary }}
+                className={`shrink-0 text-2xl font-black tabular-nums sm:text-3xl ${theme.fontDisplay}`}
+                style={{ color: row.highlight ? theme.accent : theme.textPrimary }}
               >
                 {row.value}
               </span>
             </div>
 
-            <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-3.5 w-full overflow-hidden rounded-full bg-white/10">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: Math.max(0.04, row.percent / 100) }}
                 transition={{ duration: 0.65, delay: 0.2 + idx * 0.14, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   transformOrigin: 'left',
-                  backgroundColor: row.isAfter ? theme.accent : theme.textMuted,
+                  backgroundColor: row.highlight ? theme.accent : theme.textMuted,
                 }}
                 className="h-full w-full rounded-full"
               />
