@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { TopBar } from './components/topbar/TopBar';
 import { StoryPlayer } from './components/player/StoryPlayer';
+import { Footer } from './components/footer/Footer';
 import { useWrapStore } from './store/useWrapStore';
 import { TRANSLATIONS } from './i18n/translations';
 import { isEmbedMode } from './utils/shareUrl';
@@ -42,6 +43,7 @@ export function App() {
         <main className="flex flex-1 flex-col">
           <StoryPlayer />
         </main>
+        {!embedMode && <Footer />}
         {!embedMode && isEditorOpen && (
           <Suspense fallback={null}>
             <QuickEditorDrawer />
