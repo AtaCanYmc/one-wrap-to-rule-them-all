@@ -299,13 +299,20 @@ export async function fetchGithubWrap(
       (s) => s.type === 'persona' || s.type === 'summary'
     );
     const insertAt = tailIndex === -1 ? graphqlWrap.slides.length : tailIndex;
+    const restSummary = restWrap.slides.find((s) => s.type === 'summary');
+    const mainLangStat = restSummary?.type === 'summary' ? restSummary.stats[3] : undefined;
+    const mergedSlides = [
+      ...graphqlWrap.slides.slice(0, insertAt),
+      ...extraRestSlides,
+      ...graphqlWrap.slides.slice(insertAt),
+    ].map((s) =>
+      s.type === 'summary' && mainLangStat
+        ? { ...s, stats: [...s.stats.slice(0, 3), mainLangStat] }
+        : s
+    );
     return WrapProjectSchema.parse({
       ...graphqlWrap,
-      slides: [
-        ...graphqlWrap.slides.slice(0, insertAt),
-        ...extraRestSlides,
-        ...graphqlWrap.slides.slice(insertAt),
-      ],
+      slides: mergedSlides,
     });
   }
 
