@@ -63,8 +63,9 @@ Editörün **Veri** adımından bir kaynak seçin. Kaynak çıktısı etkin proj
 | Discogs Wrapped | Herkese açık kullanıcı adı veya koleksiyon CSV'si | Herkese açık koleksiyondan en fazla 300 kayıt alır veya CSV'yi tarayıcıda işler. Özel koleksiyonlar için CSV kullanın. |
 | Dev.to | Herkese açık kullanıcı adı | `dev.to/api/articles` üzerinden makale, tepki ve okuma süresi verilerini alır. |
 | Medium | Dışa aktarılmış `posts/*.html` dosyaları | Medium dışa aktarım HTML dosyalarını tarayıcıda yerel olarak ayrıştırır. |
-| AI Chat Wrapped | ChatGPT, Claude veya Gemini JSON dışa aktarımı ya da yapıştırılmış `WrapProject` JSON'u | Sohbet dışa aktarımlarını tarayıcıda ayrıştırır; oluşturulan slaytlara mesaj alıntısı koymaz. |
-| WhatsApp | Dışa aktarılmış `.txt` sohbeti | Dosyayı tarayıcıda işler ve toplu etkinlik metrikleri üretir. |
+| AI Chat Wrapped | ChatGPT, Claude veya Gemini `.json`/`.zip` dışa aktarımı ya da `WrapProject` JSON | Dosyaları (`.zip` dahil) tarayıcıda ayrıştırır; 7×24 ısı haritası, seri, model/maliyet ve "Sohbet Fişi" sayaçları üretir, mesaj alıntısı tutmaz. |
+| WhatsApp | Dışa aktarılmış `.txt` sohbeti | iOS/Android/ISO günlüklerini yerel olarak 8–12 slayta (tahmin, düello/sıralama, seri, yanıt hızı, 7×24 ısı haritası, emoji, arketip) dönüştürür. |
+| Yerel Ajan CLI (`npx onewrap`) | Yerel `~/.claude/projects` ve `~/.codex/sessions` `.jsonl` günlükleri | Kodlama ajanı oturumlarını çevrimdışı tarayıp doğrudan `#wrap=` bağlantısı açar. |
 | Dosya içe aktarma | Desteklenen CSV, JSON veya XML | Spotify, Goodreads, Letterboxd, Strava ve Apple Health biçimlerini tanır. |
 | Prompt-to-Wrap | Metin istemi, isteğe bağlı model endpoint'i | Endpoint ayarlanmadıysa yerel yedek akışını kullanır. Yapılandırılmış bir sağlayıcıya istem gönderilir. |
 
@@ -116,10 +117,11 @@ src/
 | `big-stat` | Animasyonlu sayaç, birim ve kıyaslama notu |
 | `comparison` | Önce/sonra yüzdelik karşılaştırma çubukları |
 | `top-list` | Sıralı liste (en fazla 5 öğe) ve metrikler |
-| `persona` | Arketip rozeti, açıklama ve özellik etiketleri |
-| `summary` | 2x PNG indirme destekli özet kartı |
+| `persona` | Arketip rozeti, 4 harfli kod, 0–100% skor çubukları ve özellik etiketleri |
+| `summary` | 2x PNG indirme, 4 hızlı palet ve mobil `navigator.share` destekli özet kartı |
 | `heatmap` | Saat, gün veya takvim etkinlik yoğunluğu |
 | `sparkline` | Zaman aralığı boyunca değer eğilimi |
+| `quiz` | Ana istatistik öncesi sesli geri bildirimli tahmin slaytı |
 
 ## Doğrulama
 

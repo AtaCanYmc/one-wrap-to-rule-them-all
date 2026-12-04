@@ -58,15 +58,15 @@ Discogs collection CSV imports use the standard file importer and its 20 MB limi
 
 `parseMediumExportFiles(files, themeId, locale)` reads uploaded `posts/*.html` files from a Medium data export in the browser. It extracts titles, publish dates, word counts, and estimated reading times using `DOMParser` without server uploads.
 
-## 5. AI Chat Wrapped (`src/utils/aiChatImporters.ts`, `src/utils/aiPromptTemplate.ts`)
+## 7. AI Chat Wrapped (`src/utils/aiChatImporters.ts`, `src/utils/zipReader.ts`)
 
-`importFileToWrap(file, themeId, locale)` detects ChatGPT `conversations.json`, Claude conversation exports, and Gemini Takeout activity JSON. Chat exports have a 25 MB size limit. Parsing runs in the browser.
+`importFileToWrap(file, themeId, locale)` detects ChatGPT `conversations.json`, Claude conversation exports, and Gemini Takeout activity JSON—either as `.json` or directly inside `.zip` archives via `extractJsonFilesFromZip` (25 MB uncompressed cap). Parsing runs in the browser.
 
-- The importer derives conversation and message counts, word totals, activity by hour, daytime/nighttime split, recurring allow-listed topics, and the longest thread.
-- Generated slides contain aggregate values and sanitized topic labels, not raw user or assistant message excerpts.
+- Derives conversation and message counts, word totals, 7×24 activity heatmaps, active-day streaks, monthly trends, model usage breakdown, estimated API cost, "The Receipts" micro-habit counters (`please`, `thanks`, `sorry`, `questions`, `pushback`, `allCaps`, `assistantAgree`), a pre-reveal `quiz` slide, and a 4-letter archetype code.
+- Generated slides contain aggregate values and sanitized topic labels, never raw user or assistant message excerpts.
 - The Ask Your AI flow copies a prompt specifying the `WrapProject` format. Pasted output is parsed and validated before it enters the project.
 
-## 6. WhatsApp `.txt` Parser (`src/utils/whatsappWrap.ts`)
+## 8. WhatsApp `.txt` Parser (`src/utils/whatsappWrap.ts`)
 
 `parseWhatsAppExport(text, filename, themeId, locale)` processes exported `.txt` chat logs locally in the browser:
 
@@ -75,7 +75,7 @@ Discogs collection CSV imports use the standard file importer and its 20 MB limi
 - Separates media placeholders (`<Media omitted>`, `medya dahil edilmedi`, etc.) into a dedicated media count and excludes deleted messages and URLs from word/emoji extraction.
 - Generates 8–12 aggregate story slides (never emitting raw message quotes): hero with date span, message traffic & tempo, 2-person duel or group leaderboard, longest active-day streak & median reply time, 7×24 weekly rhythm heatmap, day/night & weekday/weekend splits, monthly trend (or 24-hour density) sparkline, top emojis, top words, data-driven chat archetype, and a 6-stat summary card.
 
-## 7. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
+## 9. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
 
 `importFileToWrap(file, themeId, locale)` handles `.csv`, `.json`, and `.xml` files. Standard imports have a `20 MB` limit; AI chat JSON exports have a separate `25 MB` limit.
 
@@ -85,7 +85,7 @@ Discogs collection CSV imports use the standard file importer and its 20 MB limi
 - **Discogs Collection CSV**: Uses the source-specific parser described above before generic CSV conversion.
 - **Generic CSV / JSON**: Auto-detects `,` vs `;` delimiters, normalizes US/EU decimals, and caps generic CSV rows at `10,000`.
 
-## 8. Prompt-to-Wrap BYOK (`src/utils/promptToWrap.ts`)
+## 10. Prompt-to-Wrap BYOK (`src/utils/promptToWrap.ts`)
 
 `generateWrapFromPrompt(prompt, currentThemeId, byok)` supports three modes in order:
 

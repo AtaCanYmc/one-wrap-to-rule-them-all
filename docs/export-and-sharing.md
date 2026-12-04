@@ -9,9 +9,11 @@ OneWrap keeps all sharing and media generation client-side.
 - `App.tsx` listens for `hashchange` events and calls `useWrapStore.getState().syncFromHash()`.
 - `index.html` sets `<meta name="referrer" content="no-referrer" />`.
 
-## 2. 2x Summary Card PNG (`src/engine/scenes/SummarySlide.tsx`)
+## 2. 2x Summary Card PNG & Native Mobile Sharing (`src/engine/scenes/SummarySlide.tsx`)
 
 - Uses `html-to-image` (`toPng(cardRef.current, { pixelRatio: 2, cacheBust: true })`) to export the summary bento card.
+- Includes an inline 4-palette switcher (`Theme`, `Obsidian`, `Sunset`, `Ivory`) outside `cardRef` so users can customize the card look right before exporting.
+- Supports `navigator.share({ files })` on mobile browsers to send the PNG directly to system share sheets (Instagram, WhatsApp, etc.), falling back to download when unsupported.
 - Applies an explicit opaque `bgBase` and radial mesh background on `cardRef` so exported PNGs do not rely on transparent `backdrop-blur`.
 - Sanitizes `slide.id` (`[^a-zA-Z0-9_-]`, max 40 chars) before setting `link.download`.
 
@@ -43,3 +45,13 @@ OneWrap keeps all sharing and media generation client-side.
 - **Social Safe-Zone Preview Mask (`src/components/player/SafeZoneOverlay.tsx`)**: Toggleable via `TopBar`, Step 4 (`Export`), or `G` key (`universal`, `reels`, `tiktok`, `shorts`). Strictly isolated to `src/components/player/` and never rendered in exported videos or PNGs.
 
 ![Reels safe-zone preview overlay](screenshots/studio-safe-zone.png)
+
+## 7. LinkedIn 4:5 PDF Carousel with QR Code (`src/engine/exportPdfCarousel.ts`, `src/engine/qrCode.ts`)
+
+- Renders every slide onto `1080×1350` (4:5) JPEG pages and assembles a valid PDF 1.4 document with zero external dependencies.
+- Embeds a white-backed QR code (`encodeQrMatrix`, Byte mode, EC Level L) on the final page encoding the `#wrap=` share URL.
+
+## 8. Share-Safe Privacy Split & IndexedDB Drafts (`src/utils/shareSafe.ts`, `src/utils/draftsDb.ts`)
+
+- **Share-Safe Mode**: Toggleable in Step 4 (`Export`), automatically masking emails, URLs, currency amounts, phone numbers, long quoted snippets, `summary.handle`, and `brandKit` in exported MP4, PNG ZIP, OG Card, PDF, and `#wrap=` links without altering local playback.
+- **IndexedDB Drafts**: Non-sample projects are auto-saved locally in `onewrap-drafts-db` (up to 10 recent drafts) and can be restored or deleted from Step 1 (`Data`).

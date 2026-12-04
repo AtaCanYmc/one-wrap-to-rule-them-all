@@ -96,8 +96,9 @@ Open **Edit > Data** to choose a source. The generated `WrapProject` is validate
 | Discogs Wrapped | Public username or collection CSV | Fetches up to 300 collection records from the public API, or parses an uploaded CSV in the browser. Use CSV for private collections. |
 | Dev.to | Public username | Fetches published articles, reactions, comments, reading minutes, and top tags from `dev.to/api/articles`. |
 | Medium | Exported `posts/*.html` files | Parses Medium data export HTML files in the browser for word counts, reading time, and longest stories. |
-| AI Chat Wrapped | ChatGPT, Claude, or Gemini JSON export; or pasted `WrapProject` JSON | Parses uploaded exports in the browser and keeps message excerpts out of generated slides. |
-| WhatsApp | Exported `.txt` conversation | Parses the file in the browser and generates aggregate activity and word metrics. |
+| AI Chat Wrapped | ChatGPT, Claude, or Gemini `.json`/`.zip` export; or pasted `WrapProject` JSON | Parses uploaded exports locally (including `.zip` archives) for 7×24 heatmaps, streaks, model breakdown, API cost estimate, and "The Receipts" counters without keeping message excerpts. |
+| WhatsApp | Exported `.txt` conversation | Parses iOS/Android/ISO `.txt` logs locally into 8–12 aggregate slides (quiz, duel/leaderboard, streak, median reply, 7×24 heatmap, emojis, words, archetype). |
+| Local Agent CLI (`npx onewrap`) | Local `~/.claude/projects` & `~/.codex/sessions` `.jsonl` logs | Scans coding agent sessions offline and opens the generated `#wrap=` URL in OneWrap. |
 | File Import | Supported CSV, JSON, or XML export | Detects supported formats such as Spotify history, Goodreads, Letterboxd, Strava, and Apple Health before using the generic tabular importer. |
 | Prompt-to-Wrap | Text prompt, optionally with a configured model endpoint | Uses a local fallback unless an endpoint or BYOK provider is configured. A configured provider receives the prompt. |
 
@@ -120,7 +121,7 @@ Uploaded files are processed locally. Public profile and registry connectors sen
 │   │   ├── locales/                  # Per-language UI files (tr, en, de, fr, es, it, ru, zh, ja)
 │   │   └── samples/                  # Per-language sample wrap packs (tr, en, de, fr, es, it, ru, zh, ja)
 │   ├── schema/
-│   │   ├── wrap.schema.ts            # Zod schemas for 8 slide types, TemplatePack, CustomTheme, BrandKit, WrapProject
+│   │   ├── wrap.schema.ts            # Zod schemas for 9 slide types, TemplatePack, CustomTheme, BrandKit, WrapProject
 │   │   └── themes.ts                 # 8 theme presets, BRAND_PALETTES, and resolveTheme()
 │   ├── data/
 │   │   ├── sampleTypes.ts            # SampleLocalePack interface
@@ -133,6 +134,10 @@ Uploaded files are processed locally. Public profile and registry connectors sen
 │   │   ├── pypiWrap.ts               # PyPI package portfolio Wrapped generator
 │   │   ├── discogsWrap.ts            # Discogs API and collection CSV Wrapped builder
 │   │   ├── aiChatImporters.ts        # Local ChatGPT, Claude, and Gemini export parsers
+│   │   ├── whatsappWrap.ts           # WhatsApp .txt parser & 8-12 slide story builder
+│   │   ├── zipReader.ts              # Zero-dependency browser .zip JSON extractor
+│   │   ├── shareSafe.ts              # Share-Safe privacy masking for exported cards/videos
+│   │   ├── draftsDb.ts               # IndexedDB local draft persistence
 │   │   ├── connectors.ts             # Source-specific file format detection and mapping
 │   │   ├── templatePack.ts           # Portable .onewrap.json theme & slide pack import/export
 │   │   └── importers.ts              # Client-side CSV, JSON, XML, and WhatsApp .txt imports
@@ -150,7 +155,9 @@ Uploaded files are processed locally. Public profile and registry connectors sen
 │   │   ├── exportSlidesZip.ts        # Batch 1080x1920 PNG ZIP exporter
 │   │   ├── zip.ts                    # Zero-dependency STORE ZIP + CRC-32 writer
 │   │   ├── exportOgCard.ts           # Lazy-loaded 1200x630 PNG OG card generator
-│   │   └── scenes/                   # 8 slide scenes (Hero..Summary, Heatmap, Sparkline) and SlideRenderer
+│   │   ├── exportPdfCarousel.ts      # 4:5 LinkedIn PDF carousel exporter with QR code
+│   │   ├── qrCode.ts                 # Zero-dependency QR matrix encoder
+│   │   └── scenes/                   # 9 slide scenes (Hero..Summary, Heatmap, Sparkline, Quiz) and SlideRenderer
 │   ├── components/
 │   │   ├── player/StoryPlayer.tsx    # 9:16 story stage, progress bars, controls, brand pill
 │   │   ├── player/SafeZoneOverlay.tsx # Preview-only Reels/TikTok/Shorts safe-zone guides
@@ -161,6 +168,9 @@ Uploaded files are processed locally. Public profile and registry connectors sen
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
+├── cli/
+│   ├── onewrap-cli.mjs               # Offline Claude Code / Codex .jsonl CLI bridge
+│   └── SKILL.md                      # Local /onewrap agent skill
 ├── edge/
 │   └── shortlink/worker.ts           # Optional Cloudflare Worker KV short-link backend
 ├── docs/
@@ -190,10 +200,11 @@ All project payloads are validated against `WrapProjectSchema` in `src/schema/wr
 | `big-stat` | `value` (finite number), `unit`, `label` | `kicker`, `comparison` |
 | `comparison` | `title`, `beforeLabel`, `beforeValue`, `afterLabel`, `afterValue`, `deltaLabel`, `beforePercent`, `afterPercent` | `kicker`, `footnote` |
 | `top-list` | `title`, `items` (1 to 5 `{ rank, title, metric }`) | `kicker`, `items[].subtext` |
-| `persona` | `archetype`, `title`, `description`, `traits` (1 to 6 strings) | `kicker` |
+| `persona` | `archetype`, `title`, `description`, `traits` (1 to 6 strings) | `kicker`, `code` (`2..6` chars), `traitScores` (`1..4` `{ label, score }`) |
 | `summary` | `title`, `handle`, `stats` (2 to 6 `{ label, value }`) | `kicker`, `footerNote` |
 | `heatmap` | `title`, `columns`, `rows`, `levels` | `subtitle`, `variant`, `peakCell`, legend labels, `footnote` |
 | `sparkline` | `title`, `headlineValue`, `points` (3 to 90 finite numbers) | `unit`, labels, peak label, delta badge, fill and smoothing options |
+| `quiz` | `question`, `options` (2 to 4), `correctIndex`, `revealValue` | `kicker`, `revealNote` |
 
 Minimal valid `WrapProject` JSON example:
 
