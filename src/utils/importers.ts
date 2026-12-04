@@ -3,6 +3,7 @@ import type { Locale } from '../i18n/types';
 import { loadLocaleMessages, TRANSLATIONS } from '../i18n/translations';
 import { parseTemplatePackToProject } from './templatePack';
 import { tryParseAiChatExport } from './aiChatImporters';
+import { parseWhatsAppExport } from './whatsappWrap';
 import {
   parseAppleHealthXml,
   tryParseDiscogsCsv,
@@ -11,33 +12,9 @@ import {
   tryParseStravaCsv,
 } from './connectors';
 
-const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
+export { parseWhatsAppExport };
 
-const STOPWORDS = new Set([
-  'ama', 'ancak', 'artık', 'aslında', 'bana', 'bazı', 'belki', 'ben', 'beni', 'benim',
-  'bir', 'biraz', 'biri', 'birkaç', 'biz', 'bize', 'bizi', 'bizim', 'böyle', 'bu',
-  'bunu', 'bunun', 'burada', 'çok', 'çünkü', 'daha', 'dahi', 'değil', 'diye', 'en',
-  'eğer', 'fakat', 'gibi', 'göre', 'hakkında', 'hala', 'hangi', 'hani', 'hatta',
-  'hem', 'hep', 'hepsi', 'her', 'herkes', 'hiç', 'için', 'ile', 'ilgili', 'ise',
-  'işte', 'kadar', 'karşı', 'kendi', 'kendini', 'keşke', 'kim', 'kime', 'kimi',
-  'nasıl', 'neden', 'nerede', 'nereye', 'niye', 'olan', 'olarak', 'oldu', 'olduğu',
-  'olduğunu', 'olmak', 'olmaz', 'olsa', 'olsun', 'olur', 'onlar', 'onu', 'onun',
-  'orada', 'öyle', 'peki', 'sadece', 'sana', 'sanki', 'sen', 'seni', 'senin',
-  'siz', 'size', 'sizi', 'sizin', 'sonra', 'şeyi', 'şimdi', 'şöyle', 'tabi', 'tamam',
-  'tüm', 'üzere', 'vardı', 'varsa', 'veya', 'ya da', 'yani', 'yine', 'yok', 'zaten',
-  'about', 'after', 'again', 'also', 'always', 'and', 'another', 'any', 'are',
-  'because', 'been', 'before', 'being', 'between', 'both', 'but', 'came', 'come',
-  'could', 'did', 'does', 'doing', 'done', 'down', 'each', 'even', 'every',
-  'from', 'getting', 'going', 'good', 'great', 'had', 'has', 'have', 'having',
-  'here', 'hers', 'him', 'his', 'how', 'into', 'just', 'know', 'like', 'little',
-  'look', 'made', 'make', 'many', 'more', 'most', 'much', 'must', 'never', 'next',
-  'now', 'only', 'other', 'our', 'out', 'over', 'really', 'right', 'said', 'same',
-  'see', 'she', 'should', 'some', 'something', 'still', 'such', 'sure', 'take',
-  'than', 'that', 'their', 'them', 'then', 'there', 'these', 'they', 'thing',
-  'think', 'this', 'those', 'through', 'time', 'today', 'too', 'under', 'until',
-  'very', 'want', 'was', 'way', 'well', 'were', 'what', 'when', 'where', 'which',
-  'while', 'who', 'will', 'with', 'would', 'yeah', 'your', 'http', 'https',
-]);
+const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 
 function parseCsvRecords(text: string, delimiter: string, invalidCsvMessage: string): string[][] {
   const rows: string[][] = [];
@@ -340,147 +317,6 @@ export function parseTabularImport(
   return buildWrapFromRows(rows, baseTitle, themeId);
 }
 
-export function parseWhatsAppExport(
-  text: string,
-  filename: string,
-  themeId: ThemeId
-): WrapProject {
-  const lines = text.split(/\r?\n/);
-  const patternBracket = /^\[?\d{1,2}[./-]\d{1,2}[./-]\d{2,4},?\s+(\d{1,2}):\d{2}(?::\d{2})?(?:\s?[AP]M)?]?\s*(?:-\s*)?([^:]+):\s*(.+)$/i;
-
-  let totalMessages = 0;
-  const senderCounts = new Map<string, number>();
-  const hourCounts = new Array<number>(24).fill(0);
-  const wordCounts = new Map<string, number>();
-
-  for (const line of lines) {
-    const match = line.match(patternBracket);
-    if (!match) continue;
-
-    const hour = Number(match[1]) % 24;
-    const sender = match[2].trim();
-    const message = match[3].trim();
-
-    if (/omitted|medya dahil edilmedi|silindi|deleted/i.test(message)) continue;
-
-    totalMessages++;
-    hourCounts[hour]++;
-    senderCounts.set(sender, (senderCounts.get(sender) ?? 0) + 1);
-
-    const words = message.toLowerCase().match(/[\p{L}]{4,}/gu) ?? [];
-    for (const w of words) {
-      if (STOPWORDS.has(w)) continue;
-      wordCounts.set(w, (wordCounts.get(w) ?? 0) + 1);
-    }
-  }
-
-  if (totalMessages === 0) {
-    throw new Error('Geçerli WhatsApp sohbet satırı bulunamadı.');
-  }
-
-  let peakHour = 0;
-  for (let h = 1; h < 24; h++) {
-    if (hourCounts[h] > hourCounts[peakHour]) peakHour = h;
-  }
-
-  const dayCount = hourCounts.slice(6, 18).reduce((a, b) => a + b, 0);
-  const dayPct = Math.round((dayCount / totalMessages) * 100);
-  const nightPct = 100 - dayPct;
-
-  const topSenders = [...senderCounts.entries()].sort((a, b) => b[1] - a[1]);
-  const topWords = [...wordCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const baseTitle = filename.replace(/\.[^.]+$/, '') || 'WhatsApp Sohbet Özeti';
-  const now = Date.now();
-
-  const slides: Slide[] = [
-    {
-      id: `hero-${now}`,
-      type: 'hero',
-      durationMs: 5000,
-      kicker: 'SOHBET ANALİZİ',
-      badge: 'WHATSAPP',
-      title: baseTitle.slice(0, 120),
-      subtitle: `${senderCounts.size} katılımcının sohbet geçmişi yerel olarak çözümlendi.`,
-    },
-    {
-      id: `stat-${now + 1}`,
-      type: 'big-stat',
-      durationMs: 5500,
-      kicker: 'MESAJ TRAFİĞİ',
-      value: totalMessages,
-      unit: 'mesaj',
-      label: 'Sohbetteki toplam mesaj sayısı',
-      comparison: `En aktif saat: ${String(peakHour).padStart(2, '0')}:00 (${hourCounts[peakHour]} mesaj)`,
-    },
-    {
-      id: `comp-${now + 2}`,
-      type: 'comparison',
-      durationMs: 6000,
-      kicker: 'AKTİF SAATLER',
-      title: 'Gündüz vs Gece Mesajları',
-      beforeLabel: 'Gündüz (06-18)',
-      beforeValue: `%${dayPct}`,
-      afterLabel: 'Gece (18-06)',
-      afterValue: `%${nightPct}`,
-      deltaLabel: `${String(peakHour).padStart(2, '0')}:00 Zirve`,
-      beforePercent: dayPct,
-      afterPercent: nightPct,
-    },
-    {
-      id: `spark-${now + 10}`,
-      type: 'sparkline',
-      durationMs: 6000,
-      kicker: 'SAATLİK RİTİM',
-      title: '24 Saatlik Mesaj Yoğunluğu',
-      headlineValue: hourCounts[peakHour].toLocaleString('tr-TR'),
-      unit: 'mesaj',
-      points: hourCounts,
-      startLabel: '00:00',
-      endLabel: '23:00',
-      peakLabel: `Zirve ${String(peakHour).padStart(2, '0')}:00`,
-      fillArea: true,
-      smooth: true,
-    },
-  ];
-
-  if (topWords.length > 0) {
-    slides.push({
-      id: `list-${now + 3}`,
-      type: 'top-list',
-      durationMs: 6500,
-      kicker: 'KELİME BULUTU',
-      title: 'En Çok Kullanılan Kelimeler',
-      items: topWords.map(([word, count], idx) => ({
-        rank: idx + 1,
-        title: word,
-        metric: `${count}x`,
-      })),
-    });
-  }
-
-  slides.push({
-    id: `summary-${now + 4}`,
-    type: 'summary',
-    durationMs: 7500,
-    kicker: 'SOHBET KARNESİ',
-    title: baseTitle.slice(0, 120),
-    handle: topSenders[0]?.[0]?.slice(0, 40) ?? 'Sohbet',
-    stats: [
-      { label: 'Mesaj', value: totalMessages.toLocaleString('tr-TR') },
-      { label: 'Zirve Saat', value: `${String(peakHour).padStart(2, '0')}:00` },
-      { label: 'En Çok Yazan', value: (topSenders[0]?.[0] ?? '-').slice(0, 16) },
-      { label: 'Top Kelime', value: topWords[0]?.[0] ?? '-' },
-    ],
-    footerNote: 'Veriler tarayıcıdan dışarı çıkmadı',
-  });
-
-  return WrapProjectSchema.parse({
-    id: `wa-${now}`,
-    title: baseTitle.slice(0, 80),
-    themeId,
-    slides,
-  });
-}
 
 export async function importFileToWrap(
   file: File,
@@ -502,7 +338,7 @@ export async function importFileToWrap(
   }
   const text = await file.text();
   if (lower.endsWith('.txt')) {
-    return parseWhatsAppExport(text, file.name, themeId);
+    return parseWhatsAppExport(text, file.name, themeId, locale);
   }
   if (lower.endsWith('.xml')) {
     return parseAppleHealthXml(text, themeId);

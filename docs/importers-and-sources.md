@@ -66,14 +66,14 @@ Discogs collection CSV imports use the standard file importer and its 20 MB limi
 - Generated slides contain aggregate values and sanitized topic labels, not raw user or assistant message excerpts.
 - The Ask Your AI flow copies a prompt specifying the `WrapProject` format. Pasted output is parsed and validated before it enters the project.
 
-## 6. WhatsApp `.txt` Parser (`src/utils/importers.ts`)
+## 6. WhatsApp `.txt` Parser (`src/utils/whatsappWrap.ts`)
 
-`parseWhatsAppExport(text, filename, themeId)` processes exported `.txt` chat logs locally in the browser:
+`parseWhatsAppExport(text, filename, themeId, locale)` processes exported `.txt` chat logs locally in the browser:
 
-- Enforces `MAX_IMPORT_BYTES = 20 MB`.
-- Matches both `[date, HH:MM(:SS) AM/PM] Sender: message` and `date, HH:MM - Sender: message` formats.
-- Skips media/deleted placeholder lines (`omitted`, `medya dahil edilmedi`, `silindi`, `deleted`).
-- Builds a 24-hour activity histogram (`sparkline` slide), calculates daytime (`06:00-18:00`) vs nighttime (`18:00-06:00`) percentages, and extracts the top 5 words (`>= 4` Unicode letters, excluding Turkish and English stopwords).
+- Enforces `MAX_IMPORT_BYTES = 20 MB` via `importFileToWrap`.
+- Normalizes Unicode BiDi markers (`\u200E`, `\u202F`) and matches iOS `[date, time]`, Android `date, time -`, and ISO `YYYY-MM-DD` headers, including 12-hour `AM/PM` conversion, two-pass `DMY`/`MDY`/`YMD` detection, and multi-line message continuations.
+- Separates media placeholders (`<Media omitted>`, `medya dahil edilmedi`, etc.) into a dedicated media count and excludes deleted messages and URLs from word/emoji extraction.
+- Generates 8–12 aggregate story slides (never emitting raw message quotes): hero with date span, message traffic & tempo, 2-person duel or group leaderboard, longest active-day streak & median reply time, 7×24 weekly rhythm heatmap, day/night & weekday/weekend splits, monthly trend (or 24-hour density) sparkline, top emojis, top words, data-driven chat archetype, and a 6-stat summary card.
 
 ## 7. Specialized & Generic File Importers (`src/utils/importers.ts`, `src/utils/connectors.ts`)
 
