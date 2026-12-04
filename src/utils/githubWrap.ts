@@ -288,7 +288,25 @@ export async function fetchGithubWrap(
   }
 
   if (pat && pat.trim().length > 0) {
-    return fetchGithubGraphqlWrap(username, themeId, pat.trim(), locale);
+    const [graphqlWrap, restWrap] = await Promise.all([
+      fetchGithubGraphqlWrap(username, themeId, pat.trim(), locale),
+      fetchGithubWrap(username, themeId, undefined, locale).catch(() => null),
+    ]);
+    if (!restWrap) return graphqlWrap;
+    const existingTypes = new Set(graphqlWrap.slides.map((s) => s.type));
+    const extraRestSlides = restWrap.slides.filter((s) => !existingTypes.has(s.type));
+    const tailIndex = graphqlWrap.slides.findIndex(
+      (s) => s.type === 'persona' || s.type === 'summary'
+    );
+    const insertAt = tailIndex === -1 ? graphqlWrap.slides.length : tailIndex;
+    return WrapProjectSchema.parse({
+      ...graphqlWrap,
+      slides: [
+        ...graphqlWrap.slides.slice(0, insertAt),
+        ...extraRestSlides,
+        ...graphqlWrap.slides.slice(insertAt),
+      ],
+    });
   }
 
   const headers = { Accept: 'application/vnd.github+json' };
