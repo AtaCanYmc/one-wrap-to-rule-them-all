@@ -17,6 +17,8 @@ import { useWrapStore } from '../../store/useWrapStore';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { fetchNpmWrap } from '../../utils/npmWrap';
 import { fetchPyPIWrap } from '../../utils/pypiWrap';
+import { fetchDevtoWrap } from '../../utils/devtoWrap';
+import { parseMediumExportFiles } from '../../utils/mediumWrap';
 import { fetchDiscogsWrap } from '../../utils/discogsWrap';
 import { importFileToWrap } from '../../utils/importers';
 import { generateWrapFromPrompt } from '../../utils/promptToWrap';
@@ -30,6 +32,8 @@ export type QuickSourceMode =
   | 'github'
   | 'npm'
   | 'pypi'
+  | 'devto'
+  | 'medium'
   | 'discogs'
   | 'ai-chat'
   | 'whatsapp'
@@ -61,6 +65,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const [username, setUsername] = useState('');
   const [npmInput, setNpmInput] = useState('');
   const [pypiInput, setPypiInput] = useState('');
+  const [devtoInput, setDevtoInput] = useState('');
   const [discogsUsername, setDiscogsUsername] = useState('');
   const [aiChatTab, setAiChatTab] = useState<'upload' | 'ask'>('upload');
   const [aiChatResponse, setAiChatResponse] = useState('');
@@ -217,6 +222,35 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     }
   };
 
+  const handleDevtoSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await fetchDevtoWrap(devtoInput, project.themeId, locale);
+      receiveProject(wrap, 'devto');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Dev.to API error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMediumFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0 || loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const wrap = await parseMediumExportFiles(files, project.themeId, locale);
+      receiveProject(wrap, 'medium');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Medium export error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleDiscogsSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (loading) return;
@@ -349,6 +383,10 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
                   ? t.npm.title
                   : mode === 'pypi'
                     ? t.pypi.title
+                    : mode === 'devto'
+                      ? 'Dev.to Wrapped'
+                      : mode === 'medium'
+                        ? 'Medium Export'
                   : mode === 'discogs'
                     ? t.discogs.title
                   : mode === 'ai-chat'
@@ -539,6 +577,46 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
               <span>{loading ? t.pypi.loading : t.pypi.button}</span>
             </button>
           </form>
+        )}
+
+        {mode === 'devto' && (
+          <form onSubmit={handleDevtoSubmit} className="space-y-3">
+            <label htmlFor="devto-wrap-input" className="block text-xs font-semibold text-zinc-300">
+              Dev.to Username
+            </label>
+            <input
+              id="devto-wrap-input"
+              type="text"
+              value={devtoInput}
+              onChange={(e) => setDevtoInput(e.target.value)}
+              placeholder="ben"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-lime-300/60"
+            />
+            <button
+              type="submit"
+              disabled={loading || !devtoInput.trim()}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-lime-300 px-4 py-2.5 text-xs font-bold text-black transition hover:bg-lime-200 disabled:opacity-50"
+            >
+              {loading ? '...' : 'Dev.to Wrap'}
+            </button>
+          </form>
+        )}
+
+        {mode === 'medium' && (
+          <div className="space-y-3">
+            <p className="text-xs leading-relaxed text-zinc-400">
+              {locale === 'tr'
+                ? 'Medium Settings → Security and apps → Download your information içindeki posts/*.html dosyalarını seçin.'
+                : 'Select posts/*.html files from Medium Settings → Security and apps → Download your information.'}
+            </p>
+            <input
+              type="file"
+              accept=".html,.htm"
+              multiple
+              onChange={(e) => void handleMediumFiles(e.target.files)}
+              className="block w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-white/20"
+            />
+          </div>
         )}
 
         {mode === 'discogs' && (

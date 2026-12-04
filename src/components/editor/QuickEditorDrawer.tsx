@@ -418,6 +418,20 @@ export function QuickEditorDrawer() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setActiveModal('devto')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-sky-400/35 bg-sky-400/10 px-2.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-400/20 lg:min-h-10"
+                >
+                  <span className="truncate">Dev.to</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('medium')}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-zinc-400/35 bg-zinc-400/10 px-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-zinc-400/20 lg:min-h-10"
+                >
+                  <span className="truncate">Medium</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setActiveModal('whatsapp')}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/15 px-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/25 lg:min-h-10"
                 >
