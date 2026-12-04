@@ -343,6 +343,7 @@ const es: Messages = {
   soundtrackLabel: 'Ritmo de fondo',
   soundtrackAuto: 'Automático · tema',
   soundtrackOff: 'Desactivado',
+  footerLocalOnly: '100 % local',
 };
 
 export default es;

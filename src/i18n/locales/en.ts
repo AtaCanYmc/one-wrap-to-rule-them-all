@@ -344,6 +344,7 @@ const en: Messages = {
   soundtrackLabel: 'Background rhythm',
   soundtrackAuto: 'Auto · theme',
   soundtrackOff: 'Off',
+  footerLocalOnly: 'Local-only',
 };
 
 export default en;

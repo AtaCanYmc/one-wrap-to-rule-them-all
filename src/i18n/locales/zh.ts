@@ -343,6 +343,7 @@ const zh: Messages = {
   soundtrackLabel: '背景节奏',
   soundtrackAuto: '自动（主题）',
   soundtrackOff: '关闭',
+  footerLocalOnly: '纯本地运行',
 };
 
 export default zh;

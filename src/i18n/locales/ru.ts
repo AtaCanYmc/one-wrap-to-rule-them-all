@@ -344,6 +344,7 @@ const ru: Messages = {
   soundtrackLabel: 'Фоновый ритм',
   soundtrackAuto: 'Авто · тема',
   soundtrackOff: 'Выкл.',
+  footerLocalOnly: 'Локально',
 };
 
 export default ru;

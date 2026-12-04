@@ -343,6 +343,7 @@ const ja: Messages = {
   soundtrackLabel: '背景リズム',
   soundtrackAuto: '自動（テーマ）',
   soundtrackOff: 'オフ',
+  footerLocalOnly: '完全ローカル',
 };
 
 export default ja;

@@ -344,6 +344,7 @@ const tr: Messages = {
   soundtrackLabel: 'Arka plan ritmi',
   soundtrackAuto: 'Otomatik · temaya göre',
   soundtrackOff: 'Kapalı',
+  footerLocalOnly: '100% Yerel',
 };
 
 export default tr;
