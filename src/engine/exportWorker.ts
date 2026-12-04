@@ -71,6 +71,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     }
 
     const audioCodec = audio ? await selectAudioCodec(audio.sampleRate) : null;
+    if (audio && !audioCodec) {
+      self.postMessage({ type: 'unsupported' });
+      return;
+    }
     const target = new ArrayBufferTarget();
     const muxer = new Muxer({
       target,
