@@ -295,7 +295,7 @@ export function parseTabularImport(
     (index === 0 ? header.replace(/^\uFEFF/, '') : header) || `col_${index + 1}`
   );
   if (records.length < 2) {
-    const emptyDiscogs = tryParseDiscogsCsv(headers, [], themeId, locale);
+    const emptyDiscogs = tryParseDiscogsCsv(headers, [], themeId, locale, filename);
     if (emptyDiscogs) return emptyDiscogs;
     throw new Error('CSV dosyası başlık ve en az bir veri satırı içermelidir.');
   }
@@ -309,7 +309,7 @@ export function parseTabularImport(
   });
 
   const specialized =
-    tryParseDiscogsCsv(headers, rows, themeId, locale) ??
+    tryParseDiscogsCsv(headers, rows, themeId, locale, filename) ??
     tryParseGoodreadsOrLetterboxd(headers, rows, themeId) ??
     tryParseStravaCsv(headers, rows, themeId);
   if (specialized) return specialized;

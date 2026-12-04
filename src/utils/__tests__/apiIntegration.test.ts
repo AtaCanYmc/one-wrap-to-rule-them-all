@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { WrapProjectSchema } from '../../schema/wrap.schema';
 import { fetchGithubWrap } from '../githubWrap';
 import { fetchDevtoWrap } from '../devtoWrap';
 import { fetchNpmWrap } from '../npmWrap';
 import { fetchPyPIWrap } from '../pypiWrap';
+import { fetchDiscogsWrap } from '../discogsWrap';
+import { parseTabularImport } from '../importers';
 
 const env =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
@@ -43,6 +46,39 @@ describeIntegration('Live API integration tests', () => {
 
     const wrap = await fetchPyPIWrap(pkg, 'cobalt-gold', 'en');
     expect(wrap.id).toContain('pypi-');
+    expect(wrap.slides.length).toBeGreaterThanOrEqual(4);
+  }, 20_000);
+
+  it('fetches real Discogs wrap data', async () => {
+    const fs = (
+      globalThis as {
+        process?: {
+          getBuiltinModule?: (id: string) => {
+            existsSync(path: string): boolean;
+            readFileSync(path: string, encoding: string): string;
+          };
+        };
+      }
+    ).process?.getBuiltinModule?.('node:fs');
+    const csvPath =
+      env.TEST_DISCOGS_CSV_PATH ||
+      (fs?.existsSync('test-fixtures/discogs-collection.csv')
+        ? 'test-fixtures/discogs-collection.csv'
+        : undefined);
+    if (csvPath && fs) {
+      const csvText = fs.readFileSync(csvPath, 'utf8');
+      const filename = csvPath.split(/[/\\]/).pop() || 'discogs-collection.csv';
+      const wrap = parseTabularImport(csvText, filename, 'terracotta-warm', 'en');
+      expect(WrapProjectSchema.safeParse(wrap).success).toBe(true);
+      expect(wrap.id).toContain('discogs-');
+      expect(wrap.slides.length).toBeGreaterThanOrEqual(4);
+      expect(wrap.slides[0].kicker).toBe('YOUR RECORD COLLECTION');
+      return;
+    }
+
+    const username = env.TEST_DISCOGS_USERNAME || 'AtaCanYmc';
+    const wrap = await fetchDiscogsWrap(username, 'terracotta-warm', 'en');
+    expect(wrap.id).toContain('discogs-');
     expect(wrap.slides.length).toBeGreaterThanOrEqual(4);
   }, 20_000);
 });

@@ -23,3 +23,6 @@ playwright-report/
 # Logs
 *.log
 npm-debug.log*
+
+# Local test fixtures
+test-fixtures/

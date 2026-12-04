@@ -1,6 +1,6 @@
 import { WrapProjectSchema, type Slide, type ThemeId, type WrapProject } from '../schema/wrap.schema';
 import { loadLocaleMessages, TRANSLATIONS } from '../i18n/translations';
-import type { Locale } from '../i18n/types';
+import type { DiscogsMessages, Locale } from '../i18n/types';
 
 export interface DiscogsReleaseRecord {
   artist: string;
@@ -194,9 +194,10 @@ export function buildDiscogsWrap(
   records: DiscogsReleaseRecord[],
   handle: string,
   themeId: ThemeId,
-  locale: Locale = 'tr'
+  locale: Locale = 'tr',
+  copyOverride?: DiscogsMessages
 ): WrapProject {
-  const copy = TRANSLATIONS[locale].discogs;
+  const copy = copyOverride ?? TRANSLATIONS[locale].discogs;
   if (records.length === 0) throw new Error(copy.emptyCollection);
 
   const year = new Date().getFullYear();
@@ -240,7 +241,10 @@ export function buildDiscogsWrap(
       kicker: stats.addedThisYear > 0 ? copy.addedThisYearLabel : copy.totalKicker,
       value: stats.addedThisYear > 0 ? stats.addedThisYear : stats.total,
       unit: copy.totalUnit,
-      label: stats.addedThisYear > 0 ? copy.thisYearLabel : copy.totalLabel,
+      label:
+        stats.addedThisYear > 0
+          ? copy.thisYearLabel
+          : interpolate(copy.totalLabel, { count: number(stats.total) }),
       comparison: interpolate(copy.totalLabel, { count: number(stats.total) }),
     },
     {
@@ -339,7 +343,12 @@ function isDiscogsApiPage(value: unknown): value is DiscogsCollectionPage {
   });
 }
 
-function mapApiRelease(value: DiscogsApiRelease, unknownArtist: string, unknownLabel: string): DiscogsReleaseRecord {
+function mapApiRelease(
+  value: DiscogsApiRelease,
+  unknownArtist: string,
+  unknownLabel: string,
+  unknownFormat: string
+): DiscogsReleaseRecord {
   const info = value.basic_information ?? {};
   const artists = (info.artists ?? [])
     .map((artist) => stringValue(artist.name))
@@ -356,7 +365,7 @@ function mapApiRelease(value: DiscogsApiRelease, unknownArtist: string, unknownL
     artist: artists.join(', ') || unknownArtist,
     title: stringValue(info.title) || 'Unknown release',
     label: labels.join(', ') || unknownLabel,
-    format: formats.join(', ') || 'Other',
+    format: formats.join(', ') || unknownFormat,
     releasedYear: numberValue(info.year),
     dateAdded: dateValue(stringValue(value.date_added)),
     rating: numberValue(value.rating),
@@ -402,7 +411,8 @@ export async function fetchDiscogsWrap(
     records.push(...payload.releases.map((release) => mapApiRelease(
       release,
       copy.unknownArtist,
-      copy.unknownLabel
+      copy.unknownLabel,
+      copy.other
     )));
 
     const totalPages = numberValue(payload.pagination?.pages);
@@ -413,7 +423,7 @@ export async function fetchDiscogsWrap(
   }
 
   if (records.length === 0) throw new Error(copy.emptyCollection);
-  const project = buildDiscogsWrap(records, `@${username}`, themeId, locale);
+  const project = buildDiscogsWrap(records, `@${username}`, themeId, locale, copy);
   const slides = project.slides.map((slide) =>
     slide.type === 'summary' ? { ...slide, footerNote: copy.apiFooter } : slide
   );

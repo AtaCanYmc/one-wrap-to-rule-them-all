@@ -1,5 +1,6 @@
 import { LOCALES, type Locale, type Messages } from './types';
 import tr from './locales/tr';
+import en from './locales/en';
 
 export { LOCALES, type Locale, type Messages };
 
@@ -17,7 +18,7 @@ const LOCALE_LOADERS: Record<Locale, () => Promise<{ default: Messages }>> = {
   ja: () => import('./locales/ja'),
 };
 
-const loadedMessages: Partial<Record<Locale, Messages>> = { tr };
+const loadedMessages: Partial<Record<Locale, Messages>> = { tr, en };
 
 export async function loadLocaleMessages(locale: Locale): Promise<Messages> {
   const cached = loadedMessages[locale];
@@ -45,7 +46,7 @@ export const TRANSLATIONS: Record<Locale, Messages> = new Proxy(
   {} as Record<Locale, Messages>,
   {
     get(_target, prop) {
-      return loadedMessages[prop as Locale] ?? tr;
+      return loadedMessages[prop as Locale] ?? (prop === 'tr' ? tr : en);
     },
   }
 );

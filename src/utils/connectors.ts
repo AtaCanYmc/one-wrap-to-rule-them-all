@@ -18,7 +18,8 @@ export function tryParseDiscogsCsv(
   headers: string[],
   rows: Array<Record<string, string>>,
   themeId: ThemeId,
-  locale: Locale = 'tr'
+  locale: Locale = 'tr',
+  filename?: string
 ): WrapProject | null {
   const normalizedHeaders = new Set(headers.map((header) => header.trim().toLowerCase()));
   const hasSignature =
@@ -57,7 +58,9 @@ export function tryParseDiscogsCsv(
     };
   }).filter((record) => record.artist || record.title || record.label || record.format);
 
-  return buildDiscogsWrap(records, 'Discogs Collection', themeId, locale);
+  const match = filename?.match(/^([a-z0-9._-]{1,50})-collection-/i);
+  const handle = match ? `@${match[1]}` : '';
+  return buildDiscogsWrap(records, handle, themeId, locale);
 }
 
 function computeLongestStreak(dateStrings: Iterable<string>): number {

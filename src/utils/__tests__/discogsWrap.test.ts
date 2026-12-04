@@ -152,4 +152,35 @@ describe('Discogs Wrapped', () => {
       'No releases were found'
     );
   });
+
+  it('localizes Discogs CSV wraps into tr, en, and de without falling back to Turkish', async () => {
+    const csv = [
+      'Catalog#,Artist,Title,Label,Format,Rating,Released,release_id,CollectionFolder,Date Added',
+      'LP-1,Teoman,Teoman,Avrupa Müzik,"LP, Album",5,2010,7025106,Uncategorized,2024-05-01 12:00:00',
+    ].join('\n');
+
+    const trWrap = await importFileToWrap(
+      new File([csv], 'AtaCanYmc-collection-20261204-1608.csv', { type: 'text/csv' }),
+      themeId,
+      'tr'
+    );
+    const enWrap = await importFileToWrap(
+      new File([csv], 'AtaCanYmc-collection-20261204-1608.csv', { type: 'text/csv' }),
+      themeId,
+      'en'
+    );
+    const deWrap = await importFileToWrap(
+      new File([csv], 'collection.csv', { type: 'text/csv' }),
+      themeId,
+      'de'
+    );
+
+    expect(trWrap.slides[0].kicker).toBe('PLAK KOLEKSİYONUNUZ');
+    expect(enWrap.slides[0].kicker).toBe('YOUR RECORD COLLECTION');
+    expect(deWrap.slides[0].kicker).toBe('DEINE PLATTENSAMMLUNG');
+    expect(enWrap.slides[0].type === 'hero' && enWrap.slides[0].title).toBe('@AtaCanYmc');
+    expect(deWrap.slides[0].type === 'hero' && deWrap.slides[0].title).toBe('Discogs Wrapped');
+    expect(JSON.stringify(enWrap.slides)).not.toContain('{count}');
+    expect(JSON.stringify(deWrap.slides)).not.toContain('{count}');
+  });
 });
