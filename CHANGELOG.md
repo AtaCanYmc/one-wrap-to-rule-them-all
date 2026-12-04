@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.6.0...one-wrap-to-rule-them-all-v0.7.0) (2026-12-04)
+
+
+### Features
+
+* add launch video link to README and Turkish translation ([df090ae](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/df090ae579d316e5e38e1834a0df66e31fe5a2e5))
+* add visuals section with screenshots to README and Turkish translation ([d0b5a8d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/d0b5a8d2f071dc574f4bd06b490a29ec2b417687))
+* update visuals section in README and Turkish translation ([44a9df8](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/44a9df8c826321afd35dc5cdc9a3d801e7ae7cfc))
+
+
+### Bug Fixes
+
+* **security:** remove DOMParser HTML reinterpretation in mediumWrap ([ef4ae49](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/ef4ae49d96384a6ddd29ddb2b9971a31c91a7248))
+
 ## [0.6.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.5.0...one-wrap-to-rule-them-all-v0.6.0) (2026-12-04)
 
 

@@ -1,7 +1,7 @@
 {
   "name": "one-wrap-to-rule-them-all",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "bin": {
     "onewrap": "./cli/onewrap-cli.mjs"
