@@ -569,6 +569,37 @@ function drawSlide(ctx: Canvas2D, slide: Slide, theme: ThemeConfig, t: number) {
       ctx.textAlign = 'left';
       break;
     }
+
+    case 'quiz': {
+      ctx.fillStyle = theme.textPrimary;
+      ctx.font = '900 58px system-ui, -apple-system, sans-serif';
+      const qEndY = drawWrappedText(ctx, slide.question, padX, 340, maxW, 70);
+
+      let optY = Math.max(660, qEndY + 60);
+      slide.options.forEach((opt, idx) => {
+        const isRight = idx === slide.correctIndex;
+        ctx.fillStyle = isRight ? theme.accent : theme.cardBg;
+        ctx.strokeStyle = isRight ? theme.accent : theme.cardBorder;
+        drawRoundedRect(ctx, padX, optY, maxW, 124, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isRight ? theme.accentText : theme.textPrimary;
+        ctx.font = '700 32px system-ui, -apple-system, sans-serif';
+        ctx.fillText(opt.slice(0, 42), padX + 36, optY + 74);
+        optY += 150;
+      });
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+      ctx.fillText(slide.revealValue, padX, 1520);
+      if (slide.revealNote) {
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = '500 28px system-ui, -apple-system, sans-serif';
+        drawWrappedText(ctx, slide.revealNote, padX, 1590, maxW, 38);
+      }
+      break;
+    }
   }
 
   ctx.restore();

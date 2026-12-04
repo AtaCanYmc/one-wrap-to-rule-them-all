@@ -162,6 +162,15 @@ export const SparklineSlideSchema = BaseSlideSchema.extend({
   smooth: z.boolean().default(true),
 });
 
+export const QuizSlideSchema = BaseSlideSchema.extend({
+  type: z.literal('quiz'),
+  question: z.string().min(1).max(160),
+  options: z.array(z.string().min(1).max(60)).min(2).max(4),
+  correctIndex: z.number().int().min(0).max(3),
+  revealValue: z.string().min(1).max(60),
+  revealNote: z.string().max(200).optional(),
+});
+
 export const SlideSchema = z.discriminatedUnion('type', [
   HeroSlideSchema,
   BigStatSlideSchema,
@@ -171,6 +180,7 @@ export const SlideSchema = z.discriminatedUnion('type', [
   ComparisonSlideSchema,
   HeatmapSlideSchema,
   SparklineSlideSchema,
+  QuizSlideSchema,
 ]);
 
 export const WrapProjectSchema = z.object({
@@ -202,6 +212,7 @@ export type SummarySlide = z.infer<typeof SummarySlideSchema>;
 export type ComparisonSlide = z.infer<typeof ComparisonSlideSchema>;
 export type HeatmapSlide = z.infer<typeof HeatmapSlideSchema>;
 export type SparklineSlide = z.infer<typeof SparklineSlideSchema>;
+export type QuizSlide = z.infer<typeof QuizSlideSchema>;
 export type Slide = z.infer<typeof SlideSchema>;
 export type WrapProject = z.infer<typeof WrapProjectSchema>;
 export type TemplatePack = z.infer<typeof TemplatePackSchema>;

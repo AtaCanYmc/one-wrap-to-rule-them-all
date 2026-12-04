@@ -26,7 +26,8 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { getSampleWraps } from '../../data/sampleWraps';
+import { getSampleWraps, SAMPLE_IDS } from '../../data/sampleWraps';
+import { deleteDraft, listDrafts, saveDraft, type DraftRecord } from '../../utils/draftsDb';
 import { BRAND_PALETTES, resolveTheme, THEME_LIST } from '../../schema/themes';
 import { WrapProjectSchema, type CustomTheme, type Slide, type SoundPreset } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
@@ -90,6 +91,19 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
   const [copied, setCopied] = useState(false);
   const [mp4Progress, setMp4Progress] = useState<number | null>(null);
   const [zipLoading, setZipLoading] = useState(false);
+  const [drafts, setDrafts] = useState<DraftRecord[]>([]);
+
+  useEffect(() => {
+    void listDrafts().then(setDrafts);
+  }, []);
+
+  useEffect(() => {
+    if (SAMPLE_IDS.has(project.id)) return;
+    const timer = window.setTimeout(() => {
+      void saveDraft(project).then(() => listDrafts().then(setDrafts));
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [project]);
   const [audioMode, setAudioMode] = useState<ExportAudioMode>('sfx');
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [isDesktopLocal, setIsDesktopLocal] = useState(() =>
@@ -280,6 +294,29 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     }
   };
 
+  const handleExportPdf = async () => {
+    if (zipLoading) return;
+    setError(null);
+    setZipLoading(true);
+    try {
+      const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
+      const { buildShareUrl } = await import('../../utils/shareUrl');
+      const { exportProjectToLinkedInPdf } = await import('../../engine/exportPdfCarousel');
+      const blob = await exportProjectToLinkedInPdf(target, buildShareUrl(target));
+      const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `onewrap-${safeId}-linkedin-4x5.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.ogCardError);
+    } finally {
+      setZipLoading(false);
+    }
+  };
+
   const handleCopyEmbed = async () => {
     const ok = await copyEmbedCode(project);
     if (ok) {
@@ -373,6 +410,35 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
           {step === 0 && (
             <>
+              {drafts.length > 0 && (
+                <div className="space-y-1.5 rounded-2xl border border-white/10 bg-black/25 p-3">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    {locale === 'tr' ? 'Kayıtlı Taslaklar' : 'Saved Drafts'}
+                  </div>
+                  <div className="space-y-1">
+                    {drafts.slice(0, 4).map((d) => (
+                      <div key={d.id} className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setProject(d.project)}
+                          className="min-w-0 flex-1 truncate rounded-lg px-2 py-1 text-left text-xs font-medium text-zinc-200 hover:bg-white/10"
+                        >
+                          {d.title}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Delete draft"
+                          onClick={() => void deleteDraft(d.id).then(() => listDrafts().then(setDrafts))}
+                          className="rounded-lg p-1 text-zinc-500 hover:bg-white/10 hover:text-red-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <ImportTargetControl
                 value={importTarget}
                 onChange={setImportTarget}
@@ -1002,6 +1068,16 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
                   <Archive className="h-4 w-4" />
                 )}
                 <span>{t.exportZipButton}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                disabled={zipLoading}
+                className="flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-white/10 disabled:opacity-60"
+              >
+                <ImageIcon className="h-4 w-4" />
+                <span>LinkedIn 4:5 PDF (QR)</span>
               </button>
 
               <button

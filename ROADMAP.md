@@ -39,11 +39,11 @@ This roadmap tracks upcoming work for OneWrap. Completed release history lives i
 
 ## P2 — Interactive Mechanics & Distribution
 
-- [ ] **Interactive Quiz / Guess Slide**:
+- [x] **Interactive Quiz / Guess Slide**:
   - Add a pre-reveal prediction prompt with instant feedback and sound effects before revealing headline stats (reusable across AI, GitHub, WhatsApp, and Spotify wraps).
-- [ ] **Local Agent Skill & CLI Bridge (`SKILL.md` / `npx`)**:
+- [x] **Local Agent Skill & CLI Bridge (`SKILL.md` / `npx`)**:
   - Provide a lightweight local skill/CLI that scans Claude Code / Codex `.jsonl` session histories offline and opens the generated wrap directly in OneWrap via `#wrap=`.
-- [ ] **QR Code + 4:5 LinkedIn PDF Carousel Export**:
+- [x] **QR Code + 4:5 LinkedIn PDF Carousel Export**:
   - Export multi-page 4:5 PDF carousels with an embedded `#wrap=` QR code for LinkedIn and desktop sharing.
-- [ ] **IndexedDB Drafts + Inline Click-to-Edit**:
+- [x] **IndexedDB Drafts + Inline Click-to-Edit**:
   - Persist local wrap drafts across browser sessions and allow clicking directly on stage text to edit inline.

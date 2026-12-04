@@ -10,6 +10,7 @@ import { SummarySlide } from './SummarySlide';
 import { ComparisonSlide } from './ComparisonSlide';
 import { HeatmapSlide } from './HeatmapSlide';
 import { SparklineSlide } from './SparklineSlide';
+import { QuizSlide } from './QuizSlide';
 
 interface SlideRendererProps {
   slide: Slide;
@@ -36,6 +37,8 @@ function renderScene(slide: Slide, theme: ThemeConfig, locale: Locale, shareSafe
       return <HeatmapSlide slide={slide} theme={theme} />;
     case 'sparkline':
       return <SparklineSlide slide={slide} theme={theme} />;
+    case 'quiz':
+      return <QuizSlide slide={slide} theme={theme} locale={locale} />;
   }
 }
 

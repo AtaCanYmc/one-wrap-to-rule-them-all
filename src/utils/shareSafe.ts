@@ -86,6 +86,14 @@ function sanitizeSlide(slide: Slide, locale: Locale): Slide {
       };
     case 'summary':
       return sanitizeSummarySlide(slide, locale);
+    case 'quiz':
+      return {
+        ...slide,
+        question: sanitizeTextForShare(slide.question).slice(0, 160),
+        options: slide.options.map((opt) => sanitizeTextForShare(opt).slice(0, 60)),
+        revealValue: sanitizeTextForShare(slide.revealValue).slice(0, 60),
+        revealNote: slide.revealNote ? sanitizeTextForShare(slide.revealNote).slice(0, 200) : undefined,
+      };
   }
 }
 

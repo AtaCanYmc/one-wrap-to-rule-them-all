@@ -482,6 +482,28 @@ function buildProjectFromParsed(
       title: format(t.projectTitle, { platform }),
       subtitle: heroSubtitle,
     },
+    ...(metrics.userMessages >= 5
+      ? [
+          {
+            id: `ai-chat-quiz-${now + 20}`,
+            type: 'quiz' as const,
+            durationMs: 6500,
+            kicker: locale === 'tr' ? 'TAHMİN ET' : 'QUICK GUESS',
+            question:
+              locale === 'tr'
+                ? `${platform}'a toplam kaç prompt yazdın?`
+                : `How many prompts did you send to ${platform}?`,
+            options: [
+              Math.max(1, Math.round(metrics.userMessages * 0.6)).toLocaleString(numLocale),
+              metrics.userMessages.toLocaleString(numLocale),
+              Math.round(metrics.userMessages * 1.5).toLocaleString(numLocale),
+            ],
+            correctIndex: 1,
+            revealValue: `${metrics.userMessages.toLocaleString(numLocale)} ${t.promptUnit}`,
+            revealNote: t.promptLabel,
+          },
+        ]
+      : []),
     {
       id: `ai-chat-stat-${now + 1}`,
       type: 'big-stat',

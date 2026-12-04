@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Pause, Pencil, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { resolveTheme } from '../../schema/themes';
 import { useWrapStore } from '../../store/useWrapStore';
 import { BackgroundMesh } from '../../engine/BackgroundMesh';
@@ -35,7 +35,10 @@ export function StoryPlayer() {
     togglePlay,
     toggleSound,
     toggleSafeZone,
+    updateSlide,
   } = useWrapStore();
+  const [inlineEditOpen, setInlineEditOpen] = useState(false);
+  const embed = isEmbedMode();
 
   const theme = resolveTheme(project.themeId, project.customTheme);
   const t = TRANSLATIONS[locale];
@@ -280,8 +283,27 @@ export function StoryPlayer() {
           )}
         </div>
 
-        {/* Sound + Play/Pause controls */}
+        {/* Sound + Play/Pause + Inline Edit controls */}
         <div className="absolute right-4 top-14 z-20 flex items-center gap-2">
+          {!embed && (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!inlineEditOpen && isPlaying) setIsPlaying(false);
+                setInlineEditOpen((v) => !v);
+              }}
+              aria-label={locale === 'tr' ? 'Satır içi düzenle' : 'Inline edit'}
+              className={`flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-md transition sm:h-9 sm:w-9 ${
+                inlineEditOpen
+                  ? 'bg-lime-300 text-black'
+                  : 'bg-black/30 text-white/80 hover:bg-black/50'
+              }`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -310,6 +332,55 @@ export function StoryPlayer() {
         </div>
 
         <SlideRenderer slide={activeSlide} theme={theme} locale={locale} shareSafe={shareSafeMode} />
+
+        {inlineEditOpen && !embed && activeSlide && (
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-x-4 bottom-4 z-30 space-y-2 rounded-2xl border border-white/15 bg-zinc-950/90 p-3.5 backdrop-blur-md"
+          >
+            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              <span>{locale === 'tr' ? 'Hızlı Metin Düzenle' : 'Inline Edit'}</span>
+              <button
+                type="button"
+                onClick={() => setInlineEditOpen(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {'title' in activeSlide && (
+              <input
+                type="text"
+                value={activeSlide.title}
+                onChange={(e) =>
+                  updateSlide(activeSlideIndex, { ...activeSlide, title: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-white outline-none focus:border-lime-300"
+              />
+            )}
+            {'question' in activeSlide && (
+              <input
+                type="text"
+                value={activeSlide.question}
+                onChange={(e) =>
+                  updateSlide(activeSlideIndex, { ...activeSlide, question: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-white outline-none focus:border-lime-300"
+              />
+            )}
+            {'label' in activeSlide && (
+              <input
+                type="text"
+                value={activeSlide.label}
+                onChange={(e) =>
+                  updateSlide(activeSlideIndex, { ...activeSlide, label: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-white outline-none focus:border-lime-300"
+              />
+            )}
+          </div>
+        )}
 
         <SafeZoneOverlay mode={safeZoneMode} />
 

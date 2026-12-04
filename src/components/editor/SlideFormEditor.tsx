@@ -523,6 +523,31 @@ export function SlideFormEditor({ slide, durationLabel, onChange }: SlideFormEdi
           </div>
         </>
       )}
+
+      {slide.type === 'quiz' && (
+        <>
+          <div className="space-y-1">
+            <label className={labelCls}>Question</label>
+            <input
+              type="text"
+              maxLength={160}
+              value={slide.question}
+              onChange={(e) => onChange({ ...slide, question: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className={labelCls}>Reveal Value</label>
+            <input
+              type="text"
+              maxLength={60}
+              value={slide.revealValue}
+              onChange={(e) => onChange({ ...slide, revealValue: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

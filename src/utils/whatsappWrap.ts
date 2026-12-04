@@ -385,6 +385,30 @@ export function parseWhatsAppExport(
     subtitle: heroSubtitle,
   });
 
+  // 2. Pre-reveal Quiz (when >= 10 messages)
+  if (totalMessages >= 10) {
+    const low = Math.max(1, Math.round(totalMessages * 0.55));
+    const high = Math.round(totalMessages * 1.45);
+    slides.push({
+      id: `quiz-${now + 12}`,
+      type: 'quiz',
+      durationMs: 6500,
+      kicker: locale === 'tr' ? 'TAHMİN ET' : 'QUICK GUESS',
+      question:
+        locale === 'tr'
+          ? 'Bu sohbette toplam kaç mesaj atıldı?'
+          : 'How many total messages are in this chat?',
+      options: [
+        low.toLocaleString(numLocale),
+        totalMessages.toLocaleString(numLocale),
+        high.toLocaleString(numLocale),
+      ],
+      correctIndex: 1,
+      revealValue: `${totalMessages.toLocaleString(numLocale)} ${copy.trafficUnit}`,
+      revealNote: copy.trafficLabel,
+    });
+  }
+
   // 2. Total Messages & Tempo
   const mediaSuffix =
     mediaCount > 0

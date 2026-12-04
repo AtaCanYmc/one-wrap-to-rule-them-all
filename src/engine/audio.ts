@@ -78,6 +78,22 @@ function playTone(
   };
 }
 
+export function playQuizFeedbackSfx(correct: boolean): void {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    unlockAudioContext();
+    if (correct) {
+      playTone(ctx, 523, 659, 0.1, 'sine', 0.055);
+      playTone(ctx, 659, 880, 0.14, 'triangle', 0.055, 0.06);
+    } else {
+      playTone(ctx, 220, 160, 0.14, 'triangle', 0.05);
+    }
+  } catch {
+    // Audio support may be unavailable in the current browser context.
+  }
+}
+
 export function playTransitionSfx(slideType: Slide['type']): void {
   try {
     const ctx = getAudioContext();
