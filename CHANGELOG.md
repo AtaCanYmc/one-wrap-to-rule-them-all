@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.5.0...one-wrap-to-rule-them-all-v0.6.0) (2026-12-04)
+
+
+### Features
+
+* add interactive quiz slide with pre-reveal feedback and sound effects ([9297d3f](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/9297d3f54e56a63d4d783b99c4cb8973134fd987))
+* add support for .zip file uploads and enhance share-safe privacy features ([3c60f0c](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/3c60f0cf033c9cc51e63d75edc3f19a0c9c41f63))
+* enhance AI chat importers to support .zip files and improve share-safe privacy features ([3559d69](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/3559d69966315f88a8ceef09d6cad994c4bde416))
+* enhance slide components with improved layout, animations, and visual elements ([b13ab31](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/b13ab314a94be7d7ff3dfdef5f68eb24ab8f515c))
+* enhance slide components with improved layout, animations, and visual elements ([ce1703f](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/ce1703fa37a599bca17077122043d4b8ad9f63cc))
+* update README to reflect installation and usage instructions ([dcec014](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/dcec01434eb822f2716385c6d3810f8b1ee34956))
+
 ## [0.5.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.4.0...one-wrap-to-rule-them-all-v0.5.0) (2026-12-04)
 
 
