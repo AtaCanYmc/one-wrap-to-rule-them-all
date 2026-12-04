@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:integration": "RUN_INTEGRATION_TESTS=true vitest run src/utils/__tests__/apiIntegration.test.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },
