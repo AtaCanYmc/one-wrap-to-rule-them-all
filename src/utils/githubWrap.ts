@@ -15,6 +15,7 @@ interface GithubUser {
 interface GithubRepo {
   name: string;
   stargazers_count: number;
+  forks_count?: number;
   language: string | null;
   fork: boolean;
   pushed_at: string;
@@ -301,13 +302,21 @@ export async function fetchGithubWrap(
     const insertAt = tailIndex === -1 ? graphqlWrap.slides.length : tailIndex;
     const restSummary = restWrap.slides.find((s) => s.type === 'summary');
     const mainLangStat = restSummary?.type === 'summary' ? restSummary.stats[3] : undefined;
+    const forksStat = restSummary?.type === 'summary' ? restSummary.stats[4] : undefined;
     const mergedSlides = [
       ...graphqlWrap.slides.slice(0, insertAt),
       ...extraRestSlides,
       ...graphqlWrap.slides.slice(insertAt),
     ].map((s) =>
-      s.type === 'summary' && mainLangStat
-        ? { ...s, stats: [...s.stats.slice(0, 3), mainLangStat] }
+      s.type === 'summary'
+        ? {
+            ...s,
+            stats: [
+              ...s.stats,
+              ...(mainLangStat ? [mainLangStat] : []),
+              ...(forksStat ? [forksStat] : []),
+            ].slice(0, 6),
+          }
         : s
     );
     return WrapProjectSchema.parse({
@@ -346,6 +355,7 @@ export async function fetchGithubWrap(
   const events = eventsRes.ok ? ((await eventsRes.json()) as GithubEvent[]) : [];
 
   const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+  const totalForks = repos.reduce((sum, r) => sum + (r.forks_count || 0), 0);
   const originalCount = repos.filter((r) => !r.fork).length;
   const forkCount = repos.length - originalCount;
   const originalPct = repos.length > 0 ? Math.round((originalCount / repos.length) * 100) : 100;
@@ -476,6 +486,7 @@ export async function fetchGithubWrap(
         { label: copy.summaryStars, value: number(totalStars) },
         { label: copy.summaryFollowers, value: number(user.followers) },
         { label: copy.summaryMainLanguage, value: topLangs[0]?.[0] ?? '-' },
+        { label: 'Fork', value: number(totalForks) },
       ],
       footerNote: copy.publicApiFooter,
     },

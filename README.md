@@ -71,7 +71,7 @@ npm run preview
 | `preview` | `npm run preview` | Preview production build locally |
 | `test` | `npm test` | Run the Vitest unit tests |
 | `test-e2e` | `npm run test:e2e` | Run the Playwright responsive end-to-end tests |
-| `test-integration` | `npm run test:integration` | Run live API integration tests (uses `.env` when present) |
+| `test-integration` | `npm run test:integration` | Run live API integration tests, loading `.env` when present |
 | `clean` | `rm -rf dist node_modules/.vite` | Remove build output and Vite cache |
 | `clean-all` | `rm -rf dist node_modules` | Remove build output, Vite cache, and `node_modules` |
 
