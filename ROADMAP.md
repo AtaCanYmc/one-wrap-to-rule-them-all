@@ -32,9 +32,9 @@ This roadmap tracks upcoming work for OneWrap. Completed release history lives i
 
 ## P1 — Story Depth & Audio
 
-- [ ] **Slide-Energy-Aware Procedural Audio (`src/engine/proceduralAudio.ts`)**:
+- [x] **Slide-Energy-Aware Procedural Audio (`src/engine/proceduralAudio.ts`)**:
   - Scale Web Audio synth layers dynamically by slide energy (`hero` → `big-stat` → `persona` → `summary`) and add reveal accent sound effects.
-- [ ] **4-Letter Archetype Code & Trait Score Bars (`PersonaSlide`)**:
+- [x] **4-Letter Archetype Code & Trait Score Bars (`PersonaSlide`)**:
   - Add optional MBTI-style 4-letter personality codes and 0–100% trait progress bars to `PersonaSlideSchema` and its canvas/DOM renderers.
 
 ## P2 — Interactive Mechanics & Distribution

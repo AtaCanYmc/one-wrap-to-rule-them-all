@@ -1,4 +1,49 @@
 import { AUDIO_PRESETS, type AudioPreset, type AudioPresetId } from './audioPresets';
+import type { Slide } from '../schema/wrap.schema';
+
+export type SlideEnergyLevel = 1 | 2 | 3;
+
+export interface SlideEnergySegment {
+  startSec: number;
+  endSec: number;
+  energy: SlideEnergyLevel;
+}
+
+export function getSlideEnergy(slideType: Slide['type']): SlideEnergyLevel {
+  switch (slideType) {
+    case 'hero':
+      return 1;
+    case 'big-stat':
+    case 'top-list':
+    case 'persona':
+      return 3;
+    default:
+      return 2;
+  }
+}
+
+export function buildEnergyTimeline(
+  slides: Array<Pick<Slide, 'type' | 'durationMs'>>
+): SlideEnergySegment[] {
+  let cursor = 0;
+  return slides.map((slide) => {
+    const startSec = cursor;
+    const endSec = cursor + slide.durationMs / 1000;
+    cursor = endSec;
+    return { startSec, endSec, energy: getSlideEnergy(slide.type) };
+  });
+}
+
+function resolveEnergyAt(
+  timeline: SlideEnergySegment[] | undefined,
+  timeSec: number
+): SlideEnergyLevel {
+  if (!timeline || timeline.length === 0) return 2;
+  for (const seg of timeline) {
+    if (timeSec >= seg.startSec && timeSec < seg.endSec) return seg.energy;
+  }
+  return timeline[timeline.length - 1].energy;
+}
 
 export interface ProceduralLoopOptions {
   preset: AudioPresetId;
@@ -6,6 +51,7 @@ export interface ProceduralLoopOptions {
   durationSec: number;
   masterGain?: number;
   offsetSec?: number;
+  energyTimeline?: SlideEnergySegment[];
 }
 
 export interface ProceduralLoopHandle {
@@ -510,7 +556,15 @@ export function scheduleProceduralLoop(
       const timelineTime = nextStep * stepDuration;
       const audioTime = originTime + timelineTime;
       if (audioTime >= startTime - 1e-7) {
+        const energy = resolveEnergyAt(options.energyTimeline, timelineTime);
+        const gainScale = energy === 1 ? 0.68 : energy === 3 ? 1.15 : 1;
+        const filterScale = energy === 1 ? 0.72 : energy === 3 ? 1.25 : 1;
         for (const event of createStepEvents(preset, nextStep)) {
+          if (energy === 1 && event.noise && (event.filterHz ?? 0) > 4000) {
+            continue;
+          }
+          event.gain = Math.min(0.45, event.gain * gainScale);
+          if (event.filterHz) event.filterHz *= filterScale;
           if (timelineTime + event.durationSec > durationSec) {
             event.durationSec = durationSec - timelineTime;
           }

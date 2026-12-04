@@ -218,16 +218,48 @@ function drawSlide(ctx: Canvas2D, slide: Slide, theme: ThemeConfig, t: number) {
       ctx.font = '900 24px system-ui, -apple-system, sans-serif';
       ctx.fillText(slide.archetype.slice(0, 22), padX + 24, 599);
 
+      if (slide.code) {
+        ctx.fillStyle = theme.cardBg;
+        ctx.strokeStyle = theme.cardBorder;
+        drawRoundedRect(ctx, padX + 360, 560, 150, 60, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = '900 24px ui-monospace, monospace';
+        ctx.fillText(slide.code, padX + 388, 599);
+      }
+
       ctx.fillStyle = theme.textPrimary;
       ctx.font = '900 76px system-ui, -apple-system, sans-serif';
       const nextY = drawWrappedText(ctx, slide.title, padX, 710, maxW, 88);
 
       ctx.fillStyle = theme.textMuted;
       ctx.font = '500 34px system-ui, -apple-system, sans-serif';
-      drawWrappedText(ctx, slide.description, padX, nextY + 32, maxW, 48);
+      const descEndY = drawWrappedText(ctx, slide.description, padX, nextY + 32, maxW, 48);
+
+      let barY = Math.max(descEndY + 48, 1080);
+      if (slide.traitScores && slide.traitScores.length > 0) {
+        for (const item of slide.traitScores) {
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+          ctx.fillText(item.label, padX, barY);
+          const pctLabel = `${Math.round(item.score)}%`;
+          ctx.fillStyle = theme.accent;
+          const pctW = ctx.measureText(pctLabel).width;
+          ctx.fillText(pctLabel, SLIDE_WIDTH - padX - pctW, barY);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          drawRoundedRect(ctx, padX, barY + 14, maxW, 14, 7);
+          ctx.fill();
+          ctx.fillStyle = theme.accent;
+          drawRoundedRect(ctx, padX, barY + 14, Math.max(20, maxW * (item.score / 100)), 14, 7);
+          ctx.fill();
+          barY += 68;
+        }
+      }
 
       let chipX = padX;
-      let chipY = 1480;
+      let chipY = Math.max(1480, barY + 24);
       ctx.font = '600 26px system-ui, -apple-system, sans-serif';
       for (const trait of slide.traits) {
         const w = ctx.measureText(trait).width + 48;

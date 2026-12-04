@@ -738,15 +738,27 @@ export function parseWhatsAppExport(
     );
   }
 
+  const waCode =
+    `${nightPct >= 50 ? 'N' : 'D'}` +
+    `${avgWordsPerMsg >= 10 ? 'L' : 'R'}` +
+    `${weekendShare >= 0.35 ? 'W' : 'K'}` +
+    `${longestStreak >= 7 ? 'S' : 'F'}`;
+
   slides.push({
     id: `persona-${now + 10}`,
     type: 'persona',
     durationMs: 6500,
     kicker: copy.personaKicker,
     archetype: archetypeCopy.archetype,
+    code: waCode,
     title: archetypeCopy.title,
     description: archetypeCopy.description,
     traits,
+    traitScores: [
+      { label: locale === 'tr' ? 'Gece Enerjisi' : 'Night Energy', score: Math.min(100, Math.max(0, nightPct)) },
+      { label: locale === 'tr' ? 'Hafta Sonu' : 'Weekend Split', score: Math.min(100, Math.max(0, Math.round(weekendShare * 100))) },
+      { label: locale === 'tr' ? 'Süreklilik' : 'Consistency', score: Math.min(100, Math.max(10, Math.round((longestStreak / Math.max(activeDays, 1)) * 100))) },
+    ],
   });
 
   // 12. 6-Stat Summary Card

@@ -685,9 +685,25 @@ function buildProjectFromParsed(
       durationMs: 6500,
       kicker: t.personaKicker,
       archetype: persona,
+      code:
+        `${metrics.nighttimePercent >= 50 ? 'N' : 'D'}` +
+        `${metrics.topics.some((tp) => ['Coding', 'Debugging', 'Python', 'JavaScript', 'TypeScript'].includes(tp.label)) ? 'B' : 'E'}` +
+        `${metrics.receipts.please + metrics.receipts.thanks >= 2 ? 'P' : 'C'}` +
+        `${metrics.longestStreak >= 5 ? 'S' : 'M'}`,
       title: persona,
       description: format(t.personaDescription, { longestThread: metrics.longestThread }),
       traits: [t.traitCurious, t.traitConsistent, t.traitAnalytical],
+      traitScores: [
+        { label: locale === 'tr' ? 'Gece Odağı' : 'Night Focus', score: metrics.nighttimePercent },
+        {
+          label: locale === 'tr' ? 'Soru Yoğunluğu' : 'Curiosity',
+          score: Math.min(100, Math.round((metrics.receipts.questions / Math.max(metrics.userMessages, 1)) * 100)),
+        },
+        {
+          label: locale === 'tr' ? 'Nezaket' : 'Politeness',
+          score: Math.min(100, Math.round(((metrics.receipts.please + metrics.receipts.thanks) / Math.max(metrics.userMessages, 1)) * 100)),
+        },
+      ],
     },
     {
       id: `ai-chat-summary-${now + 10}`,

@@ -56,7 +56,13 @@ export function StoryPlayer() {
 
   useEffect(() => {
     if (soundEnabled && isPlaying && soundtrackPreset) {
-      startProceduralSoundtrack(project.themeId, project.soundPreset, totalDurationSec, elapsedMs / 1000);
+      startProceduralSoundtrack(
+        project.themeId,
+        project.soundPreset,
+        totalDurationSec,
+        elapsedMs / 1000,
+        project.slides
+      );
     } else {
       stopProceduralSoundtrack();
     }

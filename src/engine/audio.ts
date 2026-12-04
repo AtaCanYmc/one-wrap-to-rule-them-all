@@ -1,6 +1,6 @@
 import type { SoundPreset, ThemeId, Slide } from '../schema/wrap.schema';
 import { resolveAudioPreset } from './audioPresets';
-import { scheduleProceduralLoop, type ProceduralLoopHandle } from './proceduralAudio';
+import { buildEnergyTimeline, scheduleProceduralLoop, type ProceduralLoopHandle } from './proceduralAudio';
 
 let audioCtx: AudioContext | null = null;
 let activeLoop: ProceduralLoopHandle | null = null;
@@ -90,6 +90,16 @@ export function playTransitionSfx(slideType: Slide['type']): void {
         break;
       case 'big-stat':
         playTone(ctx, 130, 65, 0.16, 'triangle', 0.08);
+        playTone(ctx, 520, 780, 0.12, 'sine', 0.045, 0.04);
+        break;
+      case 'top-list':
+        playTone(ctx, 392, 523, 0.09, 'triangle', 0.045);
+        playTone(ctx, 523, 659, 0.11, 'sine', 0.04, 0.06);
+        break;
+      case 'persona':
+        playTone(ctx, 330, 440, 0.12, 'triangle', 0.05);
+        playTone(ctx, 440, 554, 0.13, 'sine', 0.05, 0.05);
+        playTone(ctx, 659, 880, 0.16, 'sine', 0.04, 0.1);
         break;
       case 'comparison':
         playTone(ctx, 320, 480, 0.09, 'sine', 0.05);
@@ -98,6 +108,7 @@ export function playTransitionSfx(slideType: Slide['type']): void {
       case 'summary':
         playTone(ctx, 440, 554, 0.14, 'triangle', 0.05);
         playTone(ctx, 554, 659, 0.16, 'triangle', 0.05, 0.05);
+        playTone(ctx, 659, 880, 0.2, 'sine', 0.04, 0.11);
         break;
       default:
         playTone(ctx, 360, 520, 0.1, 'sine', 0.045);
@@ -112,7 +123,8 @@ export function startProceduralSoundtrack(
   themeId: ThemeId,
   soundPreset: SoundPreset | undefined,
   durationSec: number,
-  elapsedSec: number
+  elapsedSec: number,
+  slides?: Slide[]
 ): void {
   stopProceduralSoundtrack();
   const ctx = getAudioContext();
@@ -124,6 +136,7 @@ export function startProceduralSoundtrack(
     startTimeSec: ctx.currentTime + 0.04,
     durationSec,
     offsetSec: elapsedSec,
+    energyTimeline: slides ? buildEnergyTimeline(slides) : undefined,
   });
 }
 

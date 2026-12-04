@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getBeatPulseAt, resolveAudioPreset } from '../audio';
 import { AUDIO_PRESETS } from '../audioPresets';
-import { scheduleProceduralLoop } from '../proceduralAudio';
+import { buildEnergyTimeline, getSlideEnergy, scheduleProceduralLoop } from '../proceduralAudio';
 import { renderExportAudioPcm } from '../exportAudio';
 import {
   ThemeIdSchema,
@@ -230,5 +230,38 @@ describe('procedural background audio', () => {
     expect(audio?.left.length).toBe(240_000);
     expect(context?.sources.length).toBeGreaterThan(0);
     expect(context?.compressor.connect).toHaveBeenCalledWith(context.destination);
+  });
+
+  it('maps slide types to energy levels and scales procedural voices along an energy timeline', () => {
+    expect(getSlideEnergy('hero')).toBe(1);
+    expect(getSlideEnergy('comparison')).toBe(2);
+    expect(getSlideEnergy('persona')).toBe(3);
+
+    const timeline = buildEnergyTimeline([
+      { type: 'hero', durationMs: 2000 },
+      { type: 'persona', durationMs: 2000 },
+    ]);
+    expect(timeline).toEqual([
+      { startSec: 0, endSec: 2, energy: 1 },
+      { startSec: 2, endSec: 4, energy: 3 },
+    ]);
+
+    const ctxLow = new FakeOfflineAudioContext(2, 48_000 * 2, 48_000);
+    scheduleProceduralLoop(ctxLow as unknown as AudioContext, ctxLow.destination as unknown as AudioNode, {
+      preset: 'acid-pulse',
+      startTimeSec: 0,
+      durationSec: 2,
+      energyTimeline: [{ startSec: 0, endSec: 2, energy: 1 }],
+    });
+
+    const ctxHigh = new FakeOfflineAudioContext(2, 48_000 * 2, 48_000);
+    scheduleProceduralLoop(ctxHigh as unknown as AudioContext, ctxHigh.destination as unknown as AudioNode, {
+      preset: 'acid-pulse',
+      startTimeSec: 0,
+      durationSec: 2,
+      energyTimeline: [{ startSec: 0, endSec: 2, energy: 3 }],
+    });
+
+    expect(ctxHigh.sources.length).toBeGreaterThan(ctxLow.sources.length);
   });
 });

@@ -1,6 +1,6 @@
 import type { Slide, WrapProject } from '../schema/wrap.schema';
 import { resolveAudioPreset } from './audioPresets';
-import { scheduleProceduralLoop } from './proceduralAudio';
+import { buildEnergyTimeline, scheduleProceduralLoop } from './proceduralAudio';
 
 export type ExportAudioMode = 'none' | 'sfx' | 'file';
 
@@ -103,6 +103,7 @@ export async function renderExportAudioPcm(
         preset: preset.id,
         startTimeSec: 0,
         durationSec: totalSec,
+        energyTimeline: buildEnergyTimeline(project.slides),
       });
     }
     let offsetSec = 0;

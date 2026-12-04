@@ -88,12 +88,19 @@ export const TopListSlideSchema = BaseSlideSchema.extend({
   items: z.array(TopListItemSchema).min(1).max(5),
 });
 
+export const PersonaTraitScoreSchema = z.object({
+  label: z.string().min(1).max(32),
+  score: z.number().finite().min(0).max(100),
+});
+
 export const PersonaSlideSchema = BaseSlideSchema.extend({
   type: z.literal('persona'),
   archetype: z.string().min(1).max(80),
+  code: z.string().regex(/^[A-Z0-9]{2,6}$/).optional(),
   title: z.string().min(1).max(160),
   description: z.string().min(1).max(400),
   traits: z.array(z.string().min(1).max(40)).min(1).max(6),
+  traitScores: z.array(PersonaTraitScoreSchema).min(1).max(4).optional(),
 });
 
 export const SummaryStatSchema = z.object({
