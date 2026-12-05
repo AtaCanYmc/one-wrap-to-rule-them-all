@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://onewrap.app/sitemap.xml
+Sitemap: https://atacanymc.github.io/one-wrap-to-rule-them-all/sitemap.xml

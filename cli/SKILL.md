@@ -14,5 +14,5 @@ npx onewrap
 ## Options
 
 - `--year 2026`: Filter sessions by year.
-- `--url https://onewrap.app/`: Override the target OneWrap instance URL (e.g., `http://localhost:5173/`).
+- `--url https://atacanymc.github.io/one-wrap-to-rule-them-all/`: Override the target OneWrap instance URL (e.g., `http://localhost:5173/`).
 - `--no-open`: Print the `#wrap=` URL to stdout without opening the browser.

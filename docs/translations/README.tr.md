@@ -10,7 +10,7 @@
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)
 
-**Diller:** [English](../../README.md) | Türkçe
+**Canlı Demo:** [atacanymc.github.io/one-wrap-to-rule-them-all](https://atacanymc.github.io/one-wrap-to-rule-them-all/) · **Diller:** [English](../../README.md) | Türkçe
 
 **Tanıtım Videosu:** [YouTube'da İzle](https://youtu.be/94YSZx--yq4)
 

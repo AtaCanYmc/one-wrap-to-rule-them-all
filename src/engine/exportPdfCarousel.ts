@@ -138,7 +138,7 @@ export async function exportProjectToLinkedInPdf(
   const offsetX = Math.round((PDF_WIDTH - drawW) / 2);
 
   const qrTarget =
-    shareUrl.length <= 260 ? shareUrl : shareUrl.split('#')[0] || 'https://onewrap.app/';
+    shareUrl.length <= 260 ? shareUrl : shareUrl.split('#')[0] || 'https://atacanymc.github.io/one-wrap-to-rule-them-all/';
 
   const pages: PdfJpegPage[] = [];
   for (let i = 0; i < project.slides.length; i++) {

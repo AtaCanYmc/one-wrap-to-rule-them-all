@@ -1,0 +1,56 @@
+name: Publish onewrap-cli to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run npm pack --dry-run instead of publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install root dependencies for CLI tests
+        run: npm ci
+
+      - name: Run CLI scanner tests
+        run: npx vitest run src/utils/__tests__/cliScanner.test.ts
+
+      - name: Check if version is already on npm
+        id: check
+        working-directory: packages/onewrap-cli
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "onewrap-cli@${VERSION}" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "onewrap-cli@${VERSION} is already published."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dry-run package
+        if: steps.check.outputs.skip != 'true' && inputs.dry_run == true
+        working-directory: packages/onewrap-cli
+        run: npm pack --dry-run
+
+      - name: Publish to npm with provenance
+        if: steps.check.outputs.skip != 'true' && inputs.dry_run != true
+        working-directory: packages/onewrap-cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance

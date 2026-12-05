@@ -19,7 +19,7 @@ Usage:
 
 Options:
   --year <YYYY>   Filter sessions by year (default: current year)
-  --url <origin>  Target OneWrap URL (default: https://onewrap.app/)
+  --url <origin>  Target OneWrap URL (default: https://atacanymc.github.io/one-wrap-to-rule-them-all/)
   --dir <path>    Scan a custom directory of .jsonl files
   --out <file>    Write the generated WrapProject JSON to a file
   --share-safe    Omit project folder names from generated slides
@@ -34,7 +34,7 @@ const getArg = (name, fallback) => {
 };
 
 const YEAR = Number(getArg('year', new Date().getFullYear()));
-const BASE_URL = String(getArg('url', 'https://onewrap.app/')).replace(/#.*$/, '');
+const BASE_URL = String(getArg('url', 'https://atacanymc.github.io/one-wrap-to-rule-them-all/')).replace(/#.*$/, '');
 const CUSTOM_DIR = getArg('dir', null);
 const OUT_FILE = getArg('out', null);
 const SHARE_SAFE = args.includes('--share-safe');

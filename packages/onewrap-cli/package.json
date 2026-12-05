@@ -4,6 +4,12 @@
   "description": "Scan local Claude Code and Codex session logs offline and open a 9:16 OneWrap story in your browser.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/AtaCanYmc/one-wrap-to-rule-them-all#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AtaCanYmc/one-wrap-to-rule-them-all.git",
+    "directory": "packages/onewrap-cli"
+  },
   "engines": {
     "node": ">=18"
   },

@@ -14,7 +14,7 @@ npx onewrap-cli
 ## Options
 
 - `--year 2026`: Filter sessions by year.
-- `--url https://onewrap.app/`: Override the target OneWrap instance URL.
+- `--url https://atacanymc.github.io/one-wrap-to-rule-them-all/`: Override the target OneWrap instance URL.
 - `--dir <path>`: Scan a custom directory of `.jsonl` files.
 - `--out <file.json>`: Save the generated `WrapProject` JSON to disk.
 - `--share-safe`: Omit project folder names from generated slides.
