@@ -153,10 +153,10 @@ export function SummarySlide({ slide, theme, locale = 'tr', shareSafe = false }:
   };
 
   return (
-    <div className="flex h-full flex-col justify-between px-6 pt-20 pb-6">
+    <div className="flex h-full flex-col justify-between px-6 pt-16 pb-5">
       <div
         ref={cardRef}
-        className="my-auto flex flex-col justify-between rounded-3xl border p-6 shadow-2xl"
+        className="my-auto flex flex-col justify-between rounded-3xl border p-5 shadow-2xl"
         style={{
           backgroundColor: cardColors.bg,
           backgroundImage: `radial-gradient(circle at 0% 0%, ${cardColors.mesh0}33, transparent 55%), radial-gradient(circle at 100% 100%, ${cardColors.mesh1}33, transparent 55%)`,
@@ -183,27 +183,27 @@ export function SummarySlide({ slide, theme, locale = 'tr', shareSafe = false }:
           </p>
         </div>
 
-        <div className="my-5 grid grid-cols-2 gap-3">
+        <div className="my-3.5 grid grid-cols-2 gap-2.5">
           {displaySlide.stats.map((stat, idx) => (
             <motion.div
               key={stat.label}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 + idx * 0.06 }}
-              className="rounded-2xl border p-3.5"
+              className="min-w-0 rounded-2xl border p-2.5"
               style={{
                 backgroundColor: cardColors.tileBg,
                 borderColor: cardColors.border,
               }}
             >
               <div
-                className="text-[11px] font-medium"
+                className="truncate text-[11px] font-medium"
                 style={{ color: cardColors.textMuted }}
               >
                 {stat.label}
               </div>
               <div
-                className={`mt-1 text-lg font-black ${theme.fontDisplay}`}
+                className={`mt-0.5 truncate text-base font-black sm:text-lg ${theme.fontDisplay}`}
                 style={{ color: cardColors.textPrimary }}
               >
                 {stat.value}

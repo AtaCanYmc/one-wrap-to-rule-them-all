@@ -24,7 +24,6 @@ export function HeroSlide({ slide, theme, locale = 'tr' }: Props) {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
-        className="flex items-center justify-between gap-2"
       >
         {slide.kicker && (
           <span
@@ -34,18 +33,19 @@ export function HeroSlide({ slide, theme, locale = 'tr' }: Props) {
             {slide.kicker}
           </span>
         )}
+      </motion.div>
+
+      <div className="my-auto space-y-4">
         <motion.span
           initial={{ opacity: 0, scale: 0.75, rotate: -4 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider shadow-sm"
+          className="inline-block rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider shadow-sm"
           style={{ backgroundColor: theme.accent, color: theme.accentText }}
         >
           {slide.badge}
         </motion.span>
-      </motion.div>
 
-      <div className="my-auto space-y-5">
         <motion.h1
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
