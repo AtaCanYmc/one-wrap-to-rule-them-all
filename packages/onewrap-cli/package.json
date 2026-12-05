@@ -1,0 +1,29 @@
+{
+  "name": "onewrap-cli",
+  "version": "0.1.0",
+  "description": "Scan local Claude Code and Codex session logs offline and open a 9:16 OneWrap story in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "onewrap": "./bin/onewrap.mjs",
+    "onewrap-cli": "./bin/onewrap.mjs"
+  },
+  "files": [
+    "bin/",
+    "SKILL.md",
+    "README.md"
+  ],
+  "keywords": [
+    "onewrap",
+    "claude-code",
+    "codex",
+    "wrapped",
+    "cli"
+  ],
+  "dependencies": {
+    "lz-string": "^1.5.0"
+  }
+}

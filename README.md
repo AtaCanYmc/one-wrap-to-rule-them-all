@@ -115,21 +115,21 @@ npm run preview
    - Export `1080×1920` 60fps MP4 (or WebM fallback), **LinkedIn 4:5 PDF (QR)** carousel, batch PNG ZIP, `1200×630` OG card, `.onewrap.json` template pack, or `#wrap=` share link.
    - On the final summary slide, switch between 4 quick card palettes (`Theme`, `Obsidian`, `Sunset`, `Ivory`) or share the PNG directly on mobile via `navigator.share`.
 
-### Local Agent CLI (`onewrap`)
+### Local Agent CLI (`npx onewrap-cli`)
 
-Scan local Claude Code (`~/.claude/projects/**/*.jsonl`) and Codex (`~/.codex/sessions/**/*.jsonl`) logs offline and open the generated wrap directly in OneWrap:
+Scan local Claude Code (`~/.claude/projects/**/*.jsonl`) and Codex (`~/.codex/sessions/**/*.jsonl`) logs offline with parallel worker threads (extracting tools, languages, workspaces, streaks, 7×24 heatmaps, and receipts) and open the generated wrap directly in OneWrap:
 
 ```bash
-node cli/onewrap-cli.mjs
+npx onewrap-cli
 ```
 
 Options:
 
 ```bash
-node cli/onewrap-cli.mjs --year 2026 --url http://localhost:5173/ --no-open
+npx onewrap-cli --year 2026 --share-safe --url http://localhost:5173/ --no-open
 ```
 
-To install as an agent skill, copy [cli/SKILL.md](cli/SKILL.md) into your skills directory.
+To install as an agent skill, copy [packages/onewrap-cli/SKILL.md](packages/onewrap-cli/SKILL.md) into your skills directory.
 
 ### Makefile Targets
 

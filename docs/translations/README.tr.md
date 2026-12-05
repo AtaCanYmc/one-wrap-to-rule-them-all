@@ -101,13 +101,13 @@ npm run preview
    - `1080×1920` 60fps MP4 (veya WebM), **QR kodlu LinkedIn 4:5 PDF**, PNG ZIP, `1200×630` OG kartı, `.onewrap.json` şablon paketi veya `#wrap=` bağlantısı üretin.
    - Kapanış kartında 4 hızlı palet (`Theme`, `Obsidian`, `Sunset`, `Ivory`) arasında geçiş yapın veya mobilde `navigator.share` ile doğrudan paylaşın.
 
-### Yerel Ajan CLI (`onewrap`)
+### Yerel Ajan CLI (`npx onewrap-cli`)
 
-Yerel Claude Code (`~/.claude/projects/**/*.jsonl`) ve Codex (`~/.codex/sessions/**/*.jsonl`) günlüklerini çevrimdışı tarayıp doğrudan `#wrap=` bağlantısı açmak için:
+Yerel Claude Code (`~/.claude/projects/**/*.jsonl`) ve Codex (`~/.codex/sessions/**/*.jsonl`) günlüklerini paralel worker'larla çevrimdışı tarayıp (araçlar, diller, projeler, seri, 7×24 ısı haritası ve fişler) doğrudan `#wrap=` bağlantısı açmak için:
 
 ```bash
-node cli/onewrap-cli.mjs
-node cli/onewrap-cli.mjs --year 2026 --url http://localhost:5173/ --no-open
+npx onewrap-cli
+npx onewrap-cli --year 2026 --share-safe --url http://localhost:5173/ --no-open
 ```
 
 ## Veri Kaynakları
