@@ -22,6 +22,7 @@ OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket veril
 
 ## İçindekiler
 
+- [Hikâye Slaytları](#hikâye-slaytları)
 - [Arayüz](#arayüz)
 - [Mimari](#mimari)
 - [Kurulum](#kurulum)
@@ -30,6 +31,17 @@ OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket veril
 - [Proje Yapısı](#proje-yapısı)
 - [Temalar ve Slayt Türleri](#temalar-ve-slayt-türleri)
 - [Doğrulama](#doğrulama)
+
+## Hikâye Slaytları
+
+Farklı OneWrap temalarıyla üretilen 9:16 hikâye sahneleri:
+
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="../screenshots/slides/slide-hero.png" width="180" alt="Hero slaytı"> | <img src="../screenshots/slides/slide-quiz.png" width="180" alt="İnteraktif tahmin slaytı"> | <img src="../screenshots/slides/slide-big-stat.png" width="180" alt="Büyük istatistik slaytı"> | <img src="../screenshots/slides/slide-heatmap.png" width="180" alt="7x24 ısı haritası slaytı"> |
+| Giriş (Hero) | İnteraktif Tahmin | Büyük İstatistik | 7×24 Isı Haritası |
+| <img src="../screenshots/slides/slide-comparison.png" width="180" alt="Karşılaştırma slaytı"> | <img src="../screenshots/slides/slide-top-list.png" width="180" alt="Sıralama listesi slaytı"> | <img src="../screenshots/slides/slide-persona.png" width="180" alt="4 harfli arketip slaytı"> | <img src="../screenshots/slides/slide-summary.png" width="180" alt="Özet karnesi slaytı"> |
+| Karşılaştırma | Sıralama Listesi | Arketip ve Kod | Özet Kartı |
 
 ## Arayüz
 

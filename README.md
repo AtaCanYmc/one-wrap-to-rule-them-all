@@ -22,6 +22,7 @@ OneWrap turns exported files and public profile or package data into 9:16 story 
 
 ## Table of Contents
 
+- [Story Slides](#story-slides)
 - [Interface](#interface)
 - [Architecture](#architecture)
 - [Installation](#installation)
@@ -33,6 +34,17 @@ OneWrap turns exported files and public profile or package data into 9:16 story 
 - [Player Controls](#player-controls)
 - [Technical FAQ](#technical-faq)
 - [Verification](#verification)
+
+## Story Slides
+
+Eight 9:16 scene archetypes rendered across OneWrap's built-in themes:
+
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/slides/slide-hero.png" width="180" alt="Hero slide"> | <img src="docs/screenshots/slides/slide-quiz.png" width="180" alt="Interactive quiz slide"> | <img src="docs/screenshots/slides/slide-big-stat.png" width="180" alt="Big stat slide"> | <img src="docs/screenshots/slides/slide-heatmap.png" width="180" alt="7x24 weekly heatmap slide"> |
+| Hero | Interactive Quiz | Big Stat | 7×24 Heatmap |
+| <img src="docs/screenshots/slides/slide-comparison.png" width="180" alt="Comparison slide"> | <img src="docs/screenshots/slides/slide-top-list.png" width="180" alt="Top list slide"> | <img src="docs/screenshots/slides/slide-persona.png" width="180" alt="Persona slide with 4-letter code"> | <img src="docs/screenshots/slides/slide-summary.png" width="180" alt="Summary scorecard slide"> |
+| Comparison | Top List | Persona & Code | Summary Card |
 
 ## Interface
 
