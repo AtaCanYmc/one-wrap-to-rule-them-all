@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug in OneWrap Studio, importers, exports, or onewrap-cli.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please **do not** paste private chat logs, personal `.csv`/`.json` exports, or API tokens. Share minimal anonymized examples instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Story Player & Scenes
+        - Data Importer (WhatsApp / AI Chat / CSV / API)
+        - Export (MP4 / WebM / PNG / LinkedIn PDF / Share URL)
+        - Quick Editor & Drafts
+        - onewrap-cli
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser / OS / Node Version
+      placeholder: e.g. Chrome 131 on macOS 15, or Node 22.11

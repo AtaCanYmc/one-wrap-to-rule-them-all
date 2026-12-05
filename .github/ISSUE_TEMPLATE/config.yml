@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & Show and Tell (Discussions)
+    url: https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/discussions
+    about: Ask questions, share your #wrap= links, or discuss ideas in GitHub Discussions.
+  - name: Security Vulnerability
+    url: https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/blob/main/SECURITY.md
+    about: Please report security issues privately using SECURITY.md guidelines.

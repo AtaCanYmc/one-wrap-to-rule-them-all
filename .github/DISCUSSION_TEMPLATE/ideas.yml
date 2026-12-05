@@ -1,0 +1,10 @@
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea
+      placeholder: What would make OneWrap better?
+    validations:
+      required: true

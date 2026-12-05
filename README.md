@@ -14,11 +14,9 @@
 
 **Launch Video:** [Watch on YouTube](https://youtu.be/94YSZx--yq4)
 
-![Your Data Wrapped](docs/screenshots/your-data-wrapped.jpg)
+![Your Data Wrapped](/Users/atacan/WebstormProjects/one-wrap-to-rule-them-all/docs/screenshots/social-preview.png)
 
 OneWrap turns exported files and public profile or package data into 9:16 story recaps. It validates projects with Zod and shares them in compressed `#wrap=` URL fragments. File imports run in the browser; public-source connectors request data directly from their providers.
-
-![OneWrap Studio — 9:16 Story Preview and Quick Editor](docs/screenshots/studio-slides.png)
 
 ## Table of Contents
 

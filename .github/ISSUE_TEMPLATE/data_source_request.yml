@@ -1,0 +1,29 @@
+name: Data Source Request
+description: Request support for a new public API or local file export format.
+title: "[Source]: "
+labels: ["enhancement", "data-source"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source Name
+      placeholder: e.g. Apple Music, Notion, Linear, Trakt
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Data Access Type
+      options:
+        - Local file export (.csv / .json / .xml / .zip)
+        - Public unauthenticated API
+        - Optional user-provided token / OAuth
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Anonymized Sample Structure & Suggested Slides
+      placeholder: Describe the available fields and what slides would make a great wrap.
+    validations:
+      required: true

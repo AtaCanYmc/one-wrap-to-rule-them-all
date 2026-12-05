@@ -1,0 +1,18 @@
+title: "Show & Tell: "
+labels: ["show-and-tell"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a wrap you created with OneWrap! You can paste a `#wrap=` link (use **Share-Safe Privacy** if needed), attach a 1080×1920 PNG card, or drop a LinkedIn 4:5 PDF.
+  - type: textarea
+    id: showcase
+    attributes:
+      label: Your Wrap / Link / Screenshot
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Data Source & Theme Used
+      placeholder: e.g. GitHub + Acid 2027, or WhatsApp + Vapor Sunset
