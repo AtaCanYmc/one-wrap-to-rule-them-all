@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.7.0...one-wrap-to-rule-them-all-v0.8.0) (2026-12-06)
+
+
+### Features
+
+* add issue templates for bug reports, data source requests, feature requests, and show & tell ([0a8ad0d](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/0a8ad0daa7c45561028fc0d6b294b64d6f831b13))
+* update URLs to point to new GitHub Pages site and add onewrap-cli package to manifest ([68bdf97](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/68bdf97a6492b7ed80ff7b85e846f6bdada85a99))
+* upgrade npm for OIDC Trusted Publishing and update publish step ([63f08b7](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/63f08b7efad3ee6c77cf071cd014b458463d09ce))
+
+
+### Bug Fixes
+
+* update image path in README for social preview screenshot ([e7630d7](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/e7630d755caedb55d1051fb03cab12ef8398245f))
+
 ## [0.7.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.6.0...one-wrap-to-rule-them-all-v0.7.0) (2026-12-05)
 
 
