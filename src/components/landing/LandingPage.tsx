@@ -407,6 +407,23 @@ export function LandingPage() {
                 <span>{copy.openEditor}</span>
               </button>
             </div>
+
+            <div className="mt-5">
+              <a
+                href="https://www.producthunt.com/products/onewrap?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-onewrap"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block max-w-full"
+              >
+                <img
+                  alt="OneWrap - Turn GitHub, WhatsApp & AI logs into 9:16 MP4s in browser | Product Hunt"
+                  width={250}
+                  height={54}
+                  src={`https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346262&theme=${colorMode === 'light' ? 'light' : 'dark'}&t=1796574569845`}
+                  className="h-auto max-w-full"
+                />
+              </a>
+            </div>
           </div>
 
           {/* Right: Real 9:16 Slide Visual Fan */}

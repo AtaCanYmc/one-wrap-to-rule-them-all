@@ -14,6 +14,8 @@
 
 **Tanıtım Videosu:** [YouTube'da İzle](https://youtu.be/94YSZx--yq4)
 
+<a href="https://www.producthunt.com/products/onewrap?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-onewrap" target="_blank" rel="noopener noreferrer"><img alt="OneWrap - Turn GitHub, WhatsApp &amp; AI logs into 9:16 MP4s in browser | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346262&amp;theme=neutral&amp;t=1796574569845"></a>
+
 ![Your Data Wrapped](../screenshots/your-data-wrapped.jpg)
 
 OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket verilerinden 9:16 hikaye özetleri üretir. Projeler Zod ile doğrulanır ve sıkıştırılmış `#wrap=` URL parçasında paylaşılır. Dosyalar tarayıcıda işlenir; herkese açık kaynak bağlantıları sağlayıcılarına doğrudan istek gönderir.
