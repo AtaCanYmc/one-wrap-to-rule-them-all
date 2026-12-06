@@ -7,10 +7,29 @@
   --surface-canvas: #08080c;
   --surface-chrome: #0d0d14;
   --surface-panel: #101018;
+  --surface-subtle: rgba(255, 255, 255, 0.05);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --text-primary: #f4f4f6;
+  --text-muted: #9898a6;
+  --accent-text: #c4ff3d;
   --accent-primary: #c4ff3d;
   --scrollbar-thumb: #6f7386;
   --scrollbar-track: #101018;
   accent-color: var(--accent-primary);
+}
+
+:root[data-color-mode='light'] {
+  color-scheme: light;
+  --surface-canvas: #f6f6f3;
+  --surface-chrome: #ffffff;
+  --surface-panel: #ffffff;
+  --surface-subtle: rgba(17, 17, 22, 0.05);
+  --border-subtle: rgba(17, 17, 22, 0.12);
+  --text-primary: #111116;
+  --text-muted: #52525b;
+  --accent-text: #3f6212;
+  --scrollbar-thumb: #a1a1aa;
+  --scrollbar-track: #e4e4e7;
 }
 
 @layer base {
@@ -28,6 +47,8 @@
 
   body {
     font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -227,11 +248,11 @@ dialog::backdrop {
 .ui-select {
   appearance: none;
   -webkit-appearance: none;
-  color-scheme: dark;
+  color-scheme: inherit;
   padding-right: 2rem;
   background-color: var(--surface-panel);
-  color: #f4f4f5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color: var(--text-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
   background-size: 14px 14px;
@@ -250,8 +271,8 @@ dialog::backdrop {
 
   .ui-select::picker(select) {
     background-color: var(--surface-panel);
-    color: #f4f4f5;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
     border-radius: 0.75rem;
     padding: 0.25rem;
   }
@@ -261,4 +282,56 @@ dialog::backdrop {
   opacity: 0.09;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-color-mode='light'] .studio-chrome {
+  background-color: #ffffff !important;
+  color: #111116 !important;
+  border-color: rgba(17, 17, 22, 0.12) !important;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-white, .text-zinc-100, .text-zinc-200) {
+  color: #111116;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-zinc-300, .text-zinc-400, .text-zinc-500) {
+  color: #52525b;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.bg-white\/5, .bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .bg-black\/30, .bg-black\/40, .bg-black\/50, .bg-zinc-900) {
+  background-color: #f4f4f5;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.border-white\/10, .border-white\/15, .border-white\/\[0\.08\]) {
+  border-color: rgba(17, 17, 22, 0.12);
+}
+
+:root[data-color-mode='light'] .studio-chrome .text-lime-300,
+:root[data-color-mode='light'] .studio-chrome .text-lime-200 {
+  color: #3f6212;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-rose-200, .text-rose-300, .text-pink-200, .text-pink-300) {
+  color: #9f1239;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-amber-200, .text-amber-300, .text-yellow-200, .text-orange-200, .text-orange-300) {
+  color: #92400e;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-sky-200, .text-sky-300, .text-cyan-200, .text-blue-200) {
+  color: #075985;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-emerald-200, .text-emerald-300) {
+  color: #065f46;
+}
+
+:root[data-color-mode='light'] .studio-chrome :is(.text-violet-200, .text-violet-300, .text-purple-200) {
+  color: #5b21b6;
+}
+
+:root[data-color-mode='light'] .studio-chrome .bg-lime-300 {
+  background-color: #c4ff3d;
+  color: #111116;
 }

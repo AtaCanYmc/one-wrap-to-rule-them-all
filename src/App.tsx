@@ -97,7 +97,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col bg-[#08080c] text-white lg:h-dvh lg:overflow-hidden">
+      <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)] text-[var(--text-primary)] lg:h-dvh lg:overflow-hidden">
         {(urlImportState.loading || urlImportState.error) && (
           <div className="fixed top-14 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/15 bg-zinc-900/95 px-4 py-1.5 text-xs text-zinc-200 shadow-lg backdrop-blur">
             {urlImportState.loading ? (

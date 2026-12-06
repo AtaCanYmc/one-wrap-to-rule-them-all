@@ -1141,7 +1141,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
         <aside
           aria-labelledby="quick-editor-title"
           data-testid="desktop-editor-panel"
-          className="flex h-full min-h-0 w-[28rem] max-w-[46vw] shrink-0 flex-col border-l border-white/[0.08] bg-[#0c0c12] p-5 text-white xl:w-[32rem]"
+          className="studio-chrome flex h-full min-h-0 w-[28rem] max-w-[46vw] shrink-0 flex-col border-l border-white/[0.08] bg-[#0c0c12] p-5 text-white xl:w-[32rem]"
         >
           {editorContent}
         </aside>
@@ -1158,7 +1158,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
           {...({ closedby: 'any' } as Record<string, string>)}
           className="quick-editor-dialog"
         >
-          <div className="flex h-full min-h-0 w-full flex-col border-l border-white/10 bg-[#101018] p-4 text-white shadow-2xl sm:p-5">
+          <div className="studio-chrome flex h-full min-h-0 w-full flex-col border-l border-white/10 bg-[#101018] p-4 text-white shadow-2xl sm:p-5">
             {editorContent}
           </div>
         </dialog>

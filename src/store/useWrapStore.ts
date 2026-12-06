@@ -9,6 +9,31 @@ const MAX_HISTORY = 20;
 
 export type SafeZoneMode = 'off' | 'universal' | 'reels' | 'tiktok' | 'shorts';
 export type AppView = 'landing' | 'studio';
+export type ColorMode = 'dark' | 'light';
+
+export function detectInitialColorMode(): ColorMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = window.localStorage.getItem('onewrap.colorMode');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'dark';
+}
+
+function applyColorMode(mode: ColorMode) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.colorMode = mode;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', mode === 'light' ? '#f6f6f3' : '#0a0a0f');
+  try {
+    window.localStorage.setItem('onewrap.colorMode', mode);
+  } catch {
+    // Ignore storage access errors
+  }
+}
 
 export function detectInitialView(
   hash: string = typeof window !== 'undefined' ? window.location.hash : '',
@@ -59,8 +84,11 @@ interface WrapState {
   safeZoneMode: SafeZoneMode;
   shareSafeMode: boolean;
   activeView: AppView;
+  colorMode: ColorMode;
 
   setActiveView: (view: AppView) => void;
+  setColorMode: (mode: ColorMode) => void;
+  toggleColorMode: () => void;
 
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   mergeIncomingProject: (incoming: WrapProject, sourceLabel: string, mode?: FusionMode) => void;
@@ -122,7 +150,17 @@ function pushFusionSourceHistory(past: string[][], current: string[]): string[][
 
 export const useWrapStore = create<WrapState>((set, get) => ({
   activeView: typeof window === 'undefined' ? 'studio' : detectInitialView(),
+  colorMode: detectInitialColorMode(),
   setActiveView: (activeView) => set({ activeView }),
+  setColorMode: (colorMode) => {
+    applyColorMode(colorMode);
+    set({ colorMode });
+  },
+  toggleColorMode: () => {
+    const next: ColorMode = get().colorMode === 'dark' ? 'light' : 'dark';
+    applyColorMode(next);
+    set({ colorMode: next });
+  },
   project: getInitialProject(),
   past: [],
   future: [],

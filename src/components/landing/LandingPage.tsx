@@ -6,8 +6,10 @@ import {
   FileUp,
   Github,
   Loader2,
+  Moon,
   Play,
   SlidersHorizontal,
+  Sun,
   Terminal,
 } from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
@@ -66,8 +68,17 @@ const SAMPLE_THUMBS = [
 ];
 
 export function LandingPage() {
-  const { project, locale, setLocale, setProject, selectSample, setActiveView, setEditorOpen } =
-    useWrapStore();
+  const {
+    project,
+    locale,
+    colorMode,
+    setLocale,
+    toggleColorMode,
+    setProject,
+    selectSample,
+    setActiveView,
+    setEditorOpen,
+  } = useWrapStore();
   const copy = getLandingCopy(locale);
   const currentYear = new Date().getFullYear();
 
@@ -149,26 +160,38 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#08080c] text-white">
+    <div className="min-h-dvh bg-[var(--surface-canvas)] text-[var(--text-primary)]">
       {/* Top Navigation */}
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <img src="icon.svg" alt="OneWrap" width={32} height={32} className="h-8 w-8 shrink-0 rounded-xl" />
-          <span className="whitespace-nowrap text-base font-extrabold tracking-tight text-white">OneWrap</span>
-          <span className="hidden rounded-md border border-lime-300/30 bg-lime-300/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-lime-300 sm:inline-block">
+          <span className="whitespace-nowrap text-base font-extrabold tracking-tight text-[var(--text-primary)]">
+            OneWrap
+          </span>
+          <span className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-text)] sm:inline-block">
             {currentYear}
           </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            data-testid="color-mode-toggle"
+            aria-label={colorMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggleColorMode}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--text-primary)] transition hover:opacity-80"
+          >
+            {colorMode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
           <select
             aria-label="Language"
             value={locale}
             onChange={(e) => setLocale(e.target.value as Locale)}
-            className="ui-select min-h-9 rounded-lg border border-white/15 bg-[#101018] pl-2.5 text-base font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:text-xs"
+            className="ui-select min-h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] pl-2.5 text-base font-medium text-[var(--text-primary)] outline-none focus:border-lime-400 sm:text-xs"
           >
             {LOCALES.map((loc) => (
-              <option key={loc.id} value={loc.id} className="bg-[#101018] text-white">
+              <option key={loc.id} value={loc.id}>
                 {loc.label}
               </option>
             ))}
@@ -179,7 +202,7 @@ export function LandingPage() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/10 sm:inline-flex"
+            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--text-primary)] transition hover:opacity-80 sm:inline-flex"
           >
             <Github className="h-3.5 w-3.5" />
             <span>GitHub</span>
@@ -189,7 +212,7 @@ export function LandingPage() {
             type="button"
             data-testid="open-studio-btn"
             onClick={() => setActiveView('studio')}
-            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-lime-300 px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#c4ff3d] px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
           >
             <span>{copy.openStudio}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -201,15 +224,15 @@ export function LandingPage() {
         {/* Asymmetric Hero: Launch Bar (Left) + Interactive 9:16 Slide Fan (Right) */}
         <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-lime-300 uppercase">
+            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
               {copy.kicker}
             </p>
-            <h1 className="mt-3 text-[clamp(2.25rem,5.2vw,4.1rem)] font-extrabold leading-[1.03] tracking-tight text-white">
+            <h1 className="mt-3 text-[clamp(2.25rem,5.2vw,4.1rem)] font-extrabold leading-[1.03] tracking-tight text-[var(--text-primary)]">
               {copy.headlineLine1}
               <br />
-              <span className="text-lime-300">{copy.headlineLine2}</span>
+              <span className="text-[var(--accent-text)]">{copy.headlineLine2}</span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
               {copy.subtitle}
             </p>
 
@@ -225,8 +248,8 @@ export function LandingPage() {
                   }}
                   className={`min-h-9 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition ${
                     tab === tKey
-                      ? 'bg-lime-300 text-black'
-                      : 'border border-white/15 bg-[#101018] text-zinc-300 hover:bg-white/10'
+                      ? 'bg-[#c4ff3d] text-black'
+                      : 'border border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {copy.tabs[tKey]}
@@ -239,10 +262,10 @@ export function LandingPage() {
               {(tab === 'github' || tab === 'npm' || tab === 'pypi') && (
                 <form
                   onSubmit={handleSubmit}
-                  className="flex flex-col gap-2 rounded-xl border border-white/15 bg-[#101018] p-2 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-2 sm:flex-row sm:items-center"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2 px-2.5">
-                    <span className="font-mono text-sm text-zinc-500">
+                    <span className="font-mono text-sm text-[var(--text-muted)]">
                       {tab === 'pypi' ? 'pkg' : '@'}
                     </span>
                     <input
@@ -250,7 +273,7 @@ export function LandingPage() {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={copy.placeholders[tab]}
-                      className="min-h-11 w-full bg-transparent text-base text-white placeholder-zinc-500 outline-none sm:text-sm"
+                      className="min-h-11 w-full bg-transparent text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none sm:text-sm"
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -259,10 +282,10 @@ export function LandingPage() {
                         aria-label="Year"
                         value={year}
                         onChange={(e) => setYear(Number(e.target.value))}
-                        className="ui-select min-h-11 rounded-lg border border-white/15 bg-[#08080c] pl-3 text-base font-semibold text-zinc-200 outline-none sm:text-xs"
+                        className="ui-select min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] pl-3 text-base font-semibold text-[var(--text-primary)] outline-none sm:text-xs"
                       >
                         {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
-                          <option key={y} value={y} className="bg-[#101018] text-white">
+                          <option key={y} value={y}>
                             {y}
                           </option>
                         ))}
@@ -452,14 +475,14 @@ export function LandingPage() {
         <section className="mt-16">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-lime-300 uppercase">
+              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">
                 {copy.examplesKicker}
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {copy.examplesTitle}
               </h2>
             </div>
-            <p className="text-xs text-zinc-400">{copy.examplesSubtitle}</p>
+            <p className="text-xs text-[var(--text-muted)]">{copy.examplesSubtitle}</p>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -469,22 +492,22 @@ export function LandingPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => void handleFeaturedProfile(prof.login, prof.themeId)}
-                className="group flex items-center gap-4 rounded-xl border border-white/10 bg-[#101018] p-3.5 text-left transition hover:border-lime-300/40 disabled:opacity-60"
+                className="group flex items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-3.5 text-left transition hover:border-lime-400 disabled:opacity-60"
               >
                 <img
                   src={prof.thumb}
                   alt={prof.login}
-                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-white/10 object-cover"
+                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
+                  <span className="inline-block rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                     {copy.liveBadge}
                   </span>
-                  <div className="mt-1.5 truncate font-mono text-sm font-bold text-white">
+                  <div className="mt-1.5 truncate font-mono text-sm font-bold text-[var(--text-primary)]">
                     @{prof.login}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-zinc-400">{prof.role}</p>
-                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-lime-300">
+                  <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">{prof.role}</p>
+                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]">
                     {loadingTarget === prof.login ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
@@ -506,22 +529,24 @@ export function LandingPage() {
                   selectSample(sample.id);
                   setActiveView('studio');
                 }}
-                className="group flex items-center gap-4 rounded-xl border border-white/10 bg-[#101018] p-3.5 text-left transition hover:border-lime-300/40"
+                className="group flex items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-3.5 text-left transition hover:border-lime-400"
               >
                 <img
                   src={SAMPLE_THUMBS[idx % SAMPLE_THUMBS.length]}
                   alt={sample.title}
-                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-white/10 object-cover"
+                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-md border border-lime-300/30 bg-lime-300/10 px-2 py-0.5 font-mono text-[10px] text-lime-300">
+                  <span className="inline-block rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--accent-text)]">
                     {copy.sampleBadge}
                   </span>
-                  <div className="mt-1.5 truncate text-sm font-bold text-white">{sample.title}</div>
-                  <p className="mt-0.5 truncate text-xs text-zinc-400">
+                  <div className="mt-1.5 truncate text-sm font-bold text-[var(--text-primary)]">
+                    {sample.title}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
                     {sample.slides.length} slides · {sample.themeId}
                   </p>
-                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-zinc-200 group-hover:text-lime-300">
+                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">
                     <span>{copy.watchDemo}</span>
                     <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                   </div>
@@ -535,14 +560,14 @@ export function LandingPage() {
         <section className="mt-16">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-lime-300 uppercase">
+              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">
                 {copy.galleryKicker}
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {copy.galleryTitle}
               </h2>
             </div>
-            <p className="text-xs text-zinc-400">{copy.gallerySubtitle}</p>
+            <p className="text-xs text-[var(--text-muted)]">{copy.gallerySubtitle}</p>
           </div>
 
           <div className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
@@ -556,15 +581,15 @@ export function LandingPage() {
                 }}
                 className="group w-36 shrink-0 snap-start text-left sm:w-40"
               >
-                <figure className="overflow-hidden rounded-xl border border-white/15 bg-[#101018] transition group-hover:border-lime-300/50">
+                <figure className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] transition group-hover:border-lime-400">
                   <img
                     src={slide.src}
                     alt={slide.label}
                     className="aspect-[9/16] w-full object-cover"
                   />
                 </figure>
-                <div className="mt-2 flex items-center gap-2 font-mono text-[11px] text-zinc-400 group-hover:text-white">
-                  <span className="text-lime-300">{slide.num}</span>
+                <div className="mt-2 flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
+                  <span className="text-[var(--accent-text)]">{slide.num}</span>
                   <span className="truncate">{slide.label}</span>
                 </div>
               </button>
@@ -573,24 +598,24 @@ export function LandingPage() {
         </section>
 
         {/* Editorial 2-Column Capabilities */}
-        <section className="mt-16 grid grid-cols-1 gap-8 border-t border-white/10 pt-10 md:grid-cols-2">
+        <section className="mt-16 grid grid-cols-1 gap-8 border-t border-[var(--border-subtle)] pt-10 md:grid-cols-2">
           <div>
-            <h3 className="text-base font-bold text-white">{copy.sourcesTitle}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-400">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">{copy.sourcesTitle}</h3>
+            <ul className="mt-3 space-y-2 text-sm text-[var(--text-muted)]">
               {copy.sourcesList.map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-300" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#84cc16]" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">{copy.outputsTitle}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-400">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">{copy.outputsTitle}</h3>
+            <ul className="mt-3 space-y-2 text-sm text-[var(--text-muted)]">
               {copy.outputsList.map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-300" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#84cc16]" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -599,8 +624,8 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 py-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-xs text-zinc-500 sm:px-6">
+      <footer className="border-t border-[var(--border-subtle)] py-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-xs text-[var(--text-muted)] sm:px-6">
           <span>{copy.footerNote}</span>
           <div className="flex items-center gap-4">
             <a

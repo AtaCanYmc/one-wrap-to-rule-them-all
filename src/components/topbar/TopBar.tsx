@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Film, Loader2, Scan, Share2, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
+import { Check, Film, Loader2, Moon, Scan, Share2, SlidersHorizontal, Sun, Volume2, VolumeX } from 'lucide-react';
 import { getSampleWraps } from '../../data/sampleWraps';
 import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
@@ -63,7 +63,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="flex flex-col gap-3 border-b border-white/10 bg-[#0d0d14] px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+    <header className="flex flex-col gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-chrome)] px-4 py-3 text-[var(--text-primary)] lg:flex-row lg:items-center lg:justify-between lg:gap-4">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -79,9 +79,22 @@ export function TopBar() {
             className="h-9 w-9 shrink-0 rounded-xl sm:h-8 sm:w-8"
           />
           <div className="min-w-0">
-            <div className="text-sm font-bold tracking-tight text-white">OneWrap</div>
-            <div className="truncate text-[11px] text-zinc-400">{project.title}</div>
+            <div className="text-sm font-bold tracking-tight text-[var(--text-primary)]">OneWrap</div>
+            <div className="truncate text-[11px] text-[var(--text-muted)]">{project.title}</div>
           </div>
+        </button>
+        <button
+          type="button"
+          data-testid="color-mode-toggle"
+          aria-label="Toggle color mode"
+          onClick={() => useWrapStore.getState().toggleColorMode()}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-primary)] transition hover:opacity-80"
+        >
+          {useWrapStore((s) => s.colorMode) === 'dark' ? (
+            <Sun className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4" />
+          )}
         </button>
       </div>
 
@@ -154,13 +167,13 @@ export function TopBar() {
           onChange={(e) => {
             if (e.target.value) selectSample(e.target.value);
           }}
-          className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 lg:h-9 lg:w-auto"
+          className="ui-select h-11 w-full min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none focus:border-lime-400 lg:h-9 lg:w-auto"
         >
           <option value="" disabled>
             {t.customProject}
           </option>
           {samples.map((sample) => (
-            <option key={sample.id} value={sample.id} className="bg-zinc-900">
+            <option key={sample.id} value={sample.id}>
               {sample.title}
             </option>
           ))}
@@ -170,10 +183,10 @@ export function TopBar() {
           aria-label={t.selectTheme}
           value={project.themeId}
           onChange={(e) => setTheme(e.target.value as ThemeId)}
-          className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 lg:h-9 lg:w-auto"
+          className="ui-select h-11 w-full min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none focus:border-lime-400 lg:h-9 lg:w-auto"
         >
           {THEME_LIST.map((themeItem) => (
-            <option key={themeItem.id} value={themeItem.id} className="bg-zinc-900">
+            <option key={themeItem.id} value={themeItem.id}>
               {themeItem.name}
             </option>
           ))}
@@ -183,16 +196,16 @@ export function TopBar() {
           aria-label={t.selectLanguage}
           value={locale}
           onChange={(e) => setLocale(e.target.value as Locale)}
-          className="ui-select h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60 lg:h-9 lg:w-auto"
+          className="ui-select h-11 w-full min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none focus:border-lime-400 lg:h-9 lg:w-auto"
         >
           {LOCALES.map((loc) => (
-            <option key={loc.id} value={loc.id} className="bg-zinc-900">
+            <option key={loc.id} value={loc.id}>
               {loc.label}
             </option>
           ))}
         </select>
 
-        <span aria-hidden="true" className="hidden h-4 w-px bg-white/10 lg:block" />
+        <span aria-hidden="true" className="hidden h-4 w-px bg-[var(--border-subtle)] lg:block" />
 
         <button
           type="button"
@@ -205,8 +218,8 @@ export function TopBar() {
           }}
           className={`hidden min-h-9 items-center justify-center rounded-xl border px-2.5 py-1.5 transition lg:flex ${
             soundEnabled
-              ? 'border-lime-300 bg-lime-300/15 text-lime-200'
-              : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+              ? 'border-[#65a30d] bg-[#c4ff3d]/25 text-[var(--accent-text)]'
+              : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-primary)] hover:opacity-80'
           }`}
         >
           {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -220,8 +233,8 @@ export function TopBar() {
           onClick={toggleSafeZone}
           className={`hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition lg:flex ${
             safeZoneMode !== 'off'
-              ? 'border-lime-300 bg-lime-300/15 text-lime-200'
-              : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+              ? 'border-[#65a30d] bg-[#c4ff3d]/25 text-[var(--accent-text)]'
+              : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-primary)] hover:opacity-80'
           }`}
         >
           <Scan className="h-3.5 w-3.5" />
@@ -231,7 +244,7 @@ export function TopBar() {
           type="button"
           onClick={handleExportMp4}
           disabled={exportProgress !== null}
-          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60 lg:flex"
+          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60 lg:flex"
         >
           {exportProgress !== null ? (
             <>
@@ -249,7 +262,7 @@ export function TopBar() {
         <button
           type="button"
           onClick={handleCopy}
-          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10 lg:flex"
+          className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:opacity-80 lg:flex"
         >
           {copied ? (
             <>

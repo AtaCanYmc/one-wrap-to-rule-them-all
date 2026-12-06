@@ -18,6 +18,16 @@ for (const vp of VIEWPORTS) {
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
+    await page.getByTestId('color-mode-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'light');
+    const lightOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(lightOverflow.scrollWidth).toBeLessThanOrEqual(lightOverflow.innerWidth);
+    await page.getByTestId('color-mode-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
+
     await page.getByTestId('open-studio-btn').click();
     await expect(page.locator('header')).toBeVisible();
   });

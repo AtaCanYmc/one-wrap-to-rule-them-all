@@ -103,5 +103,11 @@ describe('useWrapStore source fusion', () => {
     expect(useWrapStore.getState().activeView).toBe('landing');
     useWrapStore.getState().setActiveView('studio');
     expect(useWrapStore.getState().activeView).toBe('studio');
+
+    expect(useWrapStore.getState().colorMode).toBe('dark');
+    useWrapStore.getState().toggleColorMode();
+    expect(useWrapStore.getState().colorMode).toBe('light');
+    useWrapStore.getState().setColorMode('dark');
+    expect(useWrapStore.getState().colorMode).toBe('dark');
   });
 });
