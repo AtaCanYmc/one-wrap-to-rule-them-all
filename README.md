@@ -127,7 +127,15 @@ Options:
 npx onewrap-cli --year 2026 --share-safe --url http://localhost:5173/ --no-open
 ```
 
-To install as an agent skill, copy [packages/onewrap-cli/SKILL.md](packages/onewrap-cli/SKILL.md) into your skills directory.
+### Agent Skill
+
+Install OneWrap as an agent skill (Claude Code, Antigravity, Codex, Cursor) to scan local session logs or generate `#wrap=` story links from structured data:
+
+```bash
+npx skills add AtaCanYmc/one-wrap-to-rule-them-all
+```
+
+Skill definition: [skills/onewrap/SKILL.md](skills/onewrap/SKILL.md).
 
 ### Makefile Targets
 

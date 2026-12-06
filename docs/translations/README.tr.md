@@ -110,6 +110,16 @@ npx onewrap-cli
 npx onewrap-cli --year 2026 --share-safe --url http://localhost:5173/ --no-open
 ```
 
+### Ajan Yeteneği (Agent Skill)
+
+OneWrap'i kodlama ajanlarına (Antigravity, Claude Code, Codex, Cursor) yetenek olarak eklemek için:
+
+```bash
+npx skills add AtaCanYmc/one-wrap-to-rule-them-all
+```
+
+Yetenek tanımı: [skills/onewrap/SKILL.md](../../skills/onewrap/SKILL.md).
+
 ## Veri Kaynakları
 
 Editörün **Veri** adımından bir kaynak seçin. Kaynak çıktısı etkin projeye eklenmeden önce `WrapProjectSchema` ile doğrulanır.
