@@ -31,7 +31,13 @@ export interface LandingCopy {
   examplesSubtitle: string;
   liveBadge: string;
   sampleBadge: string;
-  bento: Array<{ title: string; desc: string }>;
+  galleryKicker: string;
+  galleryTitle: string;
+  gallerySubtitle: string;
+  sourcesTitle: string;
+  sourcesList: string[];
+  outputsTitle: string;
+  outputsList: string[];
   footerNote: string;
 }
 
@@ -67,23 +73,25 @@ const TR_COPY: LandingCopy = {
   examplesSubtitle: 'Birine tıkla, tam 9:16 hikayeyi hemen izle.',
   liveBadge: 'Canlı GitHub',
   sampleBadge: 'Hazır Örnek',
-  bento: [
-    {
-      title: '15+ Kaynak',
-      desc: 'GitHub, WhatsApp .txt, Claude Code .jsonl, Discogs CSV, npm, PyPI, AI Chat .zip, Strava ve Spotify.',
-    },
-    {
-      title: '%100 Tarayıcı İçi',
-      desc: 'Ham dosyalar cihazdan çıkmaz; çevrimdışı PWA ve Share-Safe gizlilik maskelemesi.',
-    },
-    {
-      title: '60fps MP4 & 4:5 PDF',
-      desc: 'WebCodecs ile 1080×1920 60fps video, QR kodlu LinkedIn PDF, toplu PNG ZIP ve OG kartı.',
-    },
-    {
-      title: '#wrap= URL & CLI',
-      desc: '20 slayta kadar 32KB URL hash paylaşımı, npx onewrap-cli ve Agent Skill desteği.',
-    },
+  galleryKicker: '9:16 SAHNELER',
+  galleryTitle: 'Tek hikayede 8 farklı sahne',
+  gallerySubtitle: 'Tıkla, önizlemeyi değiştir veya stüdyoda canlı oynat.',
+  sourcesTitle: '15+ Kaynak',
+  sourcesList: [
+    'GitHub (REST & GraphQL)',
+    'WhatsApp .txt sohbet dışa aktarımı',
+    'Claude Code & Codex .jsonl (npx onewrap-cli)',
+    'ChatGPT, Claude & Gemini .zip / .json',
+    'Discogs plak CSV, npm, PyPI, Dev.to, Medium',
+    'Spotify, Strava, Letterboxd, Goodreads, Apple Health',
+  ],
+  outputsTitle: 'Çıktılar & Gizlilik',
+  outputsList: [
+    'WebCodecs ile 1080×1920 60fps MP4',
+    'QR kodlu 4:5 LinkedIn PDF karuseli',
+    '20 slayta kadar 32KB #wrap= URL hash paylaşımı',
+    'Share-Safe gizlilik maskelemesi ve çevrimdışı PWA',
+    'Toplu PNG ZIP, 1200×630 OG kartı ve ?embed=1',
   ],
   footerNote: 'OneWrap · MIT · Tarayıcıda çalışır',
 };
@@ -120,23 +128,25 @@ const EN_COPY: LandingCopy = {
   examplesSubtitle: 'Tap any card to watch the full 9:16 story.',
   liveBadge: 'Live GitHub',
   sampleBadge: 'Sample Story',
-  bento: [
-    {
-      title: '15+ Sources',
-      desc: 'GitHub, WhatsApp .txt, Claude Code .jsonl, Discogs CSV, npm, PyPI, AI Chat .zip, Strava & Spotify.',
-    },
-    {
-      title: '100% Client-Side',
-      desc: 'Raw files never leave your device; offline PWA and Share-Safe privacy masking.',
-    },
-    {
-      title: '60fps MP4 & 4:5 PDF',
-      desc: 'WebCodecs 1080×1920 60fps video, QR-coded LinkedIn PDF, batch PNG ZIP & OG card.',
-    },
-    {
-      title: '#wrap= URL & CLI',
-      desc: 'Up to 20 slides in a 32KB URL hash, npx onewrap-cli, and Agent Skill support.',
-    },
+  galleryKicker: '9:16 SCENES',
+  galleryTitle: '8 scene archetypes in one story',
+  gallerySubtitle: 'Click to preview or launch live in the studio.',
+  sourcesTitle: '15+ Sources',
+  sourcesList: [
+    'GitHub (REST & GraphQL)',
+    'WhatsApp .txt chat exports',
+    'Claude Code & Codex .jsonl (npx onewrap-cli)',
+    'ChatGPT, Claude & Gemini .zip / .json',
+    'Discogs vinyl CSV, npm, PyPI, Dev.to, Medium',
+    'Spotify, Strava, Letterboxd, Goodreads, Apple Health',
+  ],
+  outputsTitle: 'Exports & Privacy',
+  outputsList: [
+    '1080×1920 60fps MP4 via WebCodecs',
+    '4:5 LinkedIn PDF carousel with QR code',
+    'Up to 20 slides in a 32KB #wrap= URL hash',
+    'Share-Safe privacy masking & offline PWA',
+    'Batch PNG ZIP, 1200×630 OG card & ?embed=1',
   ],
   footerNote: 'OneWrap · MIT · Runs in your browser',
 };

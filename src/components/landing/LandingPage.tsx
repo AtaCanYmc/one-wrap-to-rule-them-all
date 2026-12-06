@@ -22,10 +22,47 @@ import type { ThemeId } from '../../schema/wrap.schema';
 
 type LaunchTab = 'github' | 'npm' | 'pypi' | 'file' | 'cli';
 
-const FEATURED_PROFILES: Array<{ login: string; role: string; themeId: ThemeId }> = [
-  { login: 'torvalds', role: 'Creator of Linux & Git', themeId: 'editorial-noir' },
-  { login: 'sindresorhus', role: 'Maintainer of 1,000+ npm packages', themeId: 'spotify-2027-acid' },
-  { login: 'gaearon', role: 'React & Redux co-author', themeId: 'cobalt-gold' },
+const SLIDE_PREVIEWS = [
+  { id: 'hero', num: '01', label: 'Hero', src: 'previews/slide-hero.png' },
+  { id: 'quiz', num: '02', label: 'Quiz', src: 'previews/slide-quiz.png' },
+  { id: 'big-stat', num: '03', label: 'Big Stat', src: 'previews/slide-big-stat.png' },
+  { id: 'heatmap', num: '04', label: '7×24 Heatmap', src: 'previews/slide-heatmap.png' },
+  { id: 'comparison', num: '05', label: 'Comparison', src: 'previews/slide-comparison.png' },
+  { id: 'top-list', num: '06', label: 'Top List', src: 'previews/slide-top-list.png' },
+  { id: 'persona', num: '07', label: 'Persona', src: 'previews/slide-persona.png' },
+  { id: 'summary', num: '08', label: 'Summary', src: 'previews/slide-summary.png' },
+] as const;
+
+const FEATURED_PROFILES: Array<{
+  login: string;
+  role: string;
+  themeId: ThemeId;
+  thumb: string;
+}> = [
+  {
+    login: 'torvalds',
+    role: 'Creator of Linux & Git',
+    themeId: 'editorial-noir',
+    thumb: 'previews/slide-big-stat.png',
+  },
+  {
+    login: 'sindresorhus',
+    role: 'Maintainer of 1,000+ npm packages',
+    themeId: 'spotify-2027-acid',
+    thumb: 'previews/slide-persona.png',
+  },
+  {
+    login: 'gaearon',
+    role: 'React & Redux co-author',
+    themeId: 'cobalt-gold',
+    thumb: 'previews/slide-heatmap.png',
+  },
+];
+
+const SAMPLE_THUMBS = [
+  'previews/slide-hero.png',
+  'previews/slide-quiz.png',
+  'previews/slide-summary.png',
 ];
 
 export function LandingPage() {
@@ -41,9 +78,12 @@ export function LandingPage() {
   const [loadingTarget, setLoadingTarget] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [activePreviewIdx, setActivePreviewIdx] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const samples = getSampleWraps(locale).slice(0, 3);
+  const prevIdx = (activePreviewIdx - 1 + SLIDE_PREVIEWS.length) % SLIDE_PREVIEWS.length;
+  const nextIdx = (activePreviewIdx + 1) % SLIDE_PREVIEWS.length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,40 +149,26 @@ export function LandingPage() {
   };
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-[#08080c] text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -top-48 left-1/2 h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-lime-300/10 blur-[120px]"
-      />
-
+    <div className="min-h-dvh bg-[#08080c] text-white">
       {/* Top Navigation */}
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <img src="icon.svg" alt="OneWrap" width={32} height={32} className="h-8 w-8 rounded-xl" />
-          <span className="text-base font-extrabold tracking-tight text-white">OneWrap</span>
-          <span className="rounded-full border border-lime-300/30 bg-lime-300/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-lime-300">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <img src="icon.svg" alt="OneWrap" width={32} height={32} className="h-8 w-8 shrink-0 rounded-xl" />
+          <span className="whitespace-nowrap text-base font-extrabold tracking-tight text-white">OneWrap</span>
+          <span className="hidden rounded-md border border-lime-300/30 bg-lime-300/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-lime-300 sm:inline-block">
             {currentYear}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <select
             aria-label="Language"
             value={locale}
             onChange={(e) => setLocale(e.target.value as Locale)}
-            className="min-h-9 rounded-lg border border-white/15 bg-white/5 px-2 text-xs font-medium text-zinc-200 outline-none focus:border-lime-300/60"
+            className="ui-select min-h-9 rounded-lg border border-white/15 bg-[#101018] pl-2.5 text-base font-medium text-zinc-200 outline-none focus:border-lime-300/60 sm:text-xs"
           >
             {LOCALES.map((loc) => (
-              <option key={loc.id} value={loc.id} className="bg-[#0d0d14] text-white">
+              <option key={loc.id} value={loc.id} className="bg-[#101018] text-white">
                 {loc.label}
               </option>
             ))}
@@ -153,7 +179,7 @@ export function LandingPage() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="hidden min-h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/10 sm:inline-flex"
+            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-200 transition hover:bg-white/10 sm:inline-flex"
           >
             <Github className="h-3.5 w-3.5" />
             <span>GitHub</span>
@@ -163,7 +189,7 @@ export function LandingPage() {
             type="button"
             data-testid="open-studio-btn"
             onClick={() => setActiveView('studio')}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-lime-300 px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-lime-300 px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
           >
             <span>{copy.openStudio}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -171,195 +197,258 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero & Instant Launch */}
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-16">
-        <section className="mx-auto max-w-3xl text-center">
-          <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-lime-300 uppercase">
-            {copy.kicker}
-          </p>
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-            {copy.headlineLine1}
-            <br />
-            <span className="text-lime-300">{copy.headlineLine2}</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            {copy.subtitle}
-          </p>
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-12">
+        {/* Asymmetric Hero: Launch Bar (Left) + Interactive 9:16 Slide Fan (Right) */}
+        <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-lime-300 uppercase">
+              {copy.kicker}
+            </p>
+            <h1 className="mt-3 text-[clamp(2.25rem,5.2vw,4.1rem)] font-extrabold leading-[1.03] tracking-tight text-white">
+              {copy.headlineLine1}
+              <br />
+              <span className="text-lime-300">{copy.headlineLine2}</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+              {copy.subtitle}
+            </p>
 
-          {/* Source Tabs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-1.5">
-            {(['github', 'npm', 'pypi', 'file', 'cli'] as const).map((tKey) => (
-              <button
-                key={tKey}
-                type="button"
-                onClick={() => {
-                  setTab(tKey);
-                  setError(null);
-                }}
-                className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition ${
-                  tab === tKey
-                    ? 'bg-lime-300 text-black'
-                    : 'border border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10'
-                }`}
-              >
-                {copy.tabs[tKey]}
-              </button>
-            ))}
-          </div>
-
-          {/* Launch Input Card */}
-          <div className="mx-auto mt-4 max-w-xl">
-            {(tab === 'github' || tab === 'npm' || tab === 'pypi') && (
-              <form
-                onSubmit={handleSubmit}
-                className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-[#101018] p-2 shadow-2xl sm:flex-row sm:items-center"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
-                  <span className="font-mono text-sm text-zinc-500">
-                    {tab === 'pypi' ? 'pkg' : '@'}
-                  </span>
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={copy.placeholders[tab]}
-                    className="min-h-11 w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  {tab === 'github' && (
-                    <select
-                      aria-label="Year"
-                      value={year}
-                      onChange={(e) => setYear(Number(e.target.value))}
-                      className="min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-xs font-semibold text-zinc-200 outline-none"
-                    >
-                      {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
-                        <option key={y} value={y} className="bg-[#0d0d14]">
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={loading || !query.trim()}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-lime-300 px-5 text-xs font-bold text-black transition hover:bg-lime-200 disabled:opacity-50 sm:flex-none"
-                  >
-                    {loading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <>
-                        <span>{copy.cta}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {tab === 'file' && (
-              <div
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const file = e.dataTransfer.files[0];
-                  if (file) void handleFile(file);
-                }}
-                className="rounded-2xl border border-dashed border-white/20 bg-[#101018] p-6 text-center"
-              >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".txt,.json,.zip,.csv,.xml"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleFile(file);
-                  }}
-                />
+            {/* Source Tabs */}
+            <div className="mt-7 flex flex-wrap items-center gap-1.5">
+              {(['github', 'npm', 'pypi', 'file', 'cli'] as const).map((tKey) => (
                 <button
+                  key={tKey}
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-lime-300 px-5 text-xs font-bold text-black transition hover:bg-lime-200"
+                  onClick={() => {
+                    setTab(tKey);
+                    setError(null);
+                  }}
+                  className={`min-h-9 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition ${
+                    tab === tKey
+                      ? 'bg-lime-300 text-black'
+                      : 'border border-white/15 bg-[#101018] text-zinc-300 hover:bg-white/10'
+                  }`}
                 >
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                  <span>{copy.dropTitle}</span>
+                  {copy.tabs[tKey]}
                 </button>
-                <p className="mt-2.5 text-xs text-zinc-400">{copy.dropHint}</p>
-              </div>
-            )}
+              ))}
+            </div>
 
-            {tab === 'cli' && (
-              <div className="space-y-2 rounded-2xl border border-white/15 bg-[#101018] p-4 text-left">
-                <p className="text-xs text-zinc-400">{copy.cliHint}</p>
-                {[
-                  'npx onewrap-cli --share-safe',
-                  'npx skills add AtaCanYmc/one-wrap-to-rule-them-all',
-                ].map((cmd) => (
-                  <div
-                    key={cmd}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/50 px-3 py-2.5"
-                  >
-                    <code className="truncate font-mono text-xs text-lime-300">
-                      <Terminal className="mr-2 inline h-3.5 w-3.5 text-zinc-500" />
-                      {cmd}
-                    </code>
+            {/* Launch Input */}
+            <div className="mt-3 max-w-xl">
+              {(tab === 'github' || tab === 'npm' || tab === 'pypi') && (
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex flex-col gap-2 rounded-xl border border-white/15 bg-[#101018] p-2 sm:flex-row sm:items-center"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-2 px-2.5">
+                    <span className="font-mono text-sm text-zinc-500">
+                      {tab === 'pypi' ? 'pkg' : '@'}
+                    </span>
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={copy.placeholders[tab]}
+                      className="min-h-11 w-full bg-transparent text-base text-white placeholder-zinc-500 outline-none sm:text-sm"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {tab === 'github' && (
+                      <select
+                        aria-label="Year"
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                        className="ui-select min-h-11 rounded-lg border border-white/15 bg-[#08080c] pl-3 text-base font-semibold text-zinc-200 outline-none sm:text-xs"
+                      >
+                        {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
+                          <option key={y} value={y} className="bg-[#101018] text-white">
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <button
-                      type="button"
-                      onClick={() => void handleCopy(cmd)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
+                      type="submit"
+                      disabled={loading || !query.trim()}
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-lime-300 px-5 text-xs font-bold text-black transition hover:bg-lime-200 disabled:opacity-50 sm:flex-none"
                     >
-                      {copiedCmd === cmd ? (
-                        <>
-                          <Check className="h-3 w-3 text-lime-300" />
-                          <span>{copy.copied}</span>
-                        </>
+                      {loading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <>
-                          <Copy className="h-3 w-3" />
-                          <span>Copy</span>
+                          <span>{copy.cta}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </>
                       )}
                     </button>
                   </div>
-                ))}
-              </div>
-            )}
+                </form>
+              )}
 
-            {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+              {tab === 'file' && (
+                <div
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files[0];
+                    if (file) void handleFile(file);
+                  }}
+                  className="rounded-xl border border-dashed border-white/20 bg-[#101018] p-5 text-center"
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".txt,.json,.zip,.csv,.xml"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleFile(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-lime-300 px-5 text-xs font-bold text-black transition hover:bg-lime-200"
+                  >
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
+                    <span>{copy.dropTitle}</span>
+                  </button>
+                  <p className="mt-2 text-xs text-zinc-400">{copy.dropHint}</p>
+                </div>
+              )}
+
+              {tab === 'cli' && (
+                <div className="space-y-2 rounded-xl border border-white/15 bg-[#101018] p-3.5 text-left">
+                  <p className="text-xs text-zinc-400">{copy.cliHint}</p>
+                  {[
+                    'npx onewrap-cli --share-safe',
+                    'npx skills add AtaCanYmc/one-wrap-to-rule-them-all',
+                  ].map((cmd) => (
+                    <div
+                      key={cmd}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/50 px-3 py-2"
+                    >
+                      <code className="truncate font-mono text-xs text-lime-300">
+                        <Terminal className="mr-2 inline h-3.5 w-3.5 text-zinc-500" />
+                        {cmd}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(cmd)}
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
+                      >
+                        {copiedCmd === cmd ? (
+                          <>
+                            <Check className="h-3 w-3 text-lime-300" />
+                            <span>{copy.copied}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+            </div>
+
+            {/* Secondary Quick Links */}
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-400">
+              <button
+                type="button"
+                onClick={() => {
+                  if (samples[0]) selectSample(samples[0].id);
+                  setActiveView('studio');
+                }}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-white"
+              >
+                <Play className="h-3.5 w-3.5 text-lime-300" />
+                <span>{copy.watchDemo}</span>
+              </button>
+              <span className="text-zinc-700">·</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditorOpen(true);
+                  setActiveView('studio');
+                }}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-white"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
+                <span>{copy.openEditor}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Secondary Quick Links */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-400">
-            <button
-              type="button"
-              onClick={() => {
-                if (samples[0]) selectSample(samples[0].id);
-                setActiveView('studio');
-              }}
-              className="inline-flex items-center gap-1.5 transition hover:text-white"
-            >
-              <Play className="h-3.5 w-3.5 text-lime-300" />
-              <span>{copy.watchDemo}</span>
-            </button>
-            <span className="text-zinc-700">·</span>
-            <button
-              type="button"
-              onClick={() => {
-                setEditorOpen(true);
-                setActiveView('studio');
-              }}
-              className="inline-flex items-center gap-1.5 transition hover:text-white"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
-              <span>{copy.openEditor}</span>
-            </button>
+          {/* Right: Real 9:16 Slide Visual Fan */}
+          <div className="flex flex-col items-center">
+            <div className="relative flex h-[340px] w-full max-w-[420px] items-center justify-center sm:h-[400px]">
+              <figure
+                onClick={() => setActivePreviewIdx(prevIdx)}
+                className="absolute left-2 w-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#101018] opacity-75 transition hover:opacity-100 sm:left-4 sm:w-44"
+                style={{ transform: 'rotate(-7deg) translateY(10px)' }}
+              >
+                <img
+                  src={SLIDE_PREVIEWS[prevIdx].src}
+                  alt={SLIDE_PREVIEWS[prevIdx].label}
+                  className="aspect-[9/16] w-full object-cover"
+                />
+              </figure>
+
+              <figure
+                onClick={() => setActivePreviewIdx(nextIdx)}
+                className="absolute right-2 w-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#101018] opacity-75 transition hover:opacity-100 sm:right-4 sm:w-44"
+                style={{ transform: 'rotate(7deg) translateY(10px)' }}
+              >
+                <img
+                  src={SLIDE_PREVIEWS[nextIdx].src}
+                  alt={SLIDE_PREVIEWS[nextIdx].label}
+                  className="aspect-[9/16] w-full object-cover"
+                />
+              </figure>
+
+              <figure
+                onClick={() => {
+                  if (samples[0]) selectSample(samples[0].id);
+                  setActiveView('studio');
+                }}
+                className="relative z-10 w-48 cursor-pointer overflow-hidden rounded-2xl border border-lime-300/60 bg-[#101018] shadow-[0_24px_70px_rgba(0,0,0,0.85)] transition hover:scale-[1.02] sm:w-52"
+              >
+                <img
+                  src={SLIDE_PREVIEWS[activePreviewIdx].src}
+                  alt={SLIDE_PREVIEWS[activePreviewIdx].label}
+                  className="aspect-[9/16] w-full object-cover"
+                />
+              </figure>
+            </div>
+
+            {/* Compact Slide Switcher */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {SLIDE_PREVIEWS.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActivePreviewIdx(idx)}
+                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-semibold transition ${
+                    idx === activePreviewIdx
+                      ? 'bg-lime-300 text-black'
+                      : 'border border-white/10 bg-[#101018] text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {slide.num}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* Featured Profiles & Samples */}
+        {/* Featured Profiles & Sample Stories */}
         <section className="mt-16">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
@@ -380,29 +469,36 @@ export function LandingPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => void handleFeaturedProfile(prof.login, prof.themeId)}
-                className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:border-lime-300/40 hover:bg-white/[0.05] disabled:opacity-60"
+                className="group flex items-center gap-4 rounded-xl border border-white/10 bg-[#101018] p-3.5 text-left transition hover:border-lime-300/40 disabled:opacity-60"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-bold text-white">@{prof.login}</span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                <img
+                  src={prof.thumb}
+                  alt={prof.login}
+                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-white/10 object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
                     {copy.liveBadge}
                   </span>
-                </div>
-                <p className="mt-2 text-xs text-zinc-400">{prof.role}</p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-lime-300">
-                  {loadingTarget === prof.login ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <>
-                      <span>{copy.cta}</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                    </>
-                  )}
+                  <div className="mt-1.5 truncate font-mono text-sm font-bold text-white">
+                    @{prof.login}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-zinc-400">{prof.role}</p>
+                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-lime-300">
+                    {loadingTarget === prof.login ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <>
+                        <span>{copy.cta}</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                      </>
+                    )}
+                  </div>
                 </div>
               </button>
             ))}
 
-            {samples.map((sample) => (
+            {samples.map((sample, idx) => (
               <button
                 key={sample.id}
                 type="button"
@@ -410,41 +506,100 @@ export function LandingPage() {
                   selectSample(sample.id);
                   setActiveView('studio');
                 }}
-                className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:border-lime-300/40 hover:bg-white/[0.05]"
+                className="group flex items-center gap-4 rounded-xl border border-white/10 bg-[#101018] p-3.5 text-left transition hover:border-lime-300/40"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-bold text-white">{sample.title}</span>
-                  <span className="shrink-0 rounded-full border border-lime-300/30 bg-lime-300/10 px-2.5 py-0.5 font-mono text-[10px] text-lime-300">
+                <img
+                  src={SAMPLE_THUMBS[idx % SAMPLE_THUMBS.length]}
+                  alt={sample.title}
+                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-white/10 object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block rounded-md border border-lime-300/30 bg-lime-300/10 px-2 py-0.5 font-mono text-[10px] text-lime-300">
                     {copy.sampleBadge}
                   </span>
-                </div>
-                <p className="mt-2 text-xs text-zinc-400">
-                  {sample.slides.length} slides · {sample.themeId}
-                </p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-zinc-200 group-hover:text-lime-300">
-                  <span>{copy.watchDemo}</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                  <div className="mt-1.5 truncate text-sm font-bold text-white">{sample.title}</div>
+                  <p className="mt-0.5 truncate text-xs text-zinc-400">
+                    {sample.slides.length} slides · {sample.themeId}
+                  </p>
+                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-zinc-200 group-hover:text-lime-300">
+                    <span>{copy.watchDemo}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                  </div>
                 </div>
               </button>
             ))}
           </div>
         </section>
 
-        {/* Bento Capabilities */}
-        <section className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {copy.bento.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
-            >
-              <h3 className="text-sm font-bold text-white">{item.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{item.desc}</p>
+        {/* 8-Slide Horizontal Filmstrip */}
+        <section className="mt-16">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-lime-300 uppercase">
+                {copy.galleryKicker}
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+                {copy.galleryTitle}
+              </h2>
             </div>
-          ))}
+            <p className="text-xs text-zinc-400">{copy.gallerySubtitle}</p>
+          </div>
+
+          <div className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+            {SLIDE_PREVIEWS.map((slide) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => {
+                  if (samples[0]) selectSample(samples[0].id);
+                  setActiveView('studio');
+                }}
+                className="group w-36 shrink-0 snap-start text-left sm:w-40"
+              >
+                <figure className="overflow-hidden rounded-xl border border-white/15 bg-[#101018] transition group-hover:border-lime-300/50">
+                  <img
+                    src={slide.src}
+                    alt={slide.label}
+                    className="aspect-[9/16] w-full object-cover"
+                  />
+                </figure>
+                <div className="mt-2 flex items-center gap-2 font-mono text-[11px] text-zinc-400 group-hover:text-white">
+                  <span className="text-lime-300">{slide.num}</span>
+                  <span className="truncate">{slide.label}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Editorial 2-Column Capabilities */}
+        <section className="mt-16 grid grid-cols-1 gap-8 border-t border-white/10 pt-10 md:grid-cols-2">
+          <div>
+            <h3 className="text-base font-bold text-white">{copy.sourcesTitle}</h3>
+            <ul className="mt-3 space-y-2 text-sm text-zinc-400">
+              {copy.sourcesList.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-300" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-white">{copy.outputsTitle}</h3>
+            <ul className="mt-3 space-y-2 text-sm text-zinc-400">
+              {copy.outputsList.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-300" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-white/10 py-6">
+      <footer className="border-t border-white/10 py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-xs text-zinc-500 sm:px-6">
           <span>{copy.footerNote}</span>
           <div className="flex items-center gap-4">
@@ -452,7 +607,7 @@ export function LandingPage() {
               href="https://github.com/AtaCanYmc/one-wrap-to-rule-them-all"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-zinc-300"
+              className="whitespace-nowrap hover:text-zinc-300"
             >
               GitHub
             </a>
@@ -460,7 +615,7 @@ export function LandingPage() {
               href="https://www.npmjs.com/package/onewrap-cli"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-zinc-300"
+              className="whitespace-nowrap hover:text-zinc-300"
             >
               npm CLI
             </a>

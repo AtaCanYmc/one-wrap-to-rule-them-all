@@ -225,7 +225,7 @@ for (const vp of VIEWPORTS) {
 test('mobile and tablet controls reflow without horizontal overflow', async ({ page }) => {
   const widths = [320, 375, 640, 768, 1023, 1024, 1280];
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 812 });
@@ -256,7 +256,7 @@ test('mobile and tablet controls reflow without horizontal overflow', async ({ p
 test('mobile editor targets and source dialog stay usable at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
   await page.getByTestId('mobile-actions').getByRole('button', { name: 'Edit' }).click();
 
   const drawer = page.locator('dialog.quick-editor-dialog');
@@ -293,7 +293,7 @@ test('mobile editor targets and source dialog stay usable at 320px', async ({ pa
 test('AI Chat export upload imports locally and closes the source dialog', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
   await page.locator('header button:visible').last().click();
 
   const drawer = page.locator('dialog.quick-editor-dialog');
@@ -330,7 +330,7 @@ test('AI Chat export upload imports locally and closes the source dialog', async
 test('Discogs CSV upload imports locally and closes the source dialog', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
   await page.locator('header button:visible').last().click();
 
   const drawer = page.locator('dialog.quick-editor-dialog');
@@ -363,7 +363,7 @@ test('Discogs source dialog opens across all themes', async ({ page }) => {
   ];
   await page.setViewportSize({ width: 375, height: 812 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
 
   const themeSelect = page.locator('header select').nth(1);
   for (const theme of themes) {
@@ -384,7 +384,7 @@ test('Discogs source dialog opens across all themes', async ({ page }) => {
 test('smart fusion import can be applied and undone as one change', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
   await page.locator('header button:visible').last().click();
 
   const drawer = page.locator('dialog.quick-editor-dialog');
@@ -429,7 +429,7 @@ test('smart fusion import can be applied and undone as one change', async ({ pag
 
 test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
+  await page.goto('/?studio=1');
 
   // Open QuickEditorDrawer (last visible header button is Edit/Düzenle)
   await page.locator('header button:visible').last().click();
@@ -491,7 +491,7 @@ test('embed mode (?embed=1) hides TopBar and has zero horizontal overflow', asyn
 test('GitHub Wrapped content follows the selected language', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'tr'));
-  await page.goto('/');
+  await page.goto('/?studio=1');
   await page.locator('header select').nth(2).selectOption('en');
 
   const languageSelect = page.getByLabel('Select Language');
@@ -533,7 +533,7 @@ test('safe-zone overlay toggles with G, allows click-through navigation, and hid
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
+  await page.goto('/?studio=1');
   await expect(page.locator('main')).toBeVisible();
 
   // Toggle safe-zone on with G
