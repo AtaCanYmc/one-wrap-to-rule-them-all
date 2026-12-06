@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.8.0...one-wrap-to-rule-them-all-v0.9.0) (2026-12-06)
+
+
+### Features
+
+* add landing page component and integrate with active view management ([0d8e9c5](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/0d8e9c5b25c12e4ea99f955a40d63e24f160e166))
+* add OneWrap agent skill installation instructions and schema reference ([508c5d7](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/508c5d7590d0be9cc311102122fbf130ce83c2db))
+* enhance landing page with new gallery and slide previews, update styles and accessibility ([f1b1bb2](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/f1b1bb229737bdd1c290d1cf90926193f94e7d16))
+* implement color mode toggle and update styles for light and dark themes ([c566bd8](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/c566bd80258d7c05e189da32ef576c942ecbb88c))
+* implement GitHub Wrapped import functionality with year selection ([870e8da](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/870e8daa27351efe03bb9cf198c68ef4aaebfcea))
+* implement importWithRetry for dynamic imports and add tests for lazy loading errors ([803c7a1](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/803c7a102174aedcbe87154452341c6583984ea0))
+
 ## [0.8.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.7.0...one-wrap-to-rule-them-all-v0.8.0) (2026-12-06)
 
 
