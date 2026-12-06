@@ -27,8 +27,74 @@ interface GithubEvent {
 
 const USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
 
+export function getCommitRank(totalContributions: number, locale: Locale = 'en'): string {
+  const isTr = locale === 'tr';
+  if (totalContributions >= 5000) return isTr ? 'İlk %1' : 'Top 1%';
+  if (totalContributions >= 2000) return isTr ? 'İlk %3' : 'Top 3%';
+  if (totalContributions >= 1000) return isTr ? 'İlk %5' : 'Top 5%';
+  if (totalContributions >= 500) return isTr ? 'İlk %10' : 'Top 10%';
+  if (totalContributions >= 200) return isTr ? 'İlk %25' : 'Top 25%';
+  if (totalContributions >= 50) return isTr ? 'İlk %50' : 'Top 50%';
+  return isTr ? 'Aktif' : 'Active';
+}
+
+export interface CommitRepoEntry {
+  repository: {
+    name: string;
+    isPrivate: boolean;
+    primaryLanguage: { name: string } | null;
+    languages?: {
+      totalSize: number;
+      edges: Array<{ size: number; node: { name: string } }>;
+    } | null;
+  };
+  contributions: { totalCount: number };
+}
+
+export function computeWeightedLanguages(
+  commitByRepo: CommitRepoEntry[],
+  fallbackRepos: Array<{ primaryLanguage: { name: string } | null }>
+): { weighted: boolean; items: Array<[string, number]> } {
+  const yearCommits = commitByRepo.reduce((sum, item) => sum + (item.contributions?.totalCount || 0), 0);
+  if (yearCommits >= 3) {
+    const scores: Record<string, number> = {};
+    for (const item of commitByRepo) {
+      const weight = Math.sqrt(item.contributions?.totalCount || 0);
+      if (weight <= 0) continue;
+      const langs = item.repository.languages;
+      if (langs && langs.totalSize > 0 && langs.edges?.length) {
+        for (const edge of langs.edges) {
+          scores[edge.node.name] = (scores[edge.node.name] || 0) + (edge.size / langs.totalSize) * weight;
+        }
+      } else if (item.repository.primaryLanguage?.name) {
+        const name = item.repository.primaryLanguage.name;
+        scores[name] = (scores[name] || 0) + weight;
+      }
+    }
+    const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const totalScore = entries.reduce((sum, [, s]) => sum + s, 0);
+    if (totalScore > 0) {
+      return {
+        weighted: true,
+        items: entries.map(([lang, score]) => [lang, Math.max(1, Math.round((score / totalScore) * 100))]),
+      };
+    }
+  }
+
+  const counts = new Map<string, number>();
+  for (const r of fallbackRepos) {
+    if (r.primaryLanguage?.name) {
+      counts.set(r.primaryLanguage.name, (counts.get(r.primaryLanguage.name) ?? 0) + 1);
+    }
+  }
+  return {
+    weighted: false,
+    items: [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5),
+  };
+}
+
 const GRAPHQL_QUERY = `
-query($login: String!) {
+query($login: String!, $from: DateTime, $to: DateTime) {
   viewer {
     login
     publicRepos: repositories(privacy: PUBLIC, ownerAffiliations: OWNER) { totalCount }
@@ -49,12 +115,19 @@ query($login: String!) {
         primaryLanguage { name }
       }
     }
-    contributionsCollection {
+    contributionsCollection(from: $from, to: $to) {
       commitContributionsByRepository(maxRepositories: 10) {
         repository {
           name
           isPrivate
           primaryLanguage { name }
+          languages(first: 5, orderBy: { field: SIZE, direction: DESC }) {
+            totalSize
+            edges {
+              size
+              node { name }
+            }
+          }
         }
         contributions {
           totalCount
@@ -88,14 +161,7 @@ interface GraphQLUser {
     }>;
   };
   contributionsCollection: {
-    commitContributionsByRepository?: Array<{
-      repository: {
-        name: string;
-        isPrivate: boolean;
-        primaryLanguage: { name: string } | null;
-      };
-      contributions: { totalCount: number };
-    }>;
+    commitContributionsByRepository?: CommitRepoEntry[];
     contributionCalendar: {
       totalContributions: number;
       weeks: Array<{
@@ -105,17 +171,29 @@ interface GraphQLUser {
   };
 }
 
+function resolveTargetYear(targetYear?: number): number {
+  const currentYear = new Date().getFullYear();
+  if (typeof targetYear === 'number' && Number.isFinite(targetYear)) {
+    return Math.min(currentYear, Math.max(2008, Math.trunc(targetYear)));
+  }
+  return currentYear;
+}
+
 async function fetchGithubGraphqlWrap(
   username: string,
   themeId: ThemeId,
   pat: string,
-  locale: Locale
+  locale: Locale,
+  targetYear?: number
 ): Promise<WrapProject> {
   const copy = GITHUB_WRAP_MESSAGES[locale];
   const format = (template: string, values: Record<string, string | number>) =>
     formatGithubWrapText(template, values);
   const number = (value: number) => value.toLocaleString(locale);
-  const year = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();
+  const year = resolveTargetYear(targetYear);
+  const from = `${year}-01-01T00:00:00Z`;
+  const to = year === currentYear ? new Date().toISOString() : `${year}-12-31T23:59:59Z`;
 
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
@@ -123,7 +201,7 @@ async function fetchGithubGraphqlWrap(
       'Content-Type': 'application/json',
       Authorization: `Bearer ${pat}`,
     },
-    body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: username } }),
+    body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: username, from, to } }),
     signal: AbortSignal.timeout(12_000),
   });
 
@@ -167,13 +245,12 @@ async function fetchGithubGraphqlWrap(
   }
 
   const totalStars = user.repositories.nodes.reduce((s, r) => s + r.stargazerCount, 0);
-  const langCounts = new Map<string, number>();
-  for (const r of user.repositories.nodes) {
-    if (r.primaryLanguage?.name) {
-      langCounts.set(r.primaryLanguage.name, (langCounts.get(r.primaryLanguage.name) ?? 0) + 1);
-    }
-  }
-  const topLangs = [...langCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const langResult = computeWeightedLanguages(
+    user.contributionsCollection.commitContributionsByRepository ?? [],
+    user.repositories.nodes
+  );
+  const topLangs = langResult.items;
+  const commitRank = getCommitRank(calendar.totalContributions, locale);
 
   const isViewer =
     json.data?.viewer?.login?.toLowerCase() === user.login.toLowerCase();
@@ -228,10 +305,10 @@ async function fetchGithubGraphqlWrap(
         value: calendar.totalContributions,
         unit: copy.contributionUnit,
         label: copy.contributionLabel,
-        comparison: format(copy.longestStreak, {
+        comparison: `${commitRank} · ${format(copy.longestStreak, {
           days: number(longestStreak),
           stars: number(totalStars),
-        }),
+        })}`,
       },
       {
         id: `gh-comp-${now + 2}`,
@@ -308,7 +385,7 @@ async function fetchGithubGraphqlWrap(
             ? topLangs.map(([lang, count], idx) => ({
                 rank: idx + 1,
                 title: lang,
-                metric: format(copy.repoCount, { count: number(count) }),
+                metric: langResult.weighted ? `${count}%` : format(copy.repoCount, { count: number(count) }),
               }))
             : [{
                 rank: 1,
@@ -325,6 +402,7 @@ async function fetchGithubGraphqlWrap(
         handle: `@${user.login}`,
         stats: [
           { label: copy.contributionKicker, value: number(calendar.totalContributions) },
+          { label: locale === 'tr' ? 'Dilim' : 'Rank', value: commitRank },
           { label: copy.summaryLongestStreak, value: number(longestStreak) },
           { label: copy.summaryRepo, value: number(pubCount + privCount) },
           { label: copy.summaryStars, value: number(totalStars) },
@@ -339,13 +417,14 @@ export async function fetchGithubWrap(
   rawUsername: string,
   themeId: ThemeId,
   pat?: string,
-  locale: Locale = 'tr'
+  locale: Locale = 'tr',
+  targetYear?: number
 ): Promise<WrapProject> {
   const copy = GITHUB_WRAP_MESSAGES[locale];
   const format = (template: string, values: Record<string, string | number>) =>
     formatGithubWrapText(template, values);
   const number = (value: number) => value.toLocaleString(locale);
-  const year = new Date().getFullYear();
+  const year = resolveTargetYear(targetYear);
 
   const username = rawUsername.trim().replace(/^@/, '');
   if (!USERNAME_RE.test(username)) {
@@ -354,8 +433,8 @@ export async function fetchGithubWrap(
 
   if (pat && pat.trim().length > 0) {
     const [graphqlWrap, restWrap] = await Promise.all([
-      fetchGithubGraphqlWrap(username, themeId, pat.trim(), locale),
-      fetchGithubWrap(username, themeId, undefined, locale).catch(() => null),
+      fetchGithubGraphqlWrap(username, themeId, pat.trim(), locale, year),
+      fetchGithubWrap(username, themeId, undefined, locale, year).catch(() => null),
     ]);
     if (!restWrap) return graphqlWrap;
     const existingTypes = new Set(graphqlWrap.slides.map((s) => s.type));

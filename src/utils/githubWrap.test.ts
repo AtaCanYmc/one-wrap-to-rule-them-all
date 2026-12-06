@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WrapProjectSchema } from '../schema/wrap.schema';
-import { fetchGithubWrap } from './githubWrap';
+import { computeWeightedLanguages, fetchGithubWrap, getCommitRank } from './githubWrap';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -109,6 +109,110 @@ describe('githubWrap', () => {
     expect(wrap.slides[1]).toMatchObject({
       kicker: '365 DAYS OF CONTRIBUTIONS',
       unit: 'contributions',
+    });
+  });
+
+  it('computes commit percentile ranks for en and tr', () => {
+    expect(getCommitRank(5200, 'en')).toBe('Top 1%');
+    expect(getCommitRank(1200, 'tr')).toBe('İlk %5');
+    expect(getCommitRank(25, 'en')).toBe('Active');
+  });
+
+  it('weights top languages by sqrt(commits) and falls back when < 3 commits', () => {
+    const weighted = computeWeightedLanguages(
+      [
+        {
+          repository: {
+            name: 'mono',
+            isPrivate: false,
+            primaryLanguage: { name: 'Python' },
+            languages: { totalSize: 100, edges: [{ size: 100, node: { name: 'Python' } }] },
+          },
+          contributions: { totalCount: 100 }, // sqrt = 10
+        },
+        {
+          repository: {
+            name: 'side',
+            isPrivate: false,
+            primaryLanguage: { name: 'Rust' },
+            languages: { totalSize: 100, edges: [{ size: 100, node: { name: 'Rust' } }] },
+          },
+          contributions: { totalCount: 25 }, // sqrt = 5
+        },
+      ],
+      []
+    );
+    expect(weighted.weighted).toBe(true);
+    expect(weighted.items[0][0]).toBe('Python');
+    expect(weighted.items[0][1]).toBe(67);
+    expect(weighted.items[1]).toEqual(['Rust', 33]);
+
+    const fallback = computeWeightedLanguages(
+      [
+        {
+          repository: { name: 'tiny', isPrivate: false, primaryLanguage: { name: 'Go' } },
+          contributions: { totalCount: 2 },
+        },
+      ],
+      [{ primaryLanguage: { name: 'TypeScript' } }, { primaryLanguage: { name: 'TypeScript' } }]
+    );
+    expect(fallback.weighted).toBe(false);
+    expect(fallback.items[0]).toEqual(['TypeScript', 2]);
+  });
+
+  it('passes targetYear to GraphQL and includes Rank in summary', async () => {
+    let capturedBody: { variables?: { from?: string; to?: string } } = {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === 'https://api.github.com/graphql') {
+          capturedBody = JSON.parse(String(init?.body ?? '{}'));
+        }
+        return new Response(
+          JSON.stringify({
+            data: {
+              user: {
+                login: 'octocat',
+                name: 'Octocat',
+                followers: { totalCount: 50 },
+                publicRepos: { totalCount: 10 },
+                privateRepos: { totalCount: 2 },
+                repositories: {
+                  nodes: [{ name: 'app', stargazerCount: 15, primaryLanguage: { name: 'TypeScript' } }],
+                },
+                contributionsCollection: {
+                  commitContributionsByRepository: [
+                    {
+                      repository: {
+                        name: 'app',
+                        isPrivate: false,
+                        primaryLanguage: { name: 'TypeScript' },
+                        languages: { totalSize: 100, edges: [{ size: 100, node: { name: 'TypeScript' } }] },
+                      },
+                      contributions: { totalCount: 60 },
+                    },
+                  ],
+                  contributionCalendar: {
+                    totalContributions: 1200,
+                    weeks: [{ contributionDays: [{ contributionCount: 5 }] }],
+                  },
+                },
+              },
+            },
+          }),
+          { status: 200 }
+        );
+      })
+    );
+
+    const wrap = await fetchGithubWrap('octocat', 'cobalt-gold', 'ghp_test123', 'en', 2025);
+    expect(capturedBody.variables?.from).toBe('2025-01-01T00:00:00Z');
+    expect(capturedBody.variables?.to).toBe('2025-12-31T23:59:59Z');
+    expect(wrap.slides[0]).toMatchObject({ badge: 'GRAPHQL 2025' });
+    const summary = wrap.slides.find((s) => s.type === 'summary');
+    expect(summary && 'stats' in summary ? summary.stats : []).toContainEqual({
+      label: 'Rank',
+      value: 'Top 5%',
     });
   });
 });

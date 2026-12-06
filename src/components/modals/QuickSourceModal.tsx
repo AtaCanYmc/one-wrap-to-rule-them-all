@@ -77,6 +77,8 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
   const [promptCopied, setPromptCopied] = useState(false);
   const [npmMode, setNpmMode] = useState<'maintainer' | 'package'>('maintainer');
   const [githubPat, setGithubPat] = useState('');
+  const currentYear = new Date().getFullYear();
+  const [githubYear, setGithubYear] = useState(currentYear);
   const [promptText, setPromptText] = useState('');
   const [baseUrl, setBaseUrl] = useState(() => {
     try {
@@ -188,7 +190,7 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
     setLoading(true);
     setError(null);
     try {
-      const wrap = await fetchGithubWrap(username, project.themeId, githubPat, locale);
+      const wrap = await fetchGithubWrap(username, project.themeId, githubPat, locale, githubYear);
       receiveProject(wrap, sourceLabel);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.aiError);
@@ -464,14 +466,28 @@ export function QuickSourceModal({ mode, onClose, onComplete }: QuickSourceModal
         {mode === 'github' && (
           <form onSubmit={handleGithubSubmit} className="mt-4 space-y-3">
             <p className="text-xs leading-relaxed text-zinc-400">{t.githubModalHint}</p>
-            <input
-              type="text"
-              autoFocus
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder={t.githubPlaceholder}
-              className="min-h-11 w-full rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white outline-none focus:border-lime-300/60"
-            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                autoFocus
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder={t.githubPlaceholder}
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white outline-none focus:border-lime-300/60"
+              />
+              <select
+                aria-label="Year"
+                value={githubYear}
+                onChange={(e) => setGithubYear(Number(e.target.value))}
+                className="min-h-11 rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-white outline-none focus:border-lime-300/60"
+              >
+                {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
             <input
               type="password"
               autoComplete="off"
