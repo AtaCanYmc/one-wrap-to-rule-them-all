@@ -6,9 +6,10 @@ import { Footer } from './components/footer/Footer';
 import { useWrapStore } from './store/useWrapStore';
 import { TRANSLATIONS } from './i18n/translations';
 import { isEmbedMode } from './utils/shareUrl';
+import { importWithRetry } from './utils/lazyImport';
 
 const QuickEditorDrawer = lazy(() =>
-  import('./components/editor/QuickEditorDrawer').then((m) => ({
+  importWithRetry(() => import('./components/editor/QuickEditorDrawer')).then((m) => ({
     default: m.QuickEditorDrawer,
   }))
 );

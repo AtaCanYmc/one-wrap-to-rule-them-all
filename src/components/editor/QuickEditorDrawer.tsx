@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { importWithRetry } from '../../utils/lazyImport';
 import {
   Activity,
   Archive,
@@ -232,7 +233,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     setError(null);
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
-      const { exportProjectToOgPng } = await import('../../engine/exportOgCard');
+      const { exportProjectToOgPng } = await importWithRetry(() => import('../../engine/exportOgCard'));
       const blob = await exportProjectToOgPng(target);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
@@ -252,7 +253,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     setMp4Progress(0);
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
-      const { exportProjectToVideo } = await import('../../engine/exportMp4');
+      const { exportProjectToVideo } = await importWithRetry(() => import('../../engine/exportMp4'));
       const result = await exportProjectToVideo(target, {
         audioMode,
         audioFile,
@@ -278,7 +279,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     setZipLoading(true);
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
-      const { exportSlidesToZip } = await import('../../engine/exportSlidesZip');
+      const { exportSlidesToZip } = await importWithRetry(() => import('../../engine/exportSlidesZip'));
       const blob = await exportSlidesToZip(target);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
@@ -300,8 +301,8 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     setZipLoading(true);
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
-      const { buildShareUrl } = await import('../../utils/shareUrl');
-      const { exportProjectToLinkedInPdf } = await import('../../engine/exportPdfCarousel');
+      const { buildShareUrl } = await importWithRetry(() => import('../../utils/shareUrl'));
+      const { exportProjectToLinkedInPdf } = await importWithRetry(() => import('../../engine/exportPdfCarousel'));
       const blob = await exportProjectToLinkedInPdf(target, buildShareUrl(target));
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);

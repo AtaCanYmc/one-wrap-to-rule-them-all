@@ -5,6 +5,7 @@ import { THEME_LIST } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
 import { useWrapStore } from '../../store/useWrapStore';
 import { copyShareUrl } from '../../utils/shareUrl';
+import { importWithRetry } from '../../utils/lazyImport';
 import { sanitizeProjectForShare } from '../../utils/shareSafe';
 import { LOCALES, TRANSLATIONS, type Locale } from '../../i18n/translations';
 import { unlockAudioContext } from '../../engine/audio';
@@ -42,7 +43,7 @@ export function TopBar() {
     setExportProgress(0);
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
-      const { exportProjectToVideo } = await import('../../engine/exportMp4');
+      const { exportProjectToVideo } = await importWithRetry(() => import('../../engine/exportMp4'));
       const result = await exportProjectToVideo(target, {
         audioMode: project.soundPreset === 'off' ? 'none' : 'sfx',
         onProgress: setExportProgress,
