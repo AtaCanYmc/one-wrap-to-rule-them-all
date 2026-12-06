@@ -8,6 +8,7 @@ import { TRANSLATIONS } from './i18n/translations';
 import { isEmbedMode } from './utils/shareUrl';
 import { importWithRetry } from './utils/lazyImport';
 import { fetchGithubWrap } from './utils/githubWrap';
+import { LandingPage } from './components/landing/LandingPage';
 
 const QuickEditorDrawer = lazy(() =>
   importWithRetry(() => import('./components/editor/QuickEditorDrawer')).then((m) => ({
@@ -20,6 +21,8 @@ export function App() {
   const projectTitle = useWrapStore((s) => s.project.title);
   const locale = useWrapStore((s) => s.locale);
   const isEditorOpen = useWrapStore((s) => s.isEditorOpen);
+  const activeView = useWrapStore((s) => s.activeView);
+  const setActiveView = useWrapStore((s) => s.setActiveView);
   const setProject = useWrapStore((s) => s.setProject);
   const embedMode = isEmbedMode();
   const [urlImportState, setUrlImportState] = useState<{ loading: boolean; error: string | null }>({
@@ -56,6 +59,7 @@ export function App() {
       .then((wrap) => {
         if (!cancelled) {
           setProject(wrap);
+          setActiveView('studio');
           setUrlImportState({ loading: false, error: null });
         }
       })
@@ -70,7 +74,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [setProject]);
+  }, [setActiveView, setProject]);
 
   useEffect(() => {
     document.title = `${projectTitle} | OneWrap`;
@@ -82,6 +86,14 @@ export function App() {
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', TRANSLATIONS[locale].seoDescription);
   }, [locale]);
+
+  if (!embedMode && activeView === 'landing') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <LandingPage />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

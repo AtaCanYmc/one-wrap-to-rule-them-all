@@ -65,7 +65,12 @@ export function TopBar() {
   return (
     <header className="flex flex-col gap-3 border-b border-white/10 bg-[#0d0d14] px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => useWrapStore.getState().setActiveView('landing')}
+          title="OneWrap"
+          className="flex min-w-0 items-center gap-2.5 text-left transition hover:opacity-85"
+        >
           <img
             src="icon.svg"
             alt=""
@@ -77,7 +82,7 @@ export function TopBar() {
             <div className="text-sm font-bold tracking-tight text-white">OneWrap</div>
             <div className="truncate text-[11px] text-zinc-400">{project.title}</div>
           </div>
-        </div>
+        </button>
       </div>
 
       <div

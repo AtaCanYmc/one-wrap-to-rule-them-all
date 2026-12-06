@@ -8,6 +8,25 @@ import { fuseWraps, inferFusionSources, type FusionMode } from '../utils/fuseWra
 const MAX_HISTORY = 20;
 
 export type SafeZoneMode = 'off' | 'universal' | 'reels' | 'tiktok' | 'shorts';
+export type AppView = 'landing' | 'studio';
+
+export function detectInitialView(
+  hash: string = typeof window !== 'undefined' ? window.location.hash : '',
+  search: string = typeof window !== 'undefined' ? window.location.search : ''
+): AppView {
+  if (hash.includes('wrap=')) return 'studio';
+  const params = new URLSearchParams(search);
+  if (
+    params.get('embed') === '1' ||
+    params.get('studio') === '1' ||
+    params.has('s') ||
+    params.has('id') ||
+    Boolean(params.get('github')?.trim())
+  ) {
+    return 'studio';
+  }
+  return 'landing';
+}
 
 const VALID_SAFE_ZONES = new Set<SafeZoneMode>(['off', 'universal', 'reels', 'tiktok', 'shorts']);
 
@@ -39,6 +58,9 @@ interface WrapState {
   locale: Locale;
   safeZoneMode: SafeZoneMode;
   shareSafeMode: boolean;
+  activeView: AppView;
+
+  setActiveView: (view: AppView) => void;
 
   setProject: (project: WrapProject, syncHash?: boolean) => void;
   mergeIncomingProject: (incoming: WrapProject, sourceLabel: string, mode?: FusionMode) => void;
@@ -99,6 +121,8 @@ function pushFusionSourceHistory(past: string[][], current: string[]): string[][
 }
 
 export const useWrapStore = create<WrapState>((set, get) => ({
+  activeView: typeof window === 'undefined' ? 'studio' : detectInitialView(),
+  setActiveView: (activeView) => set({ activeView }),
   project: getInitialProject(),
   past: [],
   future: [],
@@ -135,6 +159,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,
+      activeView: 'studio',
     });
   },
 
@@ -172,6 +197,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,
+      activeView: 'studio',
     });
   },
 
@@ -192,6 +218,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,
+      activeView: 'studio',
     });
   },
 
@@ -493,6 +520,7 @@ export const useWrapStore = create<WrapState>((set, get) => ({
       activeSlideIndex: 0,
       progress: 0,
       isPlaying: true,
+      activeView: 'studio',
     });
   },
 }));

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useWrapStore } from './useWrapStore';
+import { detectInitialView, useWrapStore } from './useWrapStore';
 import type { WrapProject } from '../schema/wrap.schema';
 
 function makeProject(source: string): WrapProject {
@@ -90,5 +90,18 @@ describe('useWrapStore source fusion', () => {
     useWrapStore.getState().redo();
     expect(useWrapStore.getState().project).toEqual(mergedProject);
     expect(useWrapStore.getState().fusionSources).toEqual(['GitHub', 'Spotify']);
+  });
+
+  it('detects initial view from URL hash/search and toggles activeView', () => {
+    expect(detectInitialView('', '')).toBe('landing');
+    expect(detectInitialView('#wrap=abc', '')).toBe('studio');
+    expect(detectInitialView('', '?embed=1')).toBe('studio');
+    expect(detectInitialView('', '?studio=1')).toBe('studio');
+    expect(detectInitialView('', '?github=octocat')).toBe('studio');
+
+    useWrapStore.getState().setActiveView('landing');
+    expect(useWrapStore.getState().activeView).toBe('landing');
+    useWrapStore.getState().setActiveView('studio');
+    expect(useWrapStore.getState().activeView).toBe('studio');
   });
 });

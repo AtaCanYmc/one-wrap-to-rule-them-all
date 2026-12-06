@@ -7,9 +7,24 @@ const VIEWPORTS = [
 ] as const;
 
 for (const vp of VIEWPORTS) {
-  test(`zero horizontal overflow at ${vp.name}`, async ({ page }) => {
+  test(`landing page fits without overflow and opens studio at ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/');
+    await expect(page.getByTestId('open-studio-btn')).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    await page.getByTestId('open-studio-btn').click();
+    await expect(page.locator('header')).toBeVisible();
+  });
+
+  test(`zero horizontal overflow at ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/?studio=1');
     await expect(page.locator('header')).toBeVisible();
 
     const overflow = await page.evaluate(() => ({
@@ -21,7 +36,7 @@ for (const vp of VIEWPORTS) {
 
   test(`fusion import controls fit at ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto('/');
+    await page.goto('/?studio=1');
     if (vp.width < 1024) {
       await page.locator('header button:visible').last().click();
     }
@@ -55,7 +70,7 @@ for (const vp of VIEWPORTS) {
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-    await page.goto('/');
+    await page.goto('/?studio=1');
     await page.locator('header button:visible').last().click();
 
     const drawer = page.locator('dialog.quick-editor-dialog');
@@ -86,7 +101,7 @@ for (const vp of VIEWPORTS) {
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-    await page.goto('/');
+    await page.goto('/?studio=1');
     await page.locator('header button:visible').last().click();
 
     const drawer = page.locator('dialog.quick-editor-dialog');
@@ -117,7 +132,7 @@ for (const vp of VIEWPORTS) {
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-    await page.goto('/');
+    await page.goto('/?studio=1');
     await page.locator('header button:visible').last().click();
 
     const drawer = page.locator('dialog.quick-editor-dialog');
@@ -149,7 +164,7 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-    await page.goto('/');
+    await page.goto('/?studio=1');
     await page.locator('header button:visible').last().click();
 
     const drawer = page.locator('dialog.quick-editor-dialog');
@@ -183,7 +198,7 @@ for (const vp of VIEWPORTS) {
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
-    await page.goto('/');
+    await page.goto('/?studio=1');
 
     const soundToggle = page.locator('header').getByRole('button', { name: 'Unmute' });
     await soundToggle.click();
