@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.9.0...one-wrap-to-rule-them-all-v0.10.0) (2026-12-10)
+
+
+### Features
+
+* add Product Hunt badge to landing page and update README files ([f682a75](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/f682a75de8f2d473f7b0f11a8df88ca9e90ff1a8))
+
 ## [0.9.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.8.0...one-wrap-to-rule-them-all-v0.9.0) (2026-12-06)
 
 
