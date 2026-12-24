@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/onewrap-cli-v0.2.0...onewrap-cli-v0.3.0) (2026-12-24)
+
+
+### Features
+
+* redesign landing page and refresh documentation ([cf7e995](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/cf7e995aa2f63ec54282e91ccf1482576f8c7633))
+
 ## [0.2.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/onewrap-cli-v0.1.0...onewrap-cli-v0.2.0) (2026-12-06)
 
 

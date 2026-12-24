@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.10.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.9.0...one-wrap-to-rule-them-all-v0.10.0) (2026-12-24)
+
+
+### Features
+
+* add Product Hunt badge to landing page and update README files ([f682a75](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/f682a75de8f2d473f7b0f11a8df88ca9e90ff1a8))
+* redesign landing page and fix social metadata ([8f63964](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/8f63964d55e4c4af698946c4f3691e0de4b87463))
+* redesign landing page and refresh documentation ([cf7e995](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/cf7e995aa2f63ec54282e91ccf1482576f8c7633))
+
+
+### Bug Fixes
+
+* fill project JSON in the docked desktop editor ([587786e](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/587786eea6d1719dc88708ef078f2c0608afcb44))
+* fill project JSON in the docked desktop editor ([351b2fe](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/351b2feb06c2a64b538dd4debb2e4fa53c3fde1e))
+* localize exported numbers and drop dead domain credit ([e0d2a17](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/e0d2a171738c748c66ff282b329feb1b97fa1c0a))
+* localize exported numbers and drop dead domain credit ([c08eb51](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/commit/c08eb5132266ba98ace0bcc0b1d6236f2fb196ae))
+
 ## [0.9.0](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/compare/one-wrap-to-rule-them-all-v0.8.0...one-wrap-to-rule-them-all-v0.9.0) (2026-12-06)
 
 
