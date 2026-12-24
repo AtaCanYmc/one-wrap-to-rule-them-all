@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 22 or newer
+- Node.js 22.12 or newer
 - npm
 
 ## Local Setup
@@ -14,7 +14,7 @@ npm run dev
 
 ## Architectural Rules
 
-1. Keep `src/engine/` pure and free of Zustand or UI drawer imports. Scene components must accept only `slide` and `theme` props.
+1. Keep `src/engine/` pure and free of Zustand or UI drawer imports. Scene components accept `slide`, `theme`, and an optional `locale` prop.
 2. Validate all `WrapProject` and slide payloads through `src/schema/wrap.schema.ts`.
 3. Keep URL sharing client-side via `lz-string` in `src/utils/shareUrl.ts`. Do not send user wrap data to external servers.
 
@@ -32,9 +32,18 @@ This repository uses [Conventional Commits](https://www.conventionalcommits.org/
 
 ## Pull Request Checklist
 
-Run both checks before opening a pull request:
+Run both checks before opening a pull request. CI runs the same two.
 
 ```bash
-make typecheck
+npm test
 npm run build
 ```
+
+If you changed layout or dialogs, run the browser tests against that build:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+If you changed `README.md`, update `docs/translations/README.tr.md` to match.

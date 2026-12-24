@@ -11,11 +11,16 @@ All `WrapProject` payloads are validated at runtime with Zod in `src/schema/wrap
 | `themeId` | `ThemeIdSchema` | One of the 8 preset theme IDs |
 | `customTheme` | `CustomThemeSchema` | Optional custom background, accent, and font |
 | `brandKit` | `BrandKitSchema` | Optional team name and logo |
+| `soundPreset` | `SoundPresetSchema` | Optional soundtrack |
 | `slides` | `SlideSchema[]` | `1..20` slides |
 
 ### ThemeIdSchema
 
 Valid values: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, `swiss-crimson`, `matcha-studio`, `terracotta-warm`, `cobalt-gold`.
+
+### SoundPresetSchema
+
+Valid values: `auto`, `off`, `acid-pulse`, `noir-lofi`, `vapor-synth`, `cyber-arp`, `matcha-ambient`, `golden-bossa`, `midnight-techno`, `chiptune-arcade`, `cinematic-swell`.
 
 ### CustomThemeSchema
 
@@ -86,6 +91,8 @@ Every slide shares these base fields:
 | `title` | `string` | `1..160` chars |
 | `description` | `string` | `1..400` chars |
 | `traits` | `string[]` | `1..6` items (`1..40` chars each) |
+| `code` | `string` | Optional, `2..6` characters from `A-Z` and `0-9` |
+| `traitScores` | `array` | Optional, `1..4` items of `{ label: 1..32, score: 0..100 }` |
 
 ### `summary`
 
@@ -126,6 +133,16 @@ Every slide shares these base fields:
 | `fillArea` | `boolean` | Default `true` |
 | `smooth` | `boolean` | Default `true` |
 
+### `quiz`
+
+| Field | Type | Constraints |
+| :--- | :--- | :--- |
+| `question` | `string` | `1..160` chars |
+| `options` | `string[]` | `2..4` items (`1..60` chars each) |
+| `correctIndex` | `number` | Integer `0..3`, zero-based index into `options` |
+| `revealValue` | `string` | `1..60` chars |
+| `revealNote` | `string` | Optional, max `200` chars |
+
 ## TemplatePackSchema (`.onewrap.json`)
 
 | Field | Type | Constraints |
@@ -136,4 +153,5 @@ Every slide shares these base fields:
 | `themeId` | `ThemeIdSchema` | One of the 8 preset theme IDs |
 | `customTheme` | `CustomThemeSchema` | Optional |
 | `brandKit` | `BrandKitSchema` | Optional |
+| `soundPreset` | `SoundPresetSchema` | Optional soundtrack |
 | `slides` | `SlideSchema[]` | `1..20` slides |

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#0a0a0f" />
-    <title>OneWrap — 9:16 Kinetic Story &amp; Wrapped Engine</title>
+    <title>OneWrap: Turn your data into a 9:16 year in review</title>
     <meta
       name="description"
-      content="Client-side kinetic story engine and PWA for turning JSON, GitHub, CSV, or WhatsApp exports into 9:16 recaps with URL hash sharing and MP4/PNG export."
+      content="Turn GitHub activity, WhatsApp chats, Spotify history, or AI chat exports into a 9:16 story. Files are read in your browser. Export MP4, PDF, PNG, or a share link."
     />
-    <link rel="canonical" href="https://atacanymc.github.io/one-wrap-to-rule-them-all/" />
+    <link rel="canonical" href="https://atacanymc.com.tr/one-wrap-to-rule-them-all/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,23 +23,24 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="OneWrap" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="https://atacanymc.github.io/one-wrap-to-rule-them-all/" />
-    <meta property="og:title" content="OneWrap — 9:16 Kinetic Story &amp; Wrapped Engine" />
+    <meta property="og:url" content="https://atacanymc.com.tr/one-wrap-to-rule-them-all/" />
+    <meta property="og:title" content="OneWrap: Turn your data into a 9:16 year in review" />
     <meta
       property="og:description"
-      content="Client-side kinetic story engine and PWA for turning JSON, GitHub, CSV, or WhatsApp exports into 9:16 recaps with URL hash sharing and MP4/PNG export."
+      content="Turn GitHub activity, WhatsApp chats, Spotify history, or AI chat exports into a 9:16 story. Files are read in your browser. Export MP4, PDF, PNG, or a share link."
     />
-    <meta property="og:image" content="https://atacanymc.github.io/one-wrap-to-rule-them-all/og-image.svg" />
+    <meta property="og:image" content="https://atacanymc.com.tr/one-wrap-to-rule-them-all/og-image.png" />
+    <meta property="og:image:alt" content="OneWrap. Your year in data, one link. Three sample story slides." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="OneWrap — 9:16 Kinetic Story &amp; Wrapped Engine" />
+    <meta name="twitter:title" content="OneWrap: Turn your data into a 9:16 year in review" />
     <meta
       name="twitter:description"
-      content="Client-side kinetic story engine and PWA for turning JSON, GitHub, CSV, or WhatsApp exports into 9:16 recaps with URL hash sharing and MP4/PNG export."
+      content="Turn GitHub activity, WhatsApp chats, Spotify history, or AI chat exports into a 9:16 story. Files are read in your browser. Export MP4, PDF, PNG, or a share link."
     />
-    <meta name="twitter:image" content="https://atacanymc.github.io/one-wrap-to-rule-them-all/og-image.svg" />
+    <meta name="twitter:image" content="https://atacanymc.com.tr/one-wrap-to-rule-them-all/og-image.png" />
 
     <script type="application/ld+json">
       {
@@ -48,15 +49,15 @@
           {
             "@type": "WebApplication",
             "name": "OneWrap",
-            "url": "https://atacanymc.github.io/one-wrap-to-rule-them-all/",
+            "url": "https://atacanymc.com.tr/one-wrap-to-rule-them-all/",
             "applicationCategory": "DesignApplication",
             "operatingSystem": "Any",
             "inLanguage": "en",
-            "description": "Client-side kinetic story engine and PWA for turning JSON, GitHub, CSV, or WhatsApp exports into 9:16 recaps with URL hash sharing and MP4/PNG export.",
+            "description": "Turn GitHub activity, WhatsApp chats, Spotify history, or AI chat exports into a 9:16 story. Files are read in your browser. Export MP4, PDF, PNG, or a share link.",
             "featureList": [
               "9:16 StoryPlayer",
               "8 visual themes + Custom Theme Builder",
-              "8 Zod-validated slide types (including heatmap & sparkline)",
+              "9 Zod-validated slide types",
               "lz-string URL hash sharing + optional short-link backend",
               "OffscreenCanvas Worker MP4 + Audio, WebM fallback, and Batch Slide PNG ZIP export",
               "2x PNG summary card and 1200x630 OG card export",
@@ -74,26 +75,26 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Does OneWrap send my data to a server?",
+                "name": "Does my data go to a server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Project data is compressed with lz-string into the #wrap= URL hash fragment and CSV, JSON, or WhatsApp .txt files are parsed locally in your browser."
+                  "text": "Files you upload are read in the browser and are not sent to a OneWrap server. GitHub, npm, PyPI, Dev.to, and Discogs usernames are looked up directly with that service. If you configure a model endpoint for Prompt-to-Wrap, your prompt goes to that endpoint."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Which slide types are supported?",
+                "name": "Who can see a share link?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Six Zod-validated slide types are supported: hero, big-stat, comparison, top-list, persona, and summary."
+                  "text": "Anyone who has it. The story is compressed inside the link, not encrypted. Turn on Share-Safe mode first if it contains personal details."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Does it work offline and export video or images?",
+                "name": "Does it work offline?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. OneWrap ships as an offline PWA and exports 2x PNG summary cards, 1200x630 OG cards, and 1080x1920 60fps MP4 videos in the browser."
+                  "text": "Yes. After the first visit the player, editor, and file imports work without a connection. Live profile sources still need one."
                 }
               }
             ]
@@ -112,10 +113,11 @@
     <div id="root"></div>
     <noscript>
       <main style="max-width: 40rem; margin: 3rem auto; padding: 1.5rem; font-family: system-ui, sans-serif;">
-        <h1>OneWrap — 9:16 Kinetic Story &amp; Wrapped Engine</h1>
+        <h1>OneWrap: Turn your data into a 9:16 year in review</h1>
         <p>
-          OneWrap is a client-side PWA for turning JSON, GitHub, CSV, or WhatsApp exports into
-          9:16 interactive stories with URL hash sharing and MP4/PNG export. Enable JavaScript to run the app.
+          OneWrap turns GitHub activity, WhatsApp chats, Spotify history, or AI chat exports into a 9:16 story.
+          It runs in the browser, so it needs JavaScript. Enable JavaScript to continue, or read the
+          <a href="https://github.com/AtaCanYmc/one-wrap-to-rule-them-all">documentation on GitHub</a>.
         </p>
       </main>
     </noscript>

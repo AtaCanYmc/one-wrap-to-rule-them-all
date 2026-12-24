@@ -3,6 +3,7 @@
 :root {
   color-scheme: dark;
   --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
   --surface-canvas: #08080c;
   --surface-chrome: #0d0d14;
@@ -13,6 +14,7 @@
   --text-muted: #9898a6;
   --accent-text: #c4ff3d;
   --accent-primary: #c4ff3d;
+  --danger-text: #f87171;
   --scrollbar-thumb: #6f7386;
   --scrollbar-track: #101018;
   accent-color: var(--accent-primary);
@@ -28,6 +30,7 @@
   --text-primary: #111116;
   --text-muted: #52525b;
   --accent-text: #3f6212;
+  --danger-text: #b91c1c;
   --scrollbar-thumb: #a1a1aa;
   --scrollbar-track: #e4e4e7;
 }
@@ -91,6 +94,14 @@
   ::-webkit-scrollbar-track {
     background: var(--scrollbar-track);
   }
+}
+
+.landing :is(h1, h2) {
+  font-family: var(--font-display);
+}
+
+.landing section[id] {
+  scroll-margin-top: 1.5rem;
 }
 
 dialog:modal {
@@ -265,6 +276,8 @@ dialog::backdrop {
   }
 
   .ui-select {
+    display: inline-flex;
+    align-items: center;
     background-image: none;
     padding-right: 0.65rem;
   }

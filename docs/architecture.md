@@ -9,17 +9,18 @@ OneWrap separates rendering primitives from application state and interactive co
 - `src/data/`: Built-in sample `WrapProject` datasets (`sampleWraps.ts`).
 - `src/utils/`: URL hash compression (`shareUrl.ts`), Prompt-to-Wrap (`promptToWrap.ts`), public GitHub, npm, PyPI, and Discogs connectors, AI chat export parsers (`aiChatImporters.ts`), and file format detection and import (`connectors.ts`, `importers.ts`).
 - `src/store/`: Zustand store (`useWrapStore.ts`) managing active project, slide index, playback state, sound, locale, custom theme, brand kit, and `window.history.replaceState` hash synchronization.
-- `src/engine/`: Pure presentation and export layer (`BackgroundMesh.tsx`, `audio.ts`, `charts/chartGeometry.ts`, `slideCanvas.ts`, `exportAudio.ts`, `exportMp4.ts`, `exportWorker.ts`, `exportWebm.ts`, `exportSlidesZip.ts`, `zip.ts`, `exportOgCard.ts`, and `src/engine/scenes/*` for all 8 slide archetypes). Scenes accept only `slide`, `theme`, and optional `locale` props and never import `src/store/` or `src/components/`.
-- `src/components/`: Interactive shell (`StoryPlayer.tsx`, `SafeZoneOverlay.tsx`, `TopBar.tsx`, `Footer.tsx`, lazy-loaded `QuickEditorDrawer.tsx` 4-step studio panel — permanent `<aside>` on `>= 1024px`, modal `<dialog>` on `< 1024px`, `SlideFormEditor.tsx`, and `QuickSourceModal.tsx`).
+- `src/engine/`: Pure presentation and export layer (`BackgroundMesh.tsx`, `audio.ts`, `charts/chartGeometry.ts`, `slideCanvas.ts`, `exportAudio.ts`, `exportMp4.ts`, `exportWorker.ts`, `exportWebm.ts`, `exportSlidesZip.ts`, `zip.ts`, `exportOgCard.ts`, and `src/engine/scenes/*` for all 9 slide types). Scenes accept only `slide`, `theme`, and optional `locale` props and never import `src/store/` or `src/components/`.
+- `src/components/`: Landing page (`LandingPage.tsx`) and interactive shell (`StoryPlayer.tsx`, `SafeZoneOverlay.tsx`, `TopBar.tsx`, `Footer.tsx`, lazy-loaded `QuickEditorDrawer.tsx` 4-step studio panel, shown as a permanent `<aside>` at `>= 1024px` and a modal `<dialog>` below it, `SlideFormEditor.tsx`, and `QuickSourceModal.tsx`).
 
 ![OneWrap Architecture](diagrams/architecture-overview.svg)
 
 ## Runtime Data Flow
 
-1. On initial load, `useWrapStore` calls `decodeWrapFromHash(window.location.hash)`. If a valid `#wrap=` payload is present, it hydrates `project`; otherwise it falls back to `SAMPLE_WRAPS[0]`.
-2. `App.tsx` registers a `hashchange` listener calling `syncFromHash` and syncs `document.title` and `document.documentElement.lang`.
-3. `StoryPlayer.tsx` drives slide progression with `requestAnimationFrame`, triggers `playTransitionSfx` and `useBeatSync` when sound is enabled, and renders `BrandKit` if present.
-4. `SlideRenderer.tsx` switches across the six recap slides plus `heatmap` and `sparkline` inside `AnimatePresence`.
+1. `detectInitialView()` opens the landing page unless the URL carries a story (`#wrap=`, `?s=`, `?github=`) or asks for the studio (`?studio=1`, `?embed=1`).
+2. On initial load, `useWrapStore` calls `decodeWrapFromHash(window.location.hash)`. If a valid `#wrap=` payload is present, it hydrates `project`; otherwise it falls back to `SAMPLE_WRAPS[0]`.
+3. `App.tsx` registers a `hashchange` listener calling `syncFromHash` and syncs `document.title` and `document.documentElement.lang`.
+4. `StoryPlayer.tsx` drives slide progression with `requestAnimationFrame`, triggers `playTransitionSfx` and `useBeatSync` when sound is enabled, and renders `BrandKit` if present.
+5. `SlideRenderer.tsx` switches across the nine slide types inside `AnimatePresence`.
 
 Source imports share this flow:
 

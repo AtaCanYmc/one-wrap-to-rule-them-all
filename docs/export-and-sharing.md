@@ -1,6 +1,6 @@
 # Export and Sharing
 
-OneWrap keeps all sharing and media generation client-side.
+OneWrap generates all media in the browser. Sharing is also client-side unless you configure the optional short-link backend in section 6.
 
 ## 1. URL Hash Sharing (`src/utils/shareUrl.ts`)
 

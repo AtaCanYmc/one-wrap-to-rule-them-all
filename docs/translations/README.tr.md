@@ -1,210 +1,233 @@
-<img src="../../public/icon.svg" alt="OneWrap logo" width="72" height="72" />
+<div align="center">
+
+<img src="../../public/icon.svg" alt="" width="72" height="72">
 
 # OneWrap
 
+Verini 9:16 yıl özetine dönüştür. Dosyaların tarayıcında okunur.
+
+[**Uygulamayı aç**](https://atacanymc.com.tr/one-wrap-to-rule-them-all/) · [Tanıtım videosu](https://youtu.be/94YSZx--yq4) · [Belgeler](../../docs/README.md) · [English](../../README.md) | Türkçe
+
 [![CI](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/ci.yml)
-[![Deploy to GitHub Pages](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/pages.yml/badge.svg)](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/pages.yml)
-![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)
+[![Pages](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/pages.yml/badge.svg)](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/actions/workflows/pages.yml)
+[![npm](https://img.shields.io/npm/v/onewrap-cli?label=onewrap-cli)](https://www.npmjs.com/package/onewrap-cli)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 
-**Canlı Demo:** [atacanymc.github.io/one-wrap-to-rule-them-all](https://atacanymc.github.io/one-wrap-to-rule-them-all/) · **Diller:** [English](../../README.md) | Türkçe
+![OneWrap: verinin yılı, tek bağlantıda](../../docs/screenshots/social-preview.png)
 
-**Tanıtım Videosu:** [YouTube'da İzle](https://youtu.be/94YSZx--yq4)
+</div>
 
-<a href="https://www.producthunt.com/products/onewrap?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-onewrap" target="_blank" rel="noopener noreferrer"><img alt="OneWrap - Turn GitHub, WhatsApp &amp; AI logs into 9:16 MP4s in browser | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346262&amp;theme=neutral&amp;t=1796574569845"></a>
+OneWrap; GitHub profilini, WhatsApp sohbetini, Spotify geçmişini, yapay zeka sohbetlerini veya kendi JSON dosyanı okuyup animasyonlu bir hikaye oluşturur. Her slaytı düzenleyebilir, sonucu MP4 olarak indirebilir ya da hikayenin tamamını bir bağlantıyla paylaşabilirsin.
 
-![Your Data Wrapped](../screenshots/your-data-wrapped.jpg)
-
-OneWrap, dışa aktarılan dosyalardan veya herkese açık profil ve paket verilerinden 9:16 hikaye özetleri üretir. Projeler Zod ile doğrulanır ve sıkıştırılmış `#wrap=` URL parçasında paylaşılır. Dosyalar tarayıcıda işlenir; herkese açık kaynak bağlantıları sağlayıcılarına doğrudan istek gönderir.
-
-![OneWrap Stüdyo — 9:16 Hikaye Önizlemesi ve Hızlı Düzenleyici](../screenshots/studio-slides.png)
+- **Hesap ve yükleme yok.** Dosyalar yerel olarak ayrıştırılır. Herkese açık profiller doğrudan sağlayıcısından istenir.
+- **Hikaye bağlantının içindedir.** Proje, URL'nin `#wrap=` bölümüne sıkıştırılır. Tarayıcılar bu bölümü sunuculara göndermez.
+- **Çıktılar cihazında üretilir.** 60 fps 1080×1920 MP4, PNG ZIP, 4:5 PDF karusel ve OG kartı.
 
 ## İçindekiler
 
-- [Hikâye Slaytları](#hikâye-slaytları)
-- [Arayüz](#arayüz)
-- [Mimari](#mimari)
-- [Kurulum](#kurulum)
-- [Kullanım](#kullanım)
-- [Veri Kaynakları](#veri-kaynakları)
-- [Proje Yapısı](#proje-yapısı)
-- [Temalar ve Slayt Türleri](#temalar-ve-slayt-türleri)
-- [Doğrulama](#doğrulama)
+- [Hızlı başlangıç](#hızlı-başlangıç)
+- [Sahneler](#sahneler)
+- [Veri kaynakları](#veri-kaynakları)
+- [Stüdyo](#stüdyo)
+- [Çıktılar ve paylaşım](#çıktılar-ve-paylaşım)
+- [Gizlilik](#gizlilik)
+- [Nasıl çalışır](#nasıl-çalışır)
+- [Geliştirme](#geliştirme)
+- [Belgeler](#belgeler)
+- [Katkıda bulunma](#katkıda-bulunma)
 
-## Hikâye Slaytları
+## Hızlı başlangıç
 
-Farklı OneWrap temalarıyla üretilen 9:16 hikâye sahneleri:
+**Tarayıcıda.** [Uygulamayı](https://atacanymc.com.tr/one-wrap-to-rule-them-all/) aç, GitHub kullanıcı adını yaz ve **Oluştur** düğmesine bas.
 
-| | | | |
-| :---: | :---: | :---: | :---: |
-| <img src="../screenshots/slides/slide-hero.png" width="180" alt="Hero slaytı"> | <img src="../screenshots/slides/slide-quiz.png" width="180" alt="İnteraktif tahmin slaytı"> | <img src="../screenshots/slides/slide-big-stat.png" width="180" alt="Büyük istatistik slaytı"> | <img src="../screenshots/slides/slide-heatmap.png" width="180" alt="7x24 ısı haritası slaytı"> |
-| Giriş (Hero) | İnteraktif Tahmin | Büyük İstatistik | 7×24 Isı Haritası |
-| <img src="../screenshots/slides/slide-comparison.png" width="180" alt="Karşılaştırma slaytı"> | <img src="../screenshots/slides/slide-top-list.png" width="180" alt="Sıralama listesi slaytı"> | <img src="../screenshots/slides/slide-persona.png" width="180" alt="4 harfli arketip slaytı"> | <img src="../screenshots/slides/slide-summary.png" width="180" alt="Özet karnesi slaytı"> |
-| Karşılaştırma | Sıralama Listesi | Arketip ve Kod | Özet Kartı |
-
-## Arayüz
-
-| Tema ve Marka Kiti | Güvenli Alan Rehberleri | Dışa Aktarma ve Paylaşım |
-| :---: | :---: | :---: |
-| ![Tema, arka plan ritmi, özel renkler ve marka kiti](../screenshots/studio-design.png) | ![Reels güvenli alan önizlemesi](../screenshots/studio-safe-zone.png) | ![Ses parçası, şablon paketi, gömme, OG kartı, PNG ZIP ve MP4 dışa aktarma](../screenshots/studio-export.png) |
-
-## Mimari
-
-Render motoru (`src/engine/`), arayüz kontrollerinden (`src/components/`) ve Zustand durum yönetiminden (`src/store/`) ayrılmıştır. Her sahne, doğrulanmış slayt verisini, tema belirteçlerini ve isteğe bağlı `locale` prop'unu alır.
-
-![OneWrap Mimarisi](../diagrams/architecture-overview.svg)
-
-## Kurulum
-
-### Gereksinimler
-
-- **Node.js 20+** ve **npm**
-
-### Adımlar
+**Kodlama ajanı günlüklerinden.** Yerel Claude Code ve Codex oturumlarını tarar, sonucu OneWrap'te açar. Node.js 18 veya üzeri gerekir.
 
 ```bash
-git clone https://github.com/AtaCanYmc/one-wrap-to-rule-them-all.git
-cd one-wrap-to-rule-them-all
-npm install
+npx onewrap-cli --share-safe
 ```
 
-İsteğe bağlı çevre değişkenleri (BYOK LLM, kısa bağlantı servisi veya canlı API testleri) için:
-
-```bash
-cp .env.example .env
-```
-
-Geliştirme sunucusunu başlatmak için:
-
-```bash
-npm run dev
-```
-
-Üretim derlemesi (`dist/`, `manifest.webmanifest` ve `sw.js` üretir) ve yerel önizleme için:
-
-```bash
-npm run build
-npm run preview
-```
-
-## Kullanım
-
-### Web Stüdyosu (4 Adımlı Akış)
-
-1. **Veri**: Hazır örneklerden birini seçin veya GitHub, npm, PyPI, Discogs, Dev.to, Medium, AI Sohbet (`.json` / `.zip`), WhatsApp (`.txt`), Spotify, Goodreads, Letterboxd, Strava ya da Apple Health verisi yükleyin. Düzenlenen projeler IndexedDB'ye otomatik kaydedilir ve **Kayıtlı Taslaklar** bölümünden geri yüklenebilir.
-2. **Tasarım**: 8 tema arasından seçim yapın, arka plan/vurgu/font belirteçlerini özelleştirin, Marka Kiti logosu ekleyin ve prosedürel ses temasını belirleyin.
-3. **Slaytlar**: Sürükle-bırak ile slayt sırasını değiştirin, slayt sürelerini (`1.5sn`–`15sn`) ayarlayın veya sahne üzerindeki **Kalem** simgesine basarak metinleri doğrudan sahnede düzenleyin.
-4. **Dışa Aktar ve Paylaş**:
-   - **Paylaşım Gizliliği (Share-Safe)** anahtarıyla e-posta, URL, tutar ve kullanıcı adı bilgilerini dışa aktarımlarda otomatik maskeleyin.
-   - **Güvenli Alan Rehberleri** (`G` tuşu) ile Reels, TikTok veya Shorts arayüz bindirmelerini önizleyin.
-   - `1080×1920` 60fps MP4 (veya WebM), **QR kodlu LinkedIn 4:5 PDF**, PNG ZIP, `1200×630` OG kartı, `.onewrap.json` şablon paketi veya `#wrap=` bağlantısı üretin.
-   - Kapanış kartında 4 hızlı palet (`Theme`, `Obsidian`, `Sunset`, `Ivory`) arasında geçiş yapın veya mobilde `navigator.share` ile doğrudan paylaşın.
-
-### Yerel Ajan CLI (`npx onewrap-cli`)
-
-Yerel Claude Code (`~/.claude/projects/**/*.jsonl`) ve Codex (`~/.codex/sessions/**/*.jsonl`) günlüklerini paralel worker'larla çevrimdışı tarayıp (araçlar, diller, projeler, seri, 7×24 ısı haritası ve fişler) doğrudan `#wrap=` bağlantısı açmak için:
-
-```bash
-npx onewrap-cli
-npx onewrap-cli --year 2026 --share-safe --url http://localhost:5173/ --no-open
-```
-
-### Ajan Yeteneği (Agent Skill)
-
-OneWrap'i kodlama ajanlarına (Antigravity, Claude Code, Codex, Cursor) yetenek olarak eklemek için:
+**Ajan yeteneği olarak.** Claude Code, Codex, Cursor ve Antigravity ile çalışır.
 
 ```bash
 npx skills add AtaCanYmc/one-wrap-to-rule-them-all
 ```
 
-Yetenek tanımı: [skills/onewrap/SKILL.md](../../skills/onewrap/SKILL.md).
+## Sahneler
 
-## Veri Kaynakları
+Dokuz sahne türü ve sekiz tema vardır. Bu önizlemeler, video ve PNG çıktılarını üreten çizim koduyla hazırlandı.
 
-Editörün **Veri** adımından bir kaynak seçin. Kaynak çıktısı etkin projeye eklenmeden önce `WrapProjectSchema` ile doğrulanır.
+<table>
+  <tr>
+    <td align="center"><img src="../../public/previews/slide-hero.webp" width="150" alt="Giriş"><br><b>Giriş</b><br><sub><code>hero</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-big-stat.webp" width="150" alt="Büyük sayı"><br><b>Büyük sayı</b><br><sub><code>big-stat</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-heatmap.webp" width="150" alt="Isı haritası"><br><b>Isı haritası</b><br><sub><code>heatmap</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-comparison.webp" width="150" alt="Karşılaştırma"><br><b>Karşılaştırma</b><br><sub><code>comparison</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-top-list.webp" width="150" alt="Liste"><br><b>Liste</b><br><sub><code>top-list</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="../../public/previews/slide-sparkline.webp" width="150" alt="Eğilim"><br><b>Eğilim</b><br><sub><code>sparkline</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-quiz.webp" width="150" alt="Tahmin"><br><b>Tahmin</b><br><sub><code>quiz</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-persona.webp" width="150" alt="Arketip"><br><b>Arketip</b><br><sub><code>persona</code></sub></td>
+    <td align="center"><img src="../../public/previews/slide-summary.webp" width="150" alt="Özet"><br><b>Özet</b><br><sub><code>summary</code></sub></td>
+  </tr>
+</table>
 
-| Kaynak | Girdi | İşleme |
+Sahnelerin alan sınırları [şema başvurusunda](../schema-reference.md) yer alır.
+
+## Veri kaynakları
+
+| Kaynak | Girdi | Verinin yolu |
 | :--- | :--- | :--- |
-| GitHub Wrapped | Herkese açık kullanıcı adı, isteğe bağlı PAT | Profil ve depo verilerini GitHub'dan alır. PAT katkı ve özel depo metriklerini de etkinleştirir. |
-| npm Wrapped | Maintainer kullanıcı adı veya paket | npm kayıt ve indirme istatistiklerini alır. |
-| PyPI Wrapped | En fazla 20 paket adı | PyPI metaverisini alır. İndirme istatistikleri kullanılamazsa sürüm verileriyle devam eder. |
-| Discogs Wrapped | Herkese açık kullanıcı adı veya koleksiyon CSV'si | Herkese açık koleksiyondan en fazla 300 kayıt alır veya CSV'yi tarayıcıda işler. Özel koleksiyonlar için CSV kullanın. |
-| Dev.to | Herkese açık kullanıcı adı | `dev.to/api/articles` üzerinden makale, tepki ve okuma süresi verilerini alır. |
-| Medium | Dışa aktarılmış `posts/*.html` dosyaları | Medium dışa aktarım HTML dosyalarını tarayıcıda yerel olarak ayrıştırır. |
-| AI Chat Wrapped | ChatGPT, Claude veya Gemini `.json`/`.zip` dışa aktarımı ya da `WrapProject` JSON | Dosyaları (`.zip` dahil) tarayıcıda ayrıştırır; 7×24 ısı haritası, seri, model/maliyet ve "Sohbet Fişi" sayaçları üretir, mesaj alıntısı tutmaz. |
-| WhatsApp | Dışa aktarılmış `.txt` sohbeti | iOS/Android/ISO günlüklerini yerel olarak 8–12 slayta (tahmin, düello/sıralama, seri, yanıt hızı, 7×24 ısı haritası, emoji, arketip) dönüştürür. |
-| Yerel Ajan CLI (`npx onewrap`) | Yerel `~/.claude/projects` ve `~/.codex/sessions` `.jsonl` günlükleri | Kodlama ajanı oturumlarını çevrimdışı tarayıp doğrudan `#wrap=` bağlantısı açar. |
-| Dosya içe aktarma | Desteklenen CSV, JSON veya XML | Spotify, Goodreads, Letterboxd, Strava ve Apple Health biçimlerini tanır. |
-| Prompt-to-Wrap | Metin istemi, isteğe bağlı model endpoint'i | Endpoint ayarlanmadıysa yerel yedek akışını kullanır. Yapılandırılmış bir sağlayıcıya istem gönderilir. |
+| GitHub | Kullanıcı adı, isteğe bağlı erişim token'ı | Tarayıcıdan GitHub API |
+| npm | Kullanıcı veya paket adı | Tarayıcıdan npm kayıt servisi |
+| PyPI | En fazla 20 paket adı | Tarayıcıdan PyPI ve pypistats.org |
+| Discogs | Kullanıcı adı veya koleksiyon CSV'si | Tarayıcıdan Discogs API, CSV için yalnızca tarayıcı |
+| Dev.to | Kullanıcı adı | Tarayıcıdan dev.to API |
+| WhatsApp | Dışa aktarılmış sohbet `.txt` | Yalnızca tarayıcı |
+| ChatGPT, Claude, Gemini | `.zip` veya `.json` dışa aktarımı | Yalnızca tarayıcı |
+| Claude Code, Codex | `onewrap-cli` ile yerel `.jsonl` günlükleri | Yalnızca bilgisayarın |
+| Spotify, Strava, Apple Health | `.json`, `.csv` veya `.xml` dışa aktarımı | Yalnızca tarayıcı |
+| Goodreads, Letterboxd | `.csv` dışa aktarımı | Yalnızca tarayıcı |
+| Medium | Dışa aktarılmış `posts/*.html` | Yalnızca tarayıcı |
+| Metin istemi | Serbest metin, isteğe bağlı model adresi | Yalnızca tarayıcı veya ayarladığın adres |
 
-Yüklenen dosyalar yerel olarak işlenir. API bağlantıları tarayıcıdan ilgili hizmete istek yapar. Doğrudan `#wrap=` paylaşımında proje verisi URL parçasında kalır; isteğe bağlı kısa bağlantı servisi etkinleştirilirse proje bu servise gönderilir.
+Sınırlar, algılama kuralları ve hesaplanan metrikler için [Kaynaklar ve içe aktarma](../importers-and-sources.md) belgesine bak.
 
-## Proje Yapısı
+## Stüdyo
 
-```text
-src/
-├── i18n/                       # 9 dil desteği (tr, en, de, fr, es, it, ru, zh, ja)
-├── schema/
-│   ├── wrap.schema.ts          # 8 slayt türü, TemplatePack, CustomTheme, BrandKit ve WrapProject şemaları
-│   └── themes.ts               # Tema belirteçleri, BRAND_PALETTES ve resolveTheme()
-├── data/
-│   └── sampleWraps.ts          # Hazır demo veri setleri
-├── utils/
-│   ├── shareUrl.ts             # lz-string URL hash kodlama/çözme yardımcıları
-│   ├── promptToWrap.ts         # LLM endpoint + yerel ayrıştırıcı
-│   ├── githubWrap.ts           # GitHub profil ve depo verisi
-│   ├── npmWrap.ts              # npm maintainer ve paket verisi
-│   ├── pypiWrap.ts             # PyPI paket portföyü
-│   ├── discogsWrap.ts          # Discogs API ve koleksiyon CSV'si
-│   ├── aiChatImporters.ts      # ChatGPT, Claude ve Gemini dışa aktarımları
-│   ├── connectors.ts           # Dosya biçimi algılama ve eşleme
-│   └── importers.ts            # CSV, JSON, XML ve WhatsApp .txt içe aktarma
-├── store/
-│   └── useWrapStore.ts         # Aktif proje, oynatma, ses, dil ve hash senkronizasyonu
-├── engine/
-│   ├── BackgroundMesh.tsx      # Tema tabanlı hareketli arka plan katmanı
-│   ├── audio.ts                # Web Audio geçiş sesleri + useBeatSync
-│   ├── exportMp4.ts            # Dinamik yüklenen 1080x1920 60fps WebCodecs + mp4-muxer
-│   ├── exportOgCard.ts         # Dinamik yüklenen 1200x630 PNG OG kartı üreticisi
-│   └── scenes/                 # 6 ana sahne, HeatmapSlide, SparklineSlide ve SlideRenderer
-├── components/
-│   ├── player/StoryPlayer.tsx  # 9:16 hikaye sahnesi, ilerleme çubukları, marka rozeti
-│   ├── player/SafeZoneOverlay.tsx # Önizlemeye özel Reels/TikTok/Shorts safe-zone kılavuzları
-│   ├── modals/QuickSourceModal.tsx # Kaynak bağlantıları ve dosya içe aktarma penceresi
-│   ├── editor/QuickEditorDrawer.tsx # 4 adımlı stüdyo paneli (masaüstünde kalıcı sağ panel, mobilde modal)
-│   ├── footer/Footer.tsx       # Stüdyo alt şeridi ve canlı slayt telemetrisi
-│   └── topbar/TopBar.tsx       # Konsept/tema/dil seçicileri, ses, safe-zone, MP4 ve paylaşım
-└── App.tsx
+![OneWrap stüdyosunda slayt listesi ve canlı önizleme](../screenshots/studio-slides.png)
+
+1. **Veri.** Örnek yükle, bir kaynak bağla veya bu tarayıcıda kayıtlı taslağa dön.
+2. **Tasarım.** Tema seç, renk ve yazı tipini ayarla, logo ekle, müzik belirle.
+3. **Slaytlar.** Slaytları sırala, sürelerini değiştir, formda veya doğrudan sahnede düzenle.
+4. **Dışa aktar.** Share-Safe modunu aç, Reels, TikTok ve Shorts güvenli alanlarını kontrol et, çıktıyı al.
+
+<details>
+<summary>Klavye ve dokunma kontrolleri</summary>
+
+| Girdi | İşlem |
+| :--- | :--- |
+| Sol %30 / sağ %70 dokunuş | Önceki / sonraki slayt |
+| Basılı tutma | Bırakana kadar duraklatır |
+| `←` / `→` | Önceki / sonraki slayt |
+| `Space` | Oynat veya duraklat |
+| `R` | Baştan başlat |
+| `G` | Güvenli alan kılavuzlarını aç veya kapat |
+| `Escape` | Açık paneli veya pencereyi kapat |
+
+</details>
+
+## Çıktılar ve paylaşım
+
+| Çıktı | Biçim |
+| :--- | :--- |
+| Video | 1080×1920 MP4, 60 fps, isteğe bağlı ses. WebCodecs H.264 yoksa WebM. |
+| Slayt görselleri | ZIP içinde 1080×1920 PNG dosyaları |
+| LinkedIn karuseli | Son sayfasında QR kod olan 4:5 PDF |
+| Sosyal medya kartı | 1200×630 PNG |
+| Özet kartı | 2× PNG, mobilde sistem paylaşım menüsü |
+| Paylaşım bağlantısı | Hikayenin tamamını taşıyan `#wrap=` URL'si |
+| Gömme | `?embed=1` kullanan `<iframe>` |
+| Şablon | Tema ve slaytları içeren `.onewrap.json` |
+
+Kodlayıcı ayarları için [Dışa aktarma ve paylaşım](../export-and-sharing.md) belgesine bak.
+
+## Gizlilik
+
+- `#wrap=` bağlantısı sıkıştırılır, şifrelenmez. Bağlantıya sahip olan herkes hikayeyi okuyabilir.
+- Share-Safe modu çıktı ve bağlantılarda e-posta, URL, tutar, telefon numarası, kullanıcı adı ve marka bilgilerini maskeler.
+- WhatsApp ve yapay zeka sohbeti hikayeleri mesaj sayısı ve en çok kullanılan kelimeler gibi toplu veriler içerir, mesaj alıntısı içermez.
+- Yalnızca iki isteğe bağlı özellik veriyi başka yere gönderir ve ikisi de varsayılan olarak kapalıdır: kendi barındırdığın [kısa bağlantı servisi](../../edge/shortlink/worker.ts) ve Prompt-to-Wrap için model adresi.
+
+Güvenlik açıklarını [SECURITY.md](../../SECURITY.md) içindeki yolla bildir.
+
+## Nasıl çalışır
+
+```mermaid
+flowchart LR
+    A["Dosya, profil veya #wrap= bağlantısı"] --> B["Ayrıştırıcı"]
+    B --> C{"Zod şeması"}
+    C -->|geçerli| D["Stüdyo durumu"]
+    C -->|geçersiz| X["Reddedilir"]
+    D --> E["Hikaye oynatıcı"]
+    D --> F["Çıktı üretici"]
+    D --> G["#wrap= bağlantısı"]
 ```
 
-## Temalar ve Slayt Türleri
-
-| Slayt Türü | Amaç |
+| Yol | Sorumluluk |
 | :--- | :--- |
-| `hero` | Giriş başlığı, rozet ve alt metin |
-| `big-stat` | Animasyonlu sayaç, birim ve kıyaslama notu |
-| `comparison` | Önce/sonra yüzdelik karşılaştırma çubukları |
-| `top-list` | Sıralı liste (en fazla 5 öğe) ve metrikler |
-| `persona` | Arketip rozeti, 4 harfli kod, 0–100% skor çubukları ve özellik etiketleri |
-| `summary` | 2x PNG indirme, 4 hızlı palet ve mobil `navigator.share` destekli özet kartı |
-| `heatmap` | Saat, gün veya takvim etkinlik yoğunluğu |
-| `sparkline` | Zaman aralığı boyunca değer eğilimi |
-| `quiz` | Ana istatistik öncesi sesli geri bildirimli tahmin slaytı |
+| `src/schema/` | Zod şemaları ve tema değerleri |
+| `src/engine/` | Sahneler, ses ve dışa aktarma. Arayüz veya store import etmez. |
+| `src/utils/` | Kaynak bağlantıları, içe aktarma ve URL kodlama |
+| `src/store/` | Zustand durumu |
+| `src/components/` | Açılış sayfası, oynatıcı ve stüdyo |
+| `src/i18n/` | Dokuz arayüz dili ve örnek hikayeleri |
+| `packages/onewrap-cli/` | npm'de yayımlanan CLI |
+| `edge/shortlink/` | İsteğe bağlı Cloudflare Worker |
 
-## Doğrulama
+En küçük geçerli hikaye:
+
+```json
+{
+  "id": "demo-2026",
+  "title": "2026 Recap",
+  "themeId": "spotify-2027-acid",
+  "slides": [
+    {
+      "id": "hero-1",
+      "type": "hero",
+      "durationMs": 5000,
+      "badge": "2026",
+      "title": "Year in review.",
+      "subtitle": "Built, shipped, and documented."
+    }
+  ]
+}
+```
+
+## Geliştirme
+
+Node.js 22.12 veya üzeri gerekir.
 
 ```bash
-npm run build
+git clone https://github.com/AtaCanYmc/one-wrap-to-rule-them-all.git
+cd one-wrap-to-rule-them-all
+npm ci
+npm run dev
 ```
 
-`tsc -b && vite build` komutunu çalıştırır ve PWA service worker dosyalarıyla birlikte üretim paketini oluşturur.
+| Komut | Amaç |
+| :--- | :--- |
+| `npm test` | Birim testleri |
+| `npm run build` | Tip denetimi ve üretim derlemesi |
+| `npm run test:e2e` | Derlenen `dist/` üzerinde Playwright testleri |
+| `npm run test:integration` | `.env` ile ayarlanan canlı API testleri |
+| `npm run preview` | Üretim derlemesini sunar |
 
-## Diğer Belgeler
+Zorunlu çevre değişkeni yoktur. İsteğe bağlı olanlar [.env.example](../../.env.example) dosyasındadır. `make help` aynı işlerin Make hedeflerini listeler.
 
-- [Kaynaklar ve içe aktarma](../importers-and-sources.md)
-- [Mimari](../architecture.md)
-- [Şema başvurusu](../schema-reference.md)
-- [AI araçları için ürün ve şema bilgisi](../../public/llms.txt)
+`main` dalına gönderilen değişiklikler GitHub Pages'e dağıtılır. Fork kullanıyorsan önce **Settings > Pages > Source** ayarını **GitHub Actions** yap.
+
+## Belgeler
+
+Ayrıntılı kılavuzlar İngilizcedir.
+
+| Kılavuz | Kapsam |
+| :--- | :--- |
+| [Mimari](../architecture.md) | Modül sınırları, veri akışı ve güven sınırları |
+| [Şema başvurusu](../schema-reference.md) | Hikayedeki tüm alanlar ve sınırlar |
+| [Kaynaklar ve içe aktarma](../importers-and-sources.md) | Desteklenen girdiler ve ayrıştırma |
+| [Dışa aktarma ve paylaşım](../export-and-sharing.md) | Video, görsel, PDF, bağlantı ve gömme |
+| [Dil ve tema](../i18n-and-theming.md) | Yeni dil veya tema ekleme |
+| [CLI](../../packages/onewrap-cli/README.md) | `onewrap-cli` seçenekleri |
+| [llms.txt](../../public/llms.txt) | Yapay zeka araçları için ürün ve şema notları |
+
+## Katkıda bulunma
+
+Pull request açmadan önce [CONTRIBUTING.md](../../CONTRIBUTING.md) dosyasını oku. Fikirler için [Discussions](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/discussions), hata ve kaynak istekleri için [Issues](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/issues) bölümünü kullan. Yayımlanan değişiklikler [sürüm notlarında](../../CHANGELOG.md) yer alır.
+
+<a href="https://www.producthunt.com/products/onewrap?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-onewrap"><img alt="OneWrap on Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346262&amp;theme=neutral&amp;t=1796574569845"></a>
+
+## Lisans
+
+[MIT](../../LICENSE)

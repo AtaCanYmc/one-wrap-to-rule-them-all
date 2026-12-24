@@ -4,7 +4,7 @@
 
 ## Core Capabilities
 
-- **8 Validated Slide Types**: `hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`, `heatmap`, and `sparkline`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
+- **9 Validated Slide Types**: `hero`, `big-stat`, `comparison`, `top-list`, `persona`, `summary`, `heatmap`, `sparkline`, and `quiz`, validated at runtime via Zod (`src/schema/wrap.schema.ts`).
 - **8 Theme Presets + Custom Theme Builder**: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, `swiss-crimson`, `matcha-studio`, `terracotta-warm`, and `cobalt-gold`, plus custom background, accent, and typography tokens (`src/schema/themes.ts`).
 - **Brand / Team Kits**: Custom team name, 64x64 downscaled logo upload, and 3 corporate palettes rendered in both the player and MP4 exports.
 - **Zero-Server URL Sharing & Importers**: Projects compress into `#wrap=` URL fragments via `lz-string`; CSV/JSON and WhatsApp `.txt` files parse locally in the browser (`src/utils/importers.ts`).
@@ -30,17 +30,20 @@
 Projects are validated by `WrapProjectSchema` in `src/schema/wrap.schema.ts`.
 
 - Top-level fields: `id` (1-64 characters), `title` (1-120), `themeId`, and `slides` (1-20 entries).
-- Optional project fields: `customTheme` (`bgBase`, `accent`, `fontStyle`), `brandKit` (`name`, optional `logoUrl`), and `soundPreset` (`auto`, `off`, `acid-pulse`, `noir-lofi`, `vapor-synth`, `cyber-arp`, or `matcha-ambient`).
+- Optional project fields: `customTheme` (`bgBase`, `accent`, `fontStyle`), `brandKit` (`name`, optional `logoUrl`), and `soundPreset` (`auto`, `off`, `acid-pulse`, `noir-lofi`, `vapor-synth`, `cyber-arp`, `matcha-ambient`, `golden-bossa`, `midnight-techno`, `chiptune-arcade`, or `cinematic-swell`).
 - Valid `themeId` values: `spotify-2027-acid`, `editorial-noir`, `vapor-sunset`, `cyber-brutalism`, `swiss-crimson`, `matcha-studio`, `terracotta-warm`, `cobalt-gold`.
 - Every slide has an `id` (1-64 characters), a `type`, optional `kicker` (up to 80), and optional `durationMs` integer from 1500 to 30000.
 - `hero`: `badge`, `title`, `subtitle`.
 - `big-stat`: finite numeric `value`, `unit`, `label`, and optional `comparison`.
 - `comparison`: `title`, `beforeLabel`, `beforeValue`, `afterLabel`, `afterValue`, `deltaLabel`, and finite `beforePercent`/`afterPercent` from 0 to 100.
 - `top-list`: `title` and 1-5 `items`, each with integer `rank`, `title`, `metric`, and optional `subtext`.
-- `persona`: `archetype`, `title`, `description`, and 1-6 `traits`.
+- `persona`: `archetype`, `title`, `description`, 1-6 `traits`, optional `code` (2-6 characters, `A-Z0-9`), and optional `traitScores` (1-4 entries with `label` and `score` from 0 to 100).
 - `summary`: `title`, `handle`, and 2-6 `stats`, each with `label` and `value`.
+- `heatmap`: `title`, `columns` (4-53), `rows` (1-31), and 4-371 `levels` as integers from 0 to 4.
+- `sparkline`: `title`, `headlineValue`, 3-90 finite `points`, `startLabel`, and `endLabel`.
+- `quiz`: `question`, 2-4 `options`, zero-based `correctIndex`, `revealValue`, and optional `revealNote`.
 
-All strings must satisfy the field limits in `WrapProjectSchema`; numbers must be finite. AI Chat Wrapped uses the six recap types `hero`, `big-stat`, `comparison`, `top-list`, `persona`, and `summary`. Other valid project slides can also include `heatmap` and `sparkline`.
+All strings must satisfy the field limits in `WrapProjectSchema`; numbers must be finite.
 
 ## Documentation
 
