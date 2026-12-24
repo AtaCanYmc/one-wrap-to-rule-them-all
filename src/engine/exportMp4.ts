@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/types';
 import type { WrapProject } from '../schema/wrap.schema';
 import { renderExportAudioPcm, type ExportAudioMode, type PreparedAudioPcm } from './exportAudio';
 import { exportProjectToWebm, isWebmExportSupported } from './exportWebm';
@@ -8,6 +9,7 @@ export interface VideoExportOptions {
   audioMode?: ExportAudioMode;
   audioFile?: File | null;
   onProgress?: (percent: number) => void;
+  locale?: Locale;
 }
 
 export interface VideoExportResult {
@@ -33,7 +35,8 @@ type WorkerResponse =
 function runWorkerMp4Export(
   project: WrapProject,
   audio: PreparedAudioPcm | null,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  locale?: Locale
 ): Promise<Blob | null> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./exportWorker.ts', import.meta.url), { type: 'module' });
@@ -69,12 +72,13 @@ function runWorkerMp4Export(
       worker.postMessage(
         {
           project,
+          locale,
           audio: { left: leftCopy, right: rightCopy, sampleRate: audio.sampleRate },
         },
         [leftCopy, rightCopy]
       );
     } else {
-      worker.postMessage({ project });
+      worker.postMessage({ project, locale });
     }
   });
 }
@@ -83,18 +87,18 @@ export async function exportProjectToVideo(
   project: WrapProject,
   options?: VideoExportOptions
 ): Promise<VideoExportResult> {
-  const { audioMode = 'none', audioFile = null, onProgress } = options ?? {};
+  const { audioMode = 'none', audioFile = null, onProgress, locale } = options ?? {};
   const audioPcm = await renderExportAudioPcm(project, audioMode, audioFile);
 
   if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
-    const mp4Blob = await runWorkerMp4Export(project, audioPcm, onProgress);
+    const mp4Blob = await runWorkerMp4Export(project, audioPcm, onProgress, locale);
     if (mp4Blob) {
       return { blob: mp4Blob, format: 'mp4', extension: 'mp4' };
     }
   }
 
   if (isWebmExportSupported()) {
-    const webmBlob = await exportProjectToWebm(project, audioPcm, onProgress);
+    const webmBlob = await exportProjectToWebm(project, audioPcm, onProgress, locale);
     return { blob: webmBlob, format: 'webm', extension: 'webm' };
   }
 
@@ -103,8 +107,9 @@ export async function exportProjectToVideo(
 
 export async function exportProjectToMp4(
   project: WrapProject,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  locale?: Locale
 ): Promise<Blob> {
-  const result = await exportProjectToVideo(project, { onProgress });
+  const result = await exportProjectToVideo(project, { onProgress, locale });
   return result.blob;
 }

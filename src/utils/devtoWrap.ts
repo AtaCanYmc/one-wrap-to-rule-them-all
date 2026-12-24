@@ -145,7 +145,7 @@ export async function fetchDevtoWrap(
           { label: isTr ? 'Yorum' : 'Comments', value: totalComments.toLocaleString(locale) },
           { label: isTr ? 'Ana Etiket' : 'Top Tag', value: `#${topTag}` },
         ],
-        footerNote: 'onewrap.app',
+        footerNote: 'OneWrap',
       },
     ],
   });

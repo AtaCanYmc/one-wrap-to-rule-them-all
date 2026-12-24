@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/types';
 import type { ThemeConfig } from '../schema/themes';
 import type { Slide, WrapProject } from '../schema/wrap.schema';
 import {
@@ -101,7 +102,7 @@ function drawProgressBars(
   }
 }
 
-function drawSlide(ctx: Canvas2D, slide: Slide, theme: ThemeConfig, t: number) {
+function drawSlide(ctx: Canvas2D, slide: Slide, theme: ThemeConfig, t: number, locale: Locale) {
   const padX = 88;
   const maxW = SLIDE_WIDTH - padX * 2;
   const enter = easeOutCubic(Math.min(1, t * 2.8));
@@ -141,7 +142,7 @@ function drawSlide(ctx: Canvas2D, slide: Slide, theme: ThemeConfig, t: number) {
       const animatedVal = Math.round(slide.value * easeOutCubic(Math.min(1, t * 2.2)));
       ctx.fillStyle = theme.accent;
       ctx.font = '900 156px system-ui, -apple-system, sans-serif';
-      ctx.fillText(animatedVal.toLocaleString('tr-TR'), padX, 780);
+      ctx.fillText(animatedVal.toLocaleString(locale), padX, 780);
 
       ctx.fillStyle = theme.textPrimary;
       ctx.font = '800 48px system-ui, -apple-system, sans-serif';
@@ -610,14 +611,15 @@ export function renderProjectFrame(
   project: WrapProject,
   theme: ThemeConfig,
   slideIndex: number,
-  progress: number
+  progress: number,
+  locale: Locale = 'tr'
 ): void {
   const slide = project.slides[slideIndex];
   if (!slide) return;
 
   drawBackground(ctx, theme, slideIndex, progress);
   drawProgressBars(ctx, project.slides.length, slideIndex, progress, theme.accent);
-  drawSlide(ctx, slide, theme, progress);
+  drawSlide(ctx, slide, theme, progress, locale);
 
   if (project.brandKit?.name) {
     ctx.fillStyle = theme.textMuted;

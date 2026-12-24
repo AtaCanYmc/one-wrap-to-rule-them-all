@@ -1,4 +1,5 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
+import type { Locale } from '../i18n/types';
 import { resolveTheme } from '../schema/themes';
 import type { WrapProject } from '../schema/wrap.schema';
 import { renderProjectFrame, SLIDE_HEIGHT, SLIDE_WIDTH } from './slideCanvas';
@@ -16,6 +17,7 @@ interface WorkerAudioPayload {
 interface WorkerRequest {
   project: WrapProject;
   audio?: WorkerAudioPayload;
+  locale?: Locale;
 }
 
 async function selectVideoCodec(): Promise<string | null> {
@@ -63,7 +65,7 @@ async function selectAudioCodec(
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   try {
-    const { project, audio } = event.data;
+    const { project, audio, locale } = event.data;
     const videoCodec = await selectVideoCodec();
     if (!videoCodec || typeof OffscreenCanvas === 'undefined') {
       self.postMessage({ type: 'unsupported' });
@@ -140,7 +142,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       for (let f = 0; f < frames; f++) {
         if (encoderError) throw encoderError;
 
-        renderProjectFrame(ctx, project, theme, sIdx, f / frames);
+        renderProjectFrame(ctx, project, theme, sIdx, f / frames, locale);
         const frame = new VideoFrame(canvas, {
           timestamp: globalFrame * FRAME_DURATION_US,
           duration: FRAME_DURATION_US,

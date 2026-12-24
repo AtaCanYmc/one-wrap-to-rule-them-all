@@ -124,7 +124,7 @@ export function buildMediumWrapFromPosts(
           { label: isTr ? 'Okuma' : 'Read Time', value: `${totalMinutes} min` },
           { label: isTr ? 'Ortalama' : 'Avg Length', value: `${avgWords} w` },
         ],
-        footerNote: 'onewrap.app',
+        footerNote: 'OneWrap',
       },
     ],
   });

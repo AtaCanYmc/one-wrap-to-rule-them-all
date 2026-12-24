@@ -1,7 +1,7 @@
 import type { SampleLocalePack } from '../../data/sampleTypes';
 
 const ja: SampleLocalePack = {
-  footerNote: 'onewrap.app で作成',
+  footerNote: 'OneWrap で作成',
   dev: {
     title: '2026 開発者＆ライフまとめ',
     heroKicker: '年間レポート',

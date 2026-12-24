@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/types';
 import { resolveTheme } from '../schema/themes';
 import type { WrapProject } from '../schema/wrap.schema';
 import type { PreparedAudioPcm } from './exportAudio';
@@ -28,7 +29,8 @@ function selectWebmMimeType(): string {
 export async function exportProjectToWebm(
   project: WrapProject,
   audio: PreparedAudioPcm | null,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  locale?: Locale
 ): Promise<Blob> {
   if (!isWebmExportSupported()) {
     throw new Error('Tarayıcınız WebCodecs veya WebM video dışa aktarımını desteklemiyor.');
@@ -95,7 +97,7 @@ export async function exportProjectToWebm(
       acc += dur;
     }
 
-    renderProjectFrame(ctx, project, theme, slideIdx, slideProgress);
+    renderProjectFrame(ctx, project, theme, slideIdx, slideProgress, locale);
     onProgress?.(Math.min(99, Math.round((elapsed / totalMs) * 100)));
     await new Promise((r) => setTimeout(r, 33));
   }

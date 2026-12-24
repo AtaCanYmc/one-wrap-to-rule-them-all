@@ -1,7 +1,7 @@
 import type { SampleLocalePack } from '../../data/sampleTypes';
 
 const fr: SampleLocalePack = {
-  footerNote: 'Créé avec onewrap.app',
+  footerNote: 'Créé avec OneWrap',
   dev: {
     title: 'Rétro Développeur & Vie 2026',
     heroKicker: 'BILAN ANNUEL',
