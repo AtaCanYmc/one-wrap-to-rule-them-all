@@ -232,7 +232,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { exportProjectToOgPng } = await importWithRetry(() => import('../../engine/exportOgCard'));
-      const blob = await exportProjectToOgPng(target);
+      const blob = await exportProjectToOgPng(target, locale);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -256,6 +256,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
         audioMode,
         audioFile,
         onProgress: setMp4Progress,
+        locale,
       });
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(result.blob);
@@ -278,7 +279,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
     try {
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { exportSlidesToZip } = await importWithRetry(() => import('../../engine/exportSlidesZip'));
-      const blob = await exportSlidesToZip(target);
+      const blob = await exportSlidesToZip(target, locale);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -301,7 +302,7 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
       const target = shareSafeMode ? sanitizeProjectForShare(project, locale) : project;
       const { buildShareUrl } = await importWithRetry(() => import('../../utils/shareUrl'));
       const { exportProjectToLinkedInPdf } = await importWithRetry(() => import('../../engine/exportPdfCarousel'));
-      const blob = await exportProjectToLinkedInPdf(target, buildShareUrl(target));
+      const blob = await exportProjectToLinkedInPdf(target, buildShareUrl(target), locale);
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');

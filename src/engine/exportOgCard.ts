@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/types';
 import { resolveTheme } from '../schema/themes';
 import type { WrapProject } from '../schema/wrap.schema';
 
@@ -14,7 +15,10 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function extractHighlights(project: WrapProject): Array<{ label: string; value: string }> {
+export function extractHighlights(
+  project: WrapProject,
+  locale: Locale = 'tr'
+): Array<{ label: string; value: string }> {
   const summary = project.slides.find((s) => s.type === 'summary');
   if (summary && summary.type === 'summary') {
     return summary.stats.slice(0, 3);
@@ -23,7 +27,7 @@ function extractHighlights(project: WrapProject): Array<{ label: string; value: 
   const items: Array<{ label: string; value: string }> = [];
   for (const slide of project.slides) {
     if (slide.type === 'big-stat') {
-      items.push({ label: slide.unit, value: slide.value.toLocaleString('tr-TR') });
+      items.push({ label: slide.unit, value: slide.value.toLocaleString(locale) });
     } else if (slide.type === 'comparison') {
       items.push({ label: slide.afterLabel, value: slide.deltaLabel });
     }
@@ -32,7 +36,7 @@ function extractHighlights(project: WrapProject): Array<{ label: string; value: 
   return items;
 }
 
-export async function exportProjectToOgPng(project: WrapProject): Promise<Blob> {
+export async function exportProjectToOgPng(project: WrapProject, locale?: Locale): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = OG_WIDTH;
   canvas.height = OG_HEIGHT;
@@ -97,7 +101,7 @@ export async function exportProjectToOgPng(project: WrapProject): Promise<Blob> 
     ctx.fillText(line, padX, y);
   }
 
-  const highlights = extractHighlights(project);
+  const highlights = extractHighlights(project, locale);
   if (highlights.length > 0) {
     const gap = 24;
     const cardW = (OG_WIDTH - padX * 2 - gap * (highlights.length - 1)) / highlights.length;

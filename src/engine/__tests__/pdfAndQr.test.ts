@@ -4,7 +4,7 @@ import { buildPdfFromJpegs } from '../exportPdfCarousel';
 
 describe('QR Code & 4:5 PDF Carousel', () => {
   it('encodes a valid square QR matrix with finder patterns', () => {
-    const matrix = encodeQrMatrix('https://onewrap.app/#wrap=test');
+    const matrix = encodeQrMatrix('https://example.com/#wrap=test');
     const n = matrix.length;
     expect(n).toBeGreaterThanOrEqual(21);
     expect(matrix.every((row) => row.length === n)).toBe(true);

@@ -1,7 +1,7 @@
 import type { SampleLocalePack } from '../../data/sampleTypes';
 
 const ru: SampleLocalePack = {
-  footerNote: 'Создано в onewrap.app',
+  footerNote: 'Создано в OneWrap',
   dev: {
     title: 'Итоги 2026: Код и Жизнь',
     heroKicker: 'ГОДОВОЙ ОТЧЁТ',

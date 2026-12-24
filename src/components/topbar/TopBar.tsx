@@ -47,6 +47,7 @@ export function TopBar() {
       const result = await exportProjectToVideo(target, {
         audioMode: project.soundPreset === 'off' ? 'none' : 'sfx',
         onProgress: setExportProgress,
+        locale,
       });
       const safeId = project.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'wrap';
       const url = URL.createObjectURL(result.blob);
