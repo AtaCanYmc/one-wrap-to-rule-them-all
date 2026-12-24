@@ -1,71 +1,68 @@
 import { useRef, useState } from 'react';
 import {
-  ArrowRight,
   Check,
   Copy,
   FileUp,
-  Github,
   Loader2,
   Moon,
-  Play,
-  SlidersHorizontal,
   Sun,
-  Terminal,
 } from 'lucide-react';
 import { useWrapStore } from '../../store/useWrapStore';
 import { LOCALES, type Locale } from '../../i18n/translations';
-import { getLandingCopy } from '../../i18n/landingCopy';
+import { getLandingCopy, type SceneId } from '../../i18n/landingCopy';
 import { getSampleWraps } from '../../data/sampleWraps';
 import { fetchGithubWrap } from '../../utils/githubWrap';
 import { fetchNpmWrap } from '../../utils/npmWrap';
 import { fetchPyPIWrap } from '../../utils/pypiWrap';
 import { importFileToWrap } from '../../utils/importers';
+import { THEMES } from '../../schema/themes';
 import type { ThemeId } from '../../schema/wrap.schema';
 
 type LaunchTab = 'github' | 'npm' | 'pypi' | 'file' | 'cli';
 
-const SLIDE_PREVIEWS = [
-  { id: 'hero', num: '01', label: 'Hero', src: 'previews/slide-hero.png' },
-  { id: 'quiz', num: '02', label: 'Quiz', src: 'previews/slide-quiz.png' },
-  { id: 'big-stat', num: '03', label: 'Big Stat', src: 'previews/slide-big-stat.png' },
-  { id: 'heatmap', num: '04', label: '7×24 Heatmap', src: 'previews/slide-heatmap.png' },
-  { id: 'comparison', num: '05', label: 'Comparison', src: 'previews/slide-comparison.png' },
-  { id: 'top-list', num: '06', label: 'Top List', src: 'previews/slide-top-list.png' },
-  { id: 'persona', num: '07', label: 'Persona', src: 'previews/slide-persona.png' },
-  { id: 'summary', num: '08', label: 'Summary', src: 'previews/slide-summary.png' },
-] as const;
+const REPO_URL = 'https://github.com/AtaCanYmc/one-wrap-to-rule-them-all';
 
-const FEATURED_PROFILES: Array<{
-  login: string;
-  role: string;
-  themeId: ThemeId;
-  thumb: string;
-}> = [
-  {
-    login: 'torvalds',
-    role: 'Creator of Linux & Git',
-    themeId: 'editorial-noir',
-    thumb: 'previews/slide-big-stat.png',
-  },
-  {
-    login: 'sindresorhus',
-    role: 'Maintainer of 1,000+ npm packages',
-    themeId: 'spotify-2027-acid',
-    thumb: 'previews/slide-persona.png',
-  },
-  {
-    login: 'gaearon',
-    role: 'React & Redux co-author',
-    themeId: 'cobalt-gold',
-    thumb: 'previews/slide-heatmap.png',
-  },
+const SCENE_ORDER: SceneId[] = [
+  'hero',
+  'big-stat',
+  'heatmap',
+  'comparison',
+  'top-list',
+  'sparkline',
+  'quiz',
+  'persona',
+  'summary',
 ];
 
-const SAMPLE_THUMBS = [
-  'previews/slide-hero.png',
-  'previews/slide-quiz.png',
-  'previews/slide-summary.png',
+const FEATURED_PROFILES = [
+  { login: 'torvalds', themeId: 'editorial-noir' },
+  { login: 'sindresorhus', themeId: 'spotify-2027-acid' },
+  { login: 'gaearon', themeId: 'cobalt-gold' },
+] as const satisfies ReadonlyArray<{ login: string; themeId: ThemeId }>;
+
+const CLI_COMMANDS = [
+  'npx onewrap-cli --share-safe',
+  'npx skills add AtaCanYmc/one-wrap-to-rule-them-all',
 ];
+
+const previewSrc = (id: SceneId) => `previews/slide-${id}.webp`;
+
+/** 9:16 swatch in the theme the story opens with. */
+function ThemeSwatch({ themeId }: { themeId: ThemeId }) {
+  const { bgBase, meshColors, accent } = THEMES[themeId];
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-14 w-8 shrink-0 items-end rounded-md p-1"
+      style={{
+        backgroundColor: bgBase,
+        backgroundImage: `radial-gradient(circle at 20% 15%, ${meshColors[0]}99, transparent 60%), radial-gradient(circle at 90% 65%, ${meshColors[1]}80, transparent 60%)`,
+      }}
+    >
+      <span className="h-0.5 w-full rounded-full" style={{ backgroundColor: accent }} />
+    </span>
+  );
+}
 
 export function LandingPage() {
   const {
@@ -89,12 +86,14 @@ export function LandingPage() {
   const [loadingTarget, setLoadingTarget] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
-  const [activePreviewIdx, setActivePreviewIdx] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const samples = getSampleWraps(locale).slice(0, 3);
-  const prevIdx = (activePreviewIdx - 1 + SLIDE_PREVIEWS.length) % SLIDE_PREVIEWS.length;
-  const nextIdx = (activePreviewIdx + 1) % SLIDE_PREVIEWS.length;
+
+  const openSample = (id = samples[0]?.id) => {
+    if (id) selectSample(id);
+    setActiveView('studio');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,7 +110,7 @@ export function LandingPage() {
       setProject(wrap);
       setActiveView('studio');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed');
+      setError(err instanceof Error ? err.message : copy.requestError);
     } finally {
       setLoading(false);
     }
@@ -126,7 +125,7 @@ export function LandingPage() {
       setProject(wrap);
       setActiveView('studio');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Import failed');
+      setError(err instanceof Error ? err.message : copy.importError);
     } finally {
       setLoading(false);
     }
@@ -142,7 +141,7 @@ export function LandingPage() {
       setProject(wrap);
       setActiveView('studio');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'GitHub fetch failed');
+      setError(err instanceof Error ? err.message : copy.requestError);
     } finally {
       setLoading(false);
       setLoadingTarget(null);
@@ -160,26 +159,36 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--surface-canvas)] text-[var(--text-primary)]">
-      {/* Top Navigation */}
+    <div className="landing min-h-dvh bg-[var(--surface-canvas)] text-[var(--text-primary)]">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <img src="icon.svg" alt="OneWrap" width={32} height={32} className="h-8 w-8 shrink-0 rounded-xl" />
-          <span className="whitespace-nowrap text-base font-extrabold tracking-tight text-[var(--text-primary)]">
-            OneWrap
-          </span>
-          <span className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-text)] sm:inline-block">
-            {currentYear}
-          </span>
+          <img src="icon.svg" alt="OneWrap" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg" />
+          <span aria-hidden="true" className="hidden text-base font-bold tracking-tight min-[400px]:inline">OneWrap</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <nav aria-label="OneWrap" className="hidden items-center gap-6 text-sm text-[var(--text-muted)] md:flex">
+          {(['scenes', 'sources', 'exports', 'faq'] as const).map((id) => (
+            <a key={id} href={`#${id}`} className="transition-colors hover:text-[var(--text-primary)]">
+              {copy.nav[id]}
+            </a>
+          ))}
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-[var(--text-primary)]"
+          >
+            GitHub
+          </a>
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             data-testid="color-mode-toggle"
             aria-label={colorMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             onClick={toggleColorMode}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--text-primary)] transition hover:opacity-80"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
             {colorMode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -188,7 +197,7 @@ export function LandingPage() {
             aria-label="Language"
             value={locale}
             onChange={(e) => setLocale(e.target.value as Locale)}
-            className="ui-select min-h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] pl-2.5 text-base font-medium text-[var(--text-primary)] outline-none focus:border-lime-400 sm:text-xs"
+            className="ui-select min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] pl-2.5 text-base font-medium sm:text-sm"
           >
             {LOCALES.map((loc) => (
               <option key={loc.id} value={loc.id}>
@@ -197,59 +206,43 @@ export function LandingPage() {
             ))}
           </select>
 
-          <a
-            href="https://github.com/AtaCanYmc/one-wrap-to-rule-them-all"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3 text-xs font-medium text-[var(--text-primary)] transition hover:opacity-80 sm:inline-flex"
-          >
-            <Github className="h-3.5 w-3.5" />
-            <span>GitHub</span>
-          </a>
-
           <button
             type="button"
             data-testid="open-studio-btn"
             onClick={() => setActiveView('studio')}
-            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#c4ff3d] px-3.5 text-xs font-bold text-black transition hover:bg-lime-200"
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-panel)] px-3.5 text-sm font-semibold transition-colors hover:border-[var(--accent-text)]"
           >
-            <span>{copy.openStudio}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            {copy.openStudio}
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-12">
-        {/* Asymmetric Hero: Launch Bar (Left) + Interactive 9:16 Slide Fan (Right) */}
-        <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
+      <main className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-14">
+        <section className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--accent-text)] uppercase">
-              {copy.kicker}
-            </p>
-            <h1 className="mt-3 text-[clamp(2.25rem,5.2vw,4.1rem)] font-extrabold leading-[1.03] tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-[clamp(2.6rem,6.4vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
               {copy.headlineLine1}
               <br />
               <span className="text-[var(--accent-text)]">{copy.headlineLine2}</span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
               {copy.subtitle}
             </p>
 
-            {/* Source Tabs */}
-            <div className="mt-7 flex flex-wrap items-center gap-1.5">
+            <div role="group" aria-label={copy.tabsLabel} className="mt-8 flex flex-wrap gap-x-1 gap-y-1">
               {(['github', 'npm', 'pypi', 'file', 'cli'] as const).map((tKey) => (
                 <button
                   key={tKey}
                   type="button"
+                  aria-pressed={tab === tKey}
                   onClick={() => {
                     setTab(tKey);
                     setError(null);
                   }}
-                  className={`min-h-9 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition ${
+                  className={`min-h-11 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                     tab === tKey
-                      ? 'bg-[#c4ff3d] text-black'
-                      : 'border border-[var(--border-subtle)] bg-[var(--surface-panel)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      ? 'bg-[var(--text-primary)] text-[var(--surface-canvas)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {copy.tabs[tKey]}
@@ -257,32 +250,31 @@ export function LandingPage() {
               ))}
             </div>
 
-            {/* Launch Input */}
-            <div className="mt-3 max-w-xl">
+            <div className="mt-2 max-w-xl">
               {(tab === 'github' || tab === 'npm' || tab === 'pypi') && (
                 <form
                   onSubmit={handleSubmit}
-                  className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-2 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-2 focus-within:border-[var(--accent-text)] sm:flex-row sm:items-center"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-2 px-2.5">
-                    <span className="font-mono text-sm text-[var(--text-muted)]">
-                      {tab === 'pypi' ? 'pkg' : '@'}
-                    </span>
-                    <input
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={copy.placeholders[tab]}
-                      className="min-h-11 w-full bg-transparent text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none sm:text-sm"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    aria-label={copy.tabs[tab]}
+                    aria-invalid={Boolean(error)}
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={copy.placeholders[tab]}
+                    className="min-h-11 w-full min-w-0 flex-1 bg-transparent px-3 text-base placeholder-[var(--text-muted)] outline-none"
+                  />
                   <div className="flex items-center gap-2">
                     {tab === 'github' && (
                       <select
-                        aria-label="Year"
+                        aria-label={copy.yearLabel}
                         value={year}
                         onChange={(e) => setYear(Number(e.target.value))}
-                        className="ui-select min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] pl-3 text-base font-semibold text-[var(--text-primary)] outline-none sm:text-xs"
+                        className="ui-select min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] pl-3 text-base font-medium sm:text-sm"
                       >
                         {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
                           <option key={y} value={y}>
@@ -294,16 +286,10 @@ export function LandingPage() {
                     <button
                       type="submit"
                       disabled={loading || !query.trim()}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-lime-300 px-5 text-xs font-bold text-black transition hover:bg-lime-200 disabled:opacity-50 sm:flex-none"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#c4ff3d] px-6 text-sm font-bold text-[#111116] transition-colors hover:bg-[#d3ff70] disabled:cursor-not-allowed sm:flex-none"
                     >
-                      {loading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <>
-                          <span>{copy.cta}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </>
-                      )}
+                      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {loading ? copy.loading : copy.cta}
                     </button>
                   </div>
                 </form>
@@ -317,7 +303,7 @@ export function LandingPage() {
                     const file = e.dataTransfer.files[0];
                     if (file) void handleFile(file);
                   }}
-                  className="rounded-xl border border-dashed border-white/20 bg-[#101018] p-5 text-center"
+                  className="rounded-xl border border-dashed border-[var(--text-muted)] bg-[var(--surface-panel)] p-6 text-center"
                 >
                   <input
                     ref={fileInputRef}
@@ -331,337 +317,271 @@ export function LandingPage() {
                   />
                   <button
                     type="button"
+                    disabled={loading}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-lime-300 px-5 text-xs font-bold text-black transition hover:bg-lime-200"
+                    className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-[#c4ff3d] px-5 text-sm font-bold text-[#111116] transition-colors hover:bg-[#d3ff70]"
                   >
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                    <span>{copy.dropTitle}</span>
+                    {loading ? copy.loading : copy.dropTitle}
                   </button>
-                  <p className="mt-2 text-xs text-zinc-400">{copy.dropHint}</p>
+                  <p className="mt-3 text-sm text-[var(--text-muted)]">{copy.dropHint}</p>
                 </div>
               )}
 
               {tab === 'cli' && (
-                <div className="space-y-2 rounded-xl border border-white/15 bg-[#101018] p-3.5 text-left">
-                  <p className="text-xs text-zinc-400">{copy.cliHint}</p>
-                  {[
-                    'npx onewrap-cli --share-safe',
-                    'npx skills add AtaCanYmc/one-wrap-to-rule-them-all',
-                  ].map((cmd) => (
-                    <div
-                      key={cmd}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/50 px-3 py-2"
-                    >
-                      <code className="truncate font-mono text-xs text-lime-300">
-                        <Terminal className="mr-2 inline h-3.5 w-3.5 text-zinc-500" />
-                        {cmd}
-                      </code>
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-4">
+                  <p className="text-sm text-[var(--text-muted)]">{copy.cliHint}</p>
+                  {CLI_COMMANDS.map((cmd) => (
+                    <div key={cmd} className="mt-2 flex items-center justify-between gap-3">
+                      <code className="min-w-0 overflow-x-auto whitespace-nowrap font-mono text-sm">{cmd}</code>
                       <button
                         type="button"
                         onClick={() => void handleCopy(cmd)}
-                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/10"
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                       >
                         {copiedCmd === cmd ? (
-                          <>
-                            <Check className="h-3 w-3 text-lime-300" />
-                            <span>{copy.copied}</span>
-                          </>
+                          <Check className="h-4 w-4 text-[var(--accent-text)]" />
                         ) : (
-                          <>
-                            <Copy className="h-3 w-3" />
-                            <span>Copy</span>
-                          </>
+                          <Copy className="h-4 w-4" />
                         )}
+                        {copiedCmd === cmd ? copy.copied : copy.copy}
                       </button>
                     </div>
                   ))}
                 </div>
               )}
 
-              {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+              {error && (
+                <p role="alert" className="mt-3 text-sm text-[var(--danger-text)]">
+                  {error}
+                </p>
+              )}
             </div>
 
-            {/* Secondary Quick Links */}
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-400">
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 text-sm font-medium text-[var(--text-muted)]">
               <button
                 type="button"
-                onClick={() => {
-                  if (samples[0]) selectSample(samples[0].id);
-                  setActiveView('studio');
-                }}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-white"
+                onClick={() => openSample()}
+                className="min-h-11 underline decoration-[var(--border-subtle)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
               >
-                <Play className="h-3.5 w-3.5 text-lime-300" />
-                <span>{copy.watchDemo}</span>
+                {copy.watchDemo}
               </button>
-              <span className="text-zinc-700">·</span>
               <button
                 type="button"
                 onClick={() => {
                   setEditorOpen(true);
                   setActiveView('studio');
                 }}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-white"
+                className="min-h-11 underline decoration-[var(--border-subtle)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
-                <span>{copy.openEditor}</span>
+                {copy.openEditor}
               </button>
             </div>
-
-            <div className="mt-5">
-              <a
-                href="https://www.producthunt.com/products/onewrap?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-onewrap"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block max-w-full"
-              >
-                <img
-                  alt="OneWrap - Turn GitHub, WhatsApp & AI logs into 9:16 MP4s in browser | Product Hunt"
-                  width={250}
-                  height={54}
-                  src={`https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346262&theme=${colorMode === 'light' ? 'light' : 'dark'}&t=1796574569845`}
-                  className="h-auto max-w-full"
-                />
-              </a>
-            </div>
           </div>
 
-          {/* Right: Real 9:16 Slide Visual Fan */}
-          <div className="flex flex-col items-center">
-            <div className="relative flex h-[340px] w-full max-w-[420px] items-center justify-center sm:h-[400px]">
-              <figure
-                onClick={() => setActivePreviewIdx(prevIdx)}
-                className="absolute left-2 w-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#101018] opacity-75 transition hover:opacity-100 sm:left-4 sm:w-44"
-                style={{ transform: 'rotate(-7deg) translateY(10px)' }}
-              >
-                <img
-                  src={SLIDE_PREVIEWS[prevIdx].src}
-                  alt={SLIDE_PREVIEWS[prevIdx].label}
-                  className="aspect-[9/16] w-full object-cover"
-                />
-              </figure>
-
-              <figure
-                onClick={() => setActivePreviewIdx(nextIdx)}
-                className="absolute right-2 w-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#101018] opacity-75 transition hover:opacity-100 sm:right-4 sm:w-44"
-                style={{ transform: 'rotate(7deg) translateY(10px)' }}
-              >
-                <img
-                  src={SLIDE_PREVIEWS[nextIdx].src}
-                  alt={SLIDE_PREVIEWS[nextIdx].label}
-                  className="aspect-[9/16] w-full object-cover"
-                />
-              </figure>
-
-              <figure
-                onClick={() => {
-                  if (samples[0]) selectSample(samples[0].id);
-                  setActiveView('studio');
-                }}
-                className="relative z-10 w-48 cursor-pointer overflow-hidden rounded-2xl border border-lime-300/60 bg-[#101018] shadow-[0_24px_70px_rgba(0,0,0,0.85)] transition hover:scale-[1.02] sm:w-52"
-              >
-                <img
-                  src={SLIDE_PREVIEWS[activePreviewIdx].src}
-                  alt={SLIDE_PREVIEWS[activePreviewIdx].label}
-                  className="aspect-[9/16] w-full object-cover"
-                />
-              </figure>
-            </div>
-
-            {/* Compact Slide Switcher */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-              {SLIDE_PREVIEWS.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => setActivePreviewIdx(idx)}
-                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-semibold transition ${
-                    idx === activePreviewIdx
-                      ? 'bg-lime-300 text-black'
-                      : 'border border-white/10 bg-[#101018] text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  {slide.num}
-                </button>
-              ))}
-            </div>
-          </div>
+          <button
+            type="button"
+            aria-label={copy.watchDemo}
+            onClick={() => openSample()}
+            className="group relative mx-auto block aspect-[21/20] w-full max-w-[460px]"
+          >
+            {(
+              [
+                ['heatmap', 'left-0 top-[14%] w-[41%] -rotate-6 group-hover:-rotate-8'],
+                ['persona', 'right-0 top-[14%] w-[41%] rotate-6 group-hover:rotate-8'],
+                ['hero', 'left-1/2 top-0 z-10 w-[51%] -translate-x-1/2'],
+              ] as const
+            ).map(([id, position]) => (
+              <img
+                key={id}
+                src={previewSrc(id)}
+                alt=""
+                width={540}
+                height={960}
+                fetchPriority={id === 'hero' ? 'high' : undefined}
+                className={`absolute h-auto rounded-2xl border border-white/20 transition-transform duration-300 ${position}`}
+              />
+            ))}
+          </button>
         </section>
 
-        {/* Featured Profiles & Sample Stories */}
-        <section className="mt-16">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <section className="mt-24">
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{copy.examplesTitle}</h2>
+          <p className="mt-2 text-[var(--text-muted)]">{copy.examplesSubtitle}</p>
+
+          <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
             <div>
-              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">
-                {copy.examplesKicker}
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                {copy.examplesTitle}
-              </h2>
+              <h3 className="text-sm font-semibold text-[var(--text-muted)]">{copy.profilesTitle}</h3>
+              <ul className="mt-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                {FEATURED_PROFILES.map((prof) => (
+                  <li key={prof.login}>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => void handleFeaturedProfile(prof.login, prof.themeId)}
+                      className="group flex w-full items-center gap-4 py-3 text-left disabled:opacity-60"
+                    >
+                      <ThemeSwatch themeId={prof.themeId} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold group-hover:text-[var(--accent-text)]">
+                          @{prof.login}
+                        </span>
+                        <span className="block truncate text-sm text-[var(--text-muted)]">
+                          {copy.profileRoles[prof.login]}
+                        </span>
+                      </span>
+                      {loadingTarget === prof.login && <Loader2 className="h-4 w-4 animate-spin" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">{copy.examplesSubtitle}</p>
-          </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_PROFILES.map((prof) => (
-              <button
-                key={prof.login}
-                type="button"
-                disabled={loading}
-                onClick={() => void handleFeaturedProfile(prof.login, prof.themeId)}
-                className="group flex items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-3.5 text-left transition hover:border-lime-400 disabled:opacity-60"
-              >
-                <img
-                  src={prof.thumb}
-                  alt={prof.login}
-                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-                    {copy.liveBadge}
-                  </span>
-                  <div className="mt-1.5 truncate font-mono text-sm font-bold text-[var(--text-primary)]">
-                    @{prof.login}
-                  </div>
-                  <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">{prof.role}</p>
-                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]">
-                    {loadingTarget === prof.login ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <>
-                        <span>{copy.cta}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                      </>
-                    )}
-                  </div>
-                </div>
-              </button>
-            ))}
-
-            {samples.map((sample, idx) => (
-              <button
-                key={sample.id}
-                type="button"
-                onClick={() => {
-                  selectSample(sample.id);
-                  setActiveView('studio');
-                }}
-                className="group flex items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-3.5 text-left transition hover:border-lime-400"
-              >
-                <img
-                  src={SAMPLE_THUMBS[idx % SAMPLE_THUMBS.length]}
-                  alt={sample.title}
-                  className="aspect-[9/16] w-16 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--accent-text)]">
-                    {copy.sampleBadge}
-                  </span>
-                  <div className="mt-1.5 truncate text-sm font-bold text-[var(--text-primary)]">
-                    {sample.title}
-                  </div>
-                  <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-                    {sample.slides.length} slides · {sample.themeId}
-                  </p>
-                  <div className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">
-                    <span>{copy.watchDemo}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* 8-Slide Horizontal Filmstrip */}
-        <section className="mt-16">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--accent-text)] uppercase">
-                {copy.galleryKicker}
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                {copy.galleryTitle}
-              </h2>
+              <h3 className="text-sm font-semibold text-[var(--text-muted)]">{copy.samplesTitle}</h3>
+              <ul className="mt-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                {samples.map((sample) => (
+                  <li key={sample.id}>
+                    <button
+                      type="button"
+                      onClick={() => openSample(sample.id)}
+                      className="group flex w-full items-center gap-4 py-3 text-left"
+                    >
+                      <ThemeSwatch themeId={sample.themeId} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold group-hover:text-[var(--accent-text)]">
+                          {sample.title}
+                        </span>
+                        <span className="block truncate text-sm text-[var(--text-muted)]">
+                          {sample.slides.length} {copy.slideCount}, {THEMES[sample.themeId].name}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">{copy.gallerySubtitle}</p>
-          </div>
-
-          <div className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-            {SLIDE_PREVIEWS.map((slide) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => {
-                  if (samples[0]) selectSample(samples[0].id);
-                  setActiveView('studio');
-                }}
-                className="group w-36 shrink-0 snap-start text-left sm:w-40"
-              >
-                <figure className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] transition group-hover:border-lime-400">
-                  <img
-                    src={slide.src}
-                    alt={slide.label}
-                    className="aspect-[9/16] w-full object-cover"
-                  />
-                </figure>
-                <div className="mt-2 flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
-                  <span className="text-[var(--accent-text)]">{slide.num}</span>
-                  <span className="truncate">{slide.label}</span>
-                </div>
-              </button>
-            ))}
           </div>
         </section>
 
-        {/* Editorial 2-Column Capabilities */}
-        <section className="mt-16 grid grid-cols-1 gap-8 border-t border-[var(--border-subtle)] pt-10 md:grid-cols-2">
-          <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)]">{copy.sourcesTitle}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--text-muted)]">
-              {copy.sourcesList.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#84cc16]" />
-                  <span>{item}</span>
-                </li>
+        <section id="scenes" className="mt-24">
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{copy.scenesTitle}</h2>
+          <p className="mt-2 text-[var(--text-muted)]">{copy.scenesSubtitle}</p>
+
+          <ul
+            tabIndex={0}
+            aria-label={copy.scenesTitle}
+            className="-mx-4 mt-8 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:scroll-px-0 sm:px-0 lg:grid lg:grid-cols-9 lg:overflow-visible"
+          >
+            {SCENE_ORDER.map((id) => (
+              <li key={id} className="w-40 shrink-0 snap-start lg:w-auto">
+                <img
+                  src={previewSrc(id)}
+                  alt=""
+                  width={540}
+                  height={960}
+                  loading="lazy"
+                  className="h-auto w-full rounded-xl border border-[var(--border-subtle)]"
+                />
+                <h3 className="mt-3 text-sm font-semibold">{copy.scenes[id].name}</h3>
+                <p className="mt-0.5 text-sm leading-snug text-[var(--text-muted)]">{copy.scenes[id].use}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="sources" className="mt-24">
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{copy.sourcesTitle}</h2>
+          <p className="mt-2 max-w-[65ch] text-[var(--text-muted)]">{copy.sourcesSubtitle}</p>
+
+          <table className="mt-8 block w-full text-left md:table">
+            <thead className="sr-only md:not-sr-only md:table-header-group">
+              <tr className="text-sm text-[var(--text-muted)]">
+                <th scope="col" className="pb-3 font-medium">{copy.sourceColumns.source}</th>
+                <th scope="col" className="pb-3 font-medium">{copy.sourceColumns.input}</th>
+                <th scope="col" className="pb-3 font-medium">{copy.sourceColumns.path}</th>
+              </tr>
+            </thead>
+            <tbody className="block md:table-row-group">
+              {copy.sources.map((row) => (
+                <tr key={row.name} className="block border-t border-[var(--border-subtle)] py-3 md:table-row">
+                  <th scope="row" className="block font-semibold md:table-cell md:py-3.5 md:pr-6">{row.name}</th>
+                  <td className="block text-[var(--text-muted)] md:table-cell md:pr-6">{row.input}</td>
+                  <td className="block md:table-cell">{row.path}</td>
+                </tr>
               ))}
-            </ul>
-          </div>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="exports" className="mt-24 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
           <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)]">{copy.outputsTitle}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--text-muted)]">
-              {copy.outputsList.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#84cc16]" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{copy.exportsTitle}</h2>
+            <p className="mt-3 max-w-[42ch] text-[var(--text-muted)]">{copy.exportsSubtitle}</p>
           </div>
+          <dl className="space-y-5">
+            {copy.exports.map((item) => (
+              <div key={item.name} className="grid gap-x-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                <dt className="font-semibold">{item.name}</dt>
+                <dd className="text-[var(--text-muted)]">{item.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="faq" className="mt-24 max-w-3xl">
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{copy.faqTitle}</h2>
+          <dl className="mt-8 space-y-8">
+            {copy.faq.map((item) => (
+              <div key={item.question}>
+                <dt className="text-lg font-semibold">{item.question}</dt>
+                <dd className="mt-1.5 leading-relaxed text-[var(--text-muted)]">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] py-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-xs text-[var(--text-muted)] sm:px-6">
-          <span>{copy.footerNote}</span>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://github.com/AtaCanYmc/one-wrap-to-rule-them-all"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="whitespace-nowrap hover:text-zinc-300"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.npmjs.com/package/onewrap-cli"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="whitespace-nowrap hover:text-zinc-300"
-            >
-              npm CLI
-            </a>
+      <footer className="border-t border-[var(--border-subtle)]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 text-sm text-[var(--text-muted)] sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p>{copy.footerNote}</p>
+            <div className="mt-2 flex flex-wrap gap-x-5">
+              {[
+                ['GitHub', REPO_URL],
+                [copy.footerLinks.docs, `${REPO_URL}/blob/main/docs/README.md`],
+                ['npm', 'https://www.npmjs.com/package/onewrap-cli'],
+                [copy.footerLinks.changelog, `${REPO_URL}/blob/main/CHANGELOG.md`],
+                [copy.footerLinks.security, `${REPO_URL}/blob/main/SECURITY.md`],
+                [copy.footerLinks.license, `${REPO_URL}/blob/main/LICENSE`],
+              ].map(([label, href]) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-[var(--text-primary)]"
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
           </div>
+          <a
+            href="https://www.producthunt.com/products/onewrap?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-onewrap"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0"
+          >
+            <img
+              alt="OneWrap on Product Hunt"
+              width={250}
+              height={54}
+              loading="lazy"
+              src={`https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346262&theme=${colorMode === 'light' ? 'light' : 'dark'}&t=1796574569845`}
+              className="h-[54px] w-[250px]"
+            />
+          </a>
         </div>
       </footer>
     </div>

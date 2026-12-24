@@ -5,6 +5,7 @@ import { StoryPlayer } from './components/player/StoryPlayer';
 import { Footer } from './components/footer/Footer';
 import { useWrapStore } from './store/useWrapStore';
 import { TRANSLATIONS } from './i18n/translations';
+import { getLandingCopy } from './i18n/landingCopy';
 import { isEmbedMode } from './utils/shareUrl';
 import { importWithRetry } from './utils/lazyImport';
 import { fetchGithubWrap } from './utils/githubWrap';
@@ -25,6 +26,7 @@ export function App() {
   const setActiveView = useWrapStore((s) => s.setActiveView);
   const setProject = useWrapStore((s) => s.setProject);
   const embedMode = isEmbedMode();
+  const isLanding = !embedMode && activeView === 'landing';
   const [urlImportState, setUrlImportState] = useState<{ loading: boolean; error: string | null }>({
     loading: false,
     error: null,
@@ -77,8 +79,8 @@ export function App() {
   }, [setActiveView, setProject]);
 
   useEffect(() => {
-    document.title = `${projectTitle} | OneWrap`;
-  }, [projectTitle]);
+    document.title = isLanding ? getLandingCopy(locale).pageTitle : `${projectTitle} | OneWrap`;
+  }, [isLanding, locale, projectTitle]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -87,7 +89,7 @@ export function App() {
       ?.setAttribute('content', TRANSLATIONS[locale].seoDescription);
   }, [locale]);
 
-  if (!embedMode && activeView === 'landing') {
+  if (isLanding) {
     return (
       <MotionConfig reducedMotion="user">
         <LandingPage />
