@@ -12,6 +12,15 @@ npm ci
 npm run dev
 ```
 
+## Auto-Merge
+
+`.github/workflows/auto-merge.yml` squash-merges a pull request into `main` when every check has passed and one of these is true:
+
+- The repository owner opened it and it has the `automerge` label.
+- Dependabot opened it and it contains only minor and patch updates.
+
+Major updates, drafts, forks, and changes under `.github/` always need a manual merge. Release pull requests are also merged by hand, because merging one publishes a release.
+
 ## Architectural Rules
 
 1. Keep `src/engine/` pure and free of Zustand or UI drawer imports. Scene components accept `slide`, `theme`, and an optional `locale` prop.
