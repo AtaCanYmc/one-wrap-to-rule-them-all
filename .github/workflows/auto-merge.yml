@@ -1,0 +1,91 @@
+name: Auto-Merge
+
+# Squash-merges a pull request once every check on its head commit is green, when it is either:
+#   - from the repository owner and labeled "automerge", or
+#   - a minor or patch update from Dependabot.
+# Runs after CI instead of on pull_request_target, which GitHub blocks on public repositories by default.
+# Never checks out or runs pull request code.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  pull_request:
+    types: [labeled]
+    branches: [main]
+
+permissions:
+  actions: write
+  checks: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+
+jobs:
+  auto-merge:
+    name: auto-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: >-
+      (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'pull_request' &&
+        github.event.label.name == 'automerge' &&
+        github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: Merge if eligible
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          skip() { echo "::notice::Not merging: $1"; exit 0; }
+
+          pr=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/pulls" | jq -c --arg sha "$HEAD_SHA" --arg repo "$GH_REPO" '
+            [.[] | select(.state == "open" and (.draft | not) and .base.ref == "main"
+              and .head.sha == $sha and .head.repo.full_name == $repo)] | first // empty')
+          [ -n "$pr" ] || skip "no open, ready pull request has $HEAD_SHA as its latest commit."
+          number=$(jq -r '.number' <<< "$pr")
+          author=$(jq -r '.user.login' <<< "$pr")
+
+          case "$author" in
+            "$OWNER")
+              jq -e 'any(.labels[]; .name == "automerge")' <<< "$pr" > /dev/null ||
+                skip "#$number has no automerge label."
+              ;;
+            "dependabot[bot]")
+              commits=$(gh api "repos/$GH_REPO/pulls/$number/commits?per_page=100")
+              jq -e 'all(.[]; .author.login == "dependabot[bot]")' <<< "$commits" > /dev/null ||
+                skip "#$number has commits that are not from Dependabot."
+              updates=$(jq -r '.[].commit.message' <<< "$commits" | grep -oE 'version-update:semver-[a-z]+' || true)
+              [ -n "$updates" ] || skip "#$number does not state its update type."
+              ! grep -qvE 'semver-(minor|patch)$' <<< "$updates" || skip "#$number has a major update."
+              ;;
+            *) skip "#$number is from $author." ;;
+          esac
+
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          ! grep -q '^\.github/' <<< "$files" || skip "#$number changes .github/, which needs a manual merge."
+
+          # CI is done, but other checks such as CodeQL may still be running.
+          while true; do
+            checks=$(gh api --paginate "repos/$GH_REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+              --jq '.check_runs[] | select(.name != "auto-merge") | [.name, .status, .conclusion // "none"] | @tsv')
+            failed=$(awk -F'\t' '$2 == "completed" && $3 !~ /^(success|neutral|skipped)$/ { print $1 }' <<< "$checks")
+            [ -z "$failed" ] || skip "#$number has failing checks: $failed"
+            awk -F'\t' '$2 != "completed" { found = 1 } END { exit !found }' <<< "$checks" || break
+            sleep 20
+          done
+          grep -qE $'^build\tcompleted\tsuccess$' <<< "$checks" || skip "#$number has no successful CI build."
+
+          gh pr merge "$number" --squash --match-head-commit "$HEAD_SHA"
+
+          # Merges made with GITHUB_TOKEN do not trigger push workflows, so start them here.
+          gh workflow run pages.yml --ref main
+          gh workflow run release-please.yml --ref main
