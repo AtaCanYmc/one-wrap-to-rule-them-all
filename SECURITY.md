@@ -4,11 +4,16 @@
 
 | Version | Supported |
 | :--- | :--- |
-| 0.1.x | Yes |
+| Latest release | Yes |
+| Older releases | No |
+
+The hosted app always runs the latest `main` build.
 
 ## Client-Side Threat Model
 
-OneWrap runs entirely in the browser without a backend database. The primary untrusted input surface is the `#wrap=` URL hash parameter and pasted JSON in `QuickEditorDrawer`.
+OneWrap runs in the browser without a backend database. Untrusted input arrives through the `#wrap=` URL hash, pasted JSON, imported files, and responses from public APIs.
+
+A `#wrap=` link is compressed, not encrypted. Anyone with the link can read its contents.
 
 Built-in mitigations:
 
@@ -19,4 +24,4 @@ Built-in mitigations:
 
 ## Reporting a Vulnerability
 
-Report security issues privately via GitHub Security Advisories rather than opening a public issue. We aim to acknowledge reports within 48 hours.
+Report security issues privately through [GitHub Security Advisories](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/security/advisories/new) rather than a public issue. Include the affected URL or input and the steps to reproduce it. We aim to acknowledge reports within 48 hours.

@@ -1,49 +1,20 @@
 # Roadmap
 
-This roadmap tracks upcoming work for OneWrap. Completed release history lives in git history and [CHANGELOG.md](CHANGELOG.md).
+Every item from the first roadmap has shipped. No new milestone is scheduled yet.
 
-## Priority Overview
+Suggest what comes next in [Discussions](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/discussions), or open a [data source request](https://github.com/AtaCanYmc/one-wrap-to-rule-them-all/issues/new/choose).
 
-| Feature | Category | Impact | Effort | Priority |
-| --- | --- | --- | --- | --- |
-| AI Chat Wrap Overhaul (Receipts, 7×24 Heatmap, Streak, Model/Cost, `.zip`) | Data & Storytelling | Very High | Medium | P0 |
-| Native Mobile File Sharing (`navigator.share`) & Quick Card Palette | Sharing & UX | Very High | Low | P0 |
-| Share-Safe Privacy Split (strip sensitive context on export) | Privacy & Sharing | High | Low | P0 |
-| Slide-Energy-Aware Procedural Audio | Audio & Atmosphere | Medium-High | Medium | P1 |
-| 4-Letter Archetype Code & Trait Score Bars (`PersonaSlide`) | Visual Quality | High | Low-Medium | P1 |
-| Interactive Quiz / Guess Slide | Engagement | High | Medium | P2 |
-| Local Agent Skill & CLI Bridge (`SKILL.md` / `npx` for `.jsonl`) | Distribution | High | Medium | P2 |
-| QR Code + 4:5 LinkedIn PDF Carousel Export | Distribution & Growth | High | Medium | P2 |
-| IndexedDB Drafts + Inline Click-to-Edit | Editor UX | High | High | P2 |
+## Shipped
 
----
+| Area | Feature |
+| :--- | :--- |
+| AI chats | Activity heatmap, streaks, model and cost breakdown, habit counters, and direct `.zip` import |
+| Sharing | Native mobile file sharing and summary card palettes |
+| Privacy | Share-Safe masking for exports and links |
+| Audio | Procedural soundtrack that follows slide energy |
+| Scenes | Persona codes with trait scores, and the quiz scene |
+| CLI | `onewrap-cli` and the agent skill for local Claude Code and Codex logs |
+| Export | 4:5 LinkedIn PDF carousel with a QR code |
+| Editor | Drafts saved in IndexedDB and inline text editing |
 
-## P0 — Next Up
-
-- [x] **AI Chat Wrap Overhaul (`src/utils/aiChatImporters.ts`)**:
-  - Expand ChatGPT, Claude, and Gemini wraps beyond 6 slides with 7×24 activity heatmaps, active-day streaks, monthly trends, model usage breakdown, and estimated API cost equivalent.
-  - Add **"The Receipts"** micro-habit counters (politeness, apologies, questions, pushback, all-caps, assistant agreement phrases).
-  - Support direct `.zip` export uploads in the browser without requiring manual extraction.
-- [x] **Native Mobile File Sharing & Quick Card Palette (`SummarySlide`)**:
-  - Add `navigator.share({ files })` support to send the 1080×1920 PNG card directly to Instagram, WhatsApp, or system share sheets on mobile.
-  - Add an inline card color/palette switcher on the closing summary slide so users can adjust the card look right before sharing.
-- [x] **Share-Safe Privacy Split**:
-  - Allow richer personal context during local playback while automatically masking or omitting prompt snippets, project names, and sensitive amounts in exported PNG/MP4 share cards.
-
-## P1 — Story Depth & Audio
-
-- [x] **Slide-Energy-Aware Procedural Audio (`src/engine/proceduralAudio.ts`)**:
-  - Scale Web Audio synth layers dynamically by slide energy (`hero` → `big-stat` → `persona` → `summary`) and add reveal accent sound effects.
-- [x] **4-Letter Archetype Code & Trait Score Bars (`PersonaSlide`)**:
-  - Add optional MBTI-style 4-letter personality codes and 0–100% trait progress bars to `PersonaSlideSchema` and its canvas/DOM renderers.
-
-## P2 — Interactive Mechanics & Distribution
-
-- [x] **Interactive Quiz / Guess Slide**:
-  - Add a pre-reveal prediction prompt with instant feedback and sound effects before revealing headline stats (reusable across AI, GitHub, WhatsApp, and Spotify wraps).
-- [x] **Local Agent Skill & CLI Bridge (`SKILL.md` / `npx`)**:
-  - Provide a lightweight local skill/CLI that scans Claude Code / Codex `.jsonl` session histories offline and opens the generated wrap directly in OneWrap via `#wrap=`.
-- [x] **QR Code + 4:5 LinkedIn PDF Carousel Export**:
-  - Export multi-page 4:5 PDF carousels with an embedded `#wrap=` QR code for LinkedIn and desktop sharing.
-- [x] **IndexedDB Drafts + Inline Click-to-Edit**:
-  - Persist local wrap drafts across browser sessions and allow clicking directly on stage text to edit inline.
+Release details are in [CHANGELOG.md](CHANGELOG.md).

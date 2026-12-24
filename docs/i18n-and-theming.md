@@ -9,7 +9,8 @@ OneWrap ships 9 languages (`tr`, `en`, `de`, `fr`, `es`, `it`, `ru`, `zh`, `ja`)
 3. Import and register it in `TRANSLATIONS` in `src/i18n/translations.ts`.
 4. Create `src/i18n/samples/<lang>.ts` exporting a default `SampleLocalePack` object (`src/data/sampleTypes.ts`).
 5. Import and register it in `SAMPLE_PACKS` in `src/data/sampleWraps.ts`.
-6. Run `make typecheck` to confirm every `Messages` and `SampleLocalePack` key is present.
+6. The landing page copy in `src/i18n/landingCopy.ts` exists in Turkish and English, and other languages fall back to English. Add a `LandingCopy` object there to translate it.
+7. Run `make typecheck` to confirm every `Messages` and `SampleLocalePack` key is present.
 
 ## Adding a Theme Preset
 

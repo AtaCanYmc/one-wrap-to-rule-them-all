@@ -60,7 +60,7 @@ Discogs collection CSV imports use the standard file importer and its 20 MB limi
 
 ## 7. AI Chat Wrapped (`src/utils/aiChatImporters.ts`, `src/utils/zipReader.ts`)
 
-`importFileToWrap(file, themeId, locale)` detects ChatGPT `conversations.json`, Claude conversation exports, and Gemini Takeout activity JSON—either as `.json` or directly inside `.zip` archives via `extractJsonFilesFromZip` (25 MB uncompressed cap). Parsing runs in the browser.
+`importFileToWrap(file, themeId, locale)` detects ChatGPT `conversations.json`, Claude conversation exports, and Gemini Takeout activity JSON, either as `.json` or directly inside `.zip` archives via `extractJsonFilesFromZip` (25 MB uncompressed cap). Parsing runs in the browser.
 
 - Derives conversation and message counts, word totals, 7×24 activity heatmaps, active-day streaks, monthly trends, model usage breakdown, estimated API cost, "The Receipts" micro-habit counters (`please`, `thanks`, `sorry`, `questions`, `pushback`, `allCaps`, `assistantAgree`), a pre-reveal `quiz` slide, and a 4-letter archetype code.
 - Generated slides contain aggregate values and sanitized topic labels, never raw user or assistant message excerpts.

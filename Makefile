@@ -20,8 +20,8 @@ build: ## Run TypeScript check and production Vite + PWA build
 preview: ## Preview production build locally
 	npm run preview
 
-typecheck: ## Run TypeScript compiler without emitting files
-	npx tsc --noEmit
+typecheck: ## Type-check all TypeScript projects
+	npx tsc -b
 
 test: ## Run Vitest unit test suite
 	npm test
