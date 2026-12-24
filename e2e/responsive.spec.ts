@@ -1,10 +1,27 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const VIEWPORTS = [
   { name: '320px', width: 320, height: 568 },
   { name: '375px', width: 375, height: 812 },
   { name: '1280px', width: 1280, height: 800 },
 ] as const;
+
+const DESKTOP_MIN_WIDTH = 1024;
+
+const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= DESKTOP_MIN_WIDTH;
+
+/** Desktop keeps the editor docked as a panel; smaller viewports open it as a dialog. */
+async function openEditor(page: Page) {
+  if (isDesktop(page)) {
+    const panel = page.getByTestId('desktop-editor-panel');
+    await expect(panel).toBeVisible();
+    return panel;
+  }
+  await page.getByTestId('mobile-actions').getByRole('button').last().click();
+  const dialog = page.locator('dialog.quick-editor-dialog');
+  await expect(dialog).toHaveAttribute('open', '');
+  return dialog;
+}
 
 for (const vp of VIEWPORTS) {
   test(`landing page fits without overflow and opens studio at ${vp.name}`, async ({ page }) => {
@@ -47,14 +64,7 @@ for (const vp of VIEWPORTS) {
   test(`fusion import controls fit at ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto('/?studio=1');
-    if (vp.width < 1024) {
-      await page.locator('header button:visible').last().click();
-    }
-
-    const drawer =
-      vp.width >= 1024
-        ? page.locator('[data-testid="desktop-editor-panel"]')
-        : page.locator('dialog.quick-editor-dialog');
+    const drawer = await openEditor(page);
     await expect(drawer.locator('fieldset').first()).toBeVisible();
     await expect(drawer.locator('input[type="radio"]')).toHaveCount(3);
 
@@ -81,10 +91,8 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
     await page.goto('/?studio=1');
-    await page.locator('header button:visible').last().click();
-
-    const drawer = page.locator('dialog.quick-editor-dialog');
-    await drawer.getByRole('button', { name: 'npm Wrapped' }).click();
+    const drawer = await openEditor(page);
+    await drawer.getByRole('button', { name: 'npm', exact: true }).click();
     const modal = page.locator('dialog.center-modal-dialog');
     await expect(modal.getByRole('heading', { name: 'npm Wrapped' })).toBeVisible();
     await modal.getByRole('button', { name: 'Package', exact: true }).click();
@@ -112,10 +120,8 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
     await page.goto('/?studio=1');
-    await page.locator('header button:visible').last().click();
-
-    const drawer = page.locator('dialog.quick-editor-dialog');
-    await drawer.getByRole('button', { name: 'PyPI Wrapped' }).click();
+    const drawer = await openEditor(page);
+    await drawer.getByRole('button', { name: 'PyPI', exact: true }).click();
     const modal = page.locator('dialog.center-modal-dialog');
     await expect(modal.getByRole('heading', { name: 'PyPI Wrapped' })).toBeVisible();
     await expect(modal.getByText('Enter up to 20 package names', { exact: false })).toBeVisible();
@@ -143,10 +149,8 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
     await page.goto('/?studio=1');
-    await page.locator('header button:visible').last().click();
-
-    const drawer = page.locator('dialog.quick-editor-dialog');
-    await drawer.getByRole('button', { name: 'Discogs Wrapped' }).click();
+    const drawer = await openEditor(page);
+    await drawer.getByRole('button', { name: 'Discogs', exact: true }).click();
     const modal = page.locator('dialog.center-modal-dialog');
     await expect(modal.getByRole('heading', { name: 'Discogs Wrapped' })).toBeVisible();
     await expect(modal.getByText('For private collections', { exact: false })).toBeVisible();
@@ -175,9 +179,7 @@ for (const vp of VIEWPORTS) {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
     await page.goto('/?studio=1');
-    await page.locator('header button:visible').last().click();
-
-    const drawer = page.locator('dialog.quick-editor-dialog');
+    const drawer = await openEditor(page);
     await drawer.getByRole('button', { name: 'AI Chat Wrapped' }).click();
     const modal = page.locator('dialog.center-modal-dialog');
     await expect(modal.getByRole('heading', { name: 'AI Chat Wrapped' })).toBeVisible();
@@ -213,8 +215,7 @@ for (const vp of VIEWPORTS) {
     const soundToggle = page.locator('header').getByRole('button', { name: 'Unmute' });
     await soundToggle.click();
     await expect(page.locator('header').getByRole('button', { name: 'Mute' })).toBeVisible();
-    await page.locator('header button:visible').last().click();
-    const drawer = page.locator('dialog.quick-editor-dialog');
+    const drawer = await openEditor(page);
     await drawer.locator('nav button').nth(1).click();
     const soundtrack = drawer.getByLabel('Background rhythm');
     await expect(soundtrack).toHaveValue('auto');
@@ -289,7 +290,7 @@ test('mobile editor targets and source dialog stay usable at 320px', async ({ pa
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await page.getByTestId('mobile-actions').getByRole('button', { name: 'Edit' }).click();
-  await page.locator('dialog.quick-editor-dialog').getByRole('button', { name: 'Discogs Wrapped' }).click();
+  await page.locator('dialog.quick-editor-dialog').getByRole('button', { name: 'Discogs', exact: true }).click();
 
   const modal = page.locator('dialog.center-modal-dialog');
   const modalBounds = await modal.boundingBox();
@@ -304,9 +305,7 @@ test('AI Chat export upload imports locally and closes the source dialog', async
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
   await page.goto('/?studio=1');
-  await page.locator('header button:visible').last().click();
-
-  const drawer = page.locator('dialog.quick-editor-dialog');
+  const drawer = await openEditor(page);
   await drawer.getByRole('button', { name: 'AI Chat Wrapped' }).click();
   const modal = page.locator('dialog.center-modal-dialog');
   await modal.locator('input[type="radio"]').first().check();
@@ -334,17 +333,15 @@ test('AI Chat export upload imports locally and closes the source dialog', async
   });
   await expect(page.locator('header')).toContainText('ChatGPT Wrapped');
   await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
-  await expect(drawer).toBeHidden();
+  await expect(drawer).toBeVisible();
 });
 
 test('Discogs CSV upload imports locally and closes the source dialog', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
   await page.goto('/?studio=1');
-  await page.locator('header button:visible').last().click();
-
-  const drawer = page.locator('dialog.quick-editor-dialog');
-  await drawer.getByRole('button', { name: 'Discogs Wrapped' }).click();
+  const drawer = await openEditor(page);
+  await drawer.getByRole('button', { name: 'Discogs', exact: true }).click();
   const modal = page.locator('dialog.center-modal-dialog');
   await modal.getByLabel('Choose Discogs CSV').setInputFiles({
     name: 'discogs_collection.csv',
@@ -355,7 +352,7 @@ test('Discogs CSV upload imports locally and closes the source dialog', async ({
     ].join('\r\n')),
   });
 
-  await expect(page.locator('header')).toContainText('Discogs Collection Discogs Wrapped');
+  await expect(page.locator('header').getByText('Discogs Wrapped', { exact: true })).toBeVisible();
   await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
   await expect(drawer).toBeHidden();
 });
@@ -378,10 +375,8 @@ test('Discogs source dialog opens across all themes', async ({ page }) => {
   const themeSelect = page.locator('header select').nth(1);
   for (const theme of themes) {
     await themeSelect.selectOption(theme);
-    await page.locator('header button:visible').last().click();
-
-    const drawer = page.locator('dialog.quick-editor-dialog');
-    await drawer.getByRole('button', { name: 'Discogs Wrapped' }).click();
+    const drawer = await openEditor(page);
+    await drawer.getByRole('button', { name: 'Discogs', exact: true }).click();
     const modal = page.locator('dialog.center-modal-dialog');
     await expect(modal.getByRole('heading', { name: 'Discogs Wrapped' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -395,11 +390,9 @@ test('smart fusion import can be applied and undone as one change', async ({ pag
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
   await page.goto('/?studio=1');
-  await page.locator('header button:visible').last().click();
-
-  const drawer = page.locator('dialog.quick-editor-dialog');
+  const drawer = await openEditor(page);
   await drawer.locator('input[value="smart-merge"]').check();
-  await drawer.getByRole('button', { name: 'Generate GitHub Wrap' }).click();
+  await drawer.getByRole('button', { name: 'GitHub', exact: true }).click();
 
   await page.route('https://api.github.com/**', async (route) => {
     const url = new URL(route.request().url());
@@ -430,21 +423,19 @@ test('smart fusion import can be applied and undone as one change', async ({ pag
   await modal.getByRole('button', { name: 'Apply merge' }).click();
   await expect(page.locator('dialog.center-modal-dialog[open]')).toHaveCount(0);
 
-  await page.locator('header button:visible').last().click();
-  await expect(drawer.getByText('Merged sources')).toBeVisible();
-  await expect(drawer.getByText('GitHub', { exact: true })).toBeVisible();
+  const mergedSources = drawer.getByText('Merged sources').locator('..');
+  await expect(mergedSources).toBeVisible();
+  await expect(mergedSources.getByText('GitHub', { exact: true })).toBeVisible();
   await drawer.getByRole('button', { name: 'Undo' }).click();
   await expect(drawer.getByText('Merged sources')).toHaveCount(0);
 });
 
 test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1023, height: 800 });
   await page.goto('/?studio=1');
 
-  // Open QuickEditorDrawer (last visible header button is Edit/Düzenle)
-  await page.locator('header button:visible').last().click();
-  const drawer = page.locator('dialog.quick-editor-dialog');
-  await expect(drawer).toHaveAttribute('open', '');
+  // The editor is a dismissible dialog only below the desktop breakpoint
+  const drawer = await openEditor(page);
 
   // Open GitHub modal inside Step 1 and dismiss with Escape
   await drawer.locator('button:has-text("GitHub")').click();
@@ -507,9 +498,8 @@ test('GitHub Wrapped content follows the selected language', async ({ page }) =>
   const languageSelect = page.getByLabel('Select Language');
   await expect(languageSelect).toHaveValue('en');
 
-  await page.locator('header button:visible').last().click();
-  const drawer = page.locator('dialog.quick-editor-dialog');
-  await drawer.getByRole('button', { name: 'Generate GitHub Wrap' }).click();
+  const drawer = await openEditor(page);
+  await drawer.getByRole('button', { name: 'GitHub', exact: true }).click();
 
   await page.route('https://api.github.com/**', async (route) => {
     const url = new URL(route.request().url());

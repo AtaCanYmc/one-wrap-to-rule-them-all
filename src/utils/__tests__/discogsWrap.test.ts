@@ -180,6 +180,8 @@ describe('Discogs Wrapped', () => {
     expect(deWrap.slides[0].kicker).toBe('DEINE PLATTENSAMMLUNG');
     expect(enWrap.slides[0].type === 'hero' && enWrap.slides[0].title).toBe('@AtaCanYmc');
     expect(deWrap.slides[0].type === 'hero' && deWrap.slides[0].title).toBe('Discogs Wrapped');
+    expect(enWrap.title).toBe('@AtaCanYmc Discogs Wrapped');
+    expect(deWrap.title).toBe('Discogs Wrapped');
     expect(JSON.stringify(enWrap.slides)).not.toContain('{count}');
     expect(JSON.stringify(deWrap.slides)).not.toContain('{count}');
   });
