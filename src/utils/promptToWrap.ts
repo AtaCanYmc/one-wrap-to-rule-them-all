@@ -25,7 +25,7 @@ Return ONLY raw JSON matching this schema:
     { "id": "s3", "type": "comparison", "durationMs": 6000, "kicker": "string", "title": "string", "beforeLabel": "string", "beforeValue": "string", "afterLabel": "string", "afterValue": "string", "deltaLabel": "string", "beforePercent": 40, "afterPercent": 100 },
     { "id": "s4", "type": "top-list", "durationMs": 6500, "kicker": "string", "title": "string", "items": [{ "rank": 1, "title": "string", "metric": "string" }] },
     { "id": "s5", "type": "persona", "durationMs": 6000, "kicker": "string", "archetype": "string", "title": "string", "description": "string", "traits": ["string"] },
-    { "id": "s6", "type": "summary", "durationMs": 7500, "kicker": "string", "title": "string", "handle": "string", "stats": [{ "label": "string", "value": "string" }], "footerNote": "onewrap.app" }
+    { "id": "s6", "type": "summary", "durationMs": 7500, "kicker": "string", "title": "string", "handle": "string", "stats": [{ "label": "string", "value": "string" }], "footerNote": "OneWrap" }
   ]
 }
 Write all text in the same language as the user's input.`;
@@ -139,7 +139,7 @@ function buildLocalWrapFromPrompt(prompt: string, themeId: ThemeId): WrapProject
       { label: 'Satır', value: String(parts.length) },
       { label: 'Mod', value: 'Yerel' },
     ],
-    footerNote: 'onewrap.app ile oluşturuldu',
+    footerNote: 'OneWrap ile oluşturuldu',
   });
 
   return WrapProjectSchema.parse({

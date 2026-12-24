@@ -1,7 +1,7 @@
 import type { SampleLocalePack } from '../../data/sampleTypes';
 
 const tr: SampleLocalePack = {
-  footerNote: 'onewrap.app ile oluşturuldu',
+  footerNote: 'OneWrap ile oluşturuldu',
   dev: {
     title: '2026 Geliştirici & Yaşam Özeti',
     heroKicker: 'YILLIK DÖKÜM',

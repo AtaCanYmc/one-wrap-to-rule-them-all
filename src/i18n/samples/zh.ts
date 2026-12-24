@@ -1,7 +1,7 @@
 import type { SampleLocalePack } from '../../data/sampleTypes';
 
 const zh: SampleLocalePack = {
-  footerNote: '由 onewrap.app 生成',
+  footerNote: '由 OneWrap 生成',
   dev: {
     title: '2026 开发者与生活总结',
     heroKicker: '年度回顾',

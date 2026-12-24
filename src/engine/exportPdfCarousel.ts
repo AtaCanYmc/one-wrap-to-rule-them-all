@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/types';
 import { resolveTheme } from '../schema/themes';
 import type { WrapProject } from '../schema/wrap.schema';
 import { drawQrCode } from './qrCode';
@@ -116,7 +117,8 @@ function canvasToJpegBytes(canvas: HTMLCanvasElement): Promise<Uint8Array> {
 
 export async function exportProjectToLinkedInPdf(
   project: WrapProject,
-  shareUrl: string
+  shareUrl: string,
+  locale?: Locale
 ): Promise<Blob> {
   const slideCanvas = document.createElement('canvas');
   slideCanvas.width = SLIDE_WIDTH;
@@ -142,7 +144,7 @@ export async function exportProjectToLinkedInPdf(
 
   const pages: PdfJpegPage[] = [];
   for (let i = 0; i < project.slides.length; i++) {
-    renderProjectFrame(slideCtx, project, theme, i, 1);
+    renderProjectFrame(slideCtx, project, theme, i, 1, locale);
 
     pdfCtx.fillStyle = theme.bgBase;
     pdfCtx.fillRect(0, 0, PDF_WIDTH, PDF_HEIGHT);
