@@ -147,10 +147,8 @@ export function QuickEditorDrawer({ isDesktop: isDesktopProp }: QuickEditorDrawe
   }, [isEditorOpen, isDesktop]);
 
   useEffect(() => {
-    if (isEditorOpen) {
-      setJsonText(JSON.stringify(project, null, 2));
-    }
-  }, [isEditorOpen, project]);
+    setJsonText(JSON.stringify(project, null, 2));
+  }, [project]);
 
   const handleApplyJson = () => {
     try {
