@@ -203,7 +203,8 @@ export function buildDiscogsWrap(
   const year = new Date().getFullYear();
   const number = (value: number) => value.toLocaleString(locale);
   const stats = aggregateRecords(records, year);
-  const displayHandle = handle.trim().slice(0, 80) || copy.title;
+  const ownerHandle = handle.trim().slice(0, 80);
+  const displayHandle = ownerHandle || copy.title;
   const oldest = stats.oldestYear === null ? copy.noYear : String(stats.oldestYear);
   const decade = stats.topDecade ?? copy.noYear;
   const vinylPercent = Math.round((stats.vinyl / stats.total) * 100);
@@ -319,7 +320,7 @@ export function buildDiscogsWrap(
 
   return WrapProjectSchema.parse({
     id: `discogs-${now}`,
-    title: interpolate(copy.projectTitle, { handle: displayHandle }),
+    title: ownerHandle ? interpolate(copy.projectTitle, { handle: ownerHandle }) : copy.title,
     themeId,
     slides,
   });
