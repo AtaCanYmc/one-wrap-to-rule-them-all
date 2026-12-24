@@ -476,6 +476,28 @@ test('editor dialog focus, Escape dismiss, and OG PNG / Slide ZIP export', async
   await expect(drawer).toBeHidden();
 });
 
+for (const width of [1023, 1280]) {
+  test(`project JSON is filled in and follows project changes at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(() => window.localStorage.setItem('onewrap.locale', 'en'));
+    await page.goto('/?studio=1');
+    const drawer = await openEditor(page);
+    await drawer.locator('nav button').nth(2).click();
+    await drawer.locator('details > summary').click();
+
+    const json = drawer.locator('details textarea');
+    const slideCount = async () => {
+      const text = await json.inputValue();
+      return text ? (JSON.parse(text) as { slides: unknown[] }).slides.length : 0;
+    };
+    await expect.poll(slideCount).toBeGreaterThan(0);
+    const initialCount = await slideCount();
+
+    await drawer.getByRole('button', { name: 'Add Stat' }).click();
+    await expect.poll(slideCount).toBe(initialCount + 1);
+  });
+}
+
 test('embed mode (?embed=1) hides TopBar and has zero horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?embed=1');
